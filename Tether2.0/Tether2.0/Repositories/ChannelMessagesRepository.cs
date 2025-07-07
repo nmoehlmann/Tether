@@ -1,0 +1,134 @@
+﻿using Npgsql;
+using Tether2._0.Models;
+using System.Collections.Generic;
+
+namespace Tether2._0.Repositories
+{
+    public class ChannelMessagesRepository
+    {
+        private readonly string _connStr;
+
+        public ChannelMessagesRepository()
+        {
+            _connStr = ConfigurationHelper.GetConnectionString("DefaultConnection");
+        }
+        
+        // Messages are kinda lengthy (lots of properties) so helper function to read them out.
+        private ChannelMessage ReadMessage(NpgsqlDataReader reader)
+        {
+            return new ChannelMessage
+            {
+                Id = reader.GetInt32(reader.GetOrdinal("id")),
+                ChannelId = reader.GetInt32(reader.GetOrdinal("channel_id")),
+                SenderId = reader.GetInt32(reader.GetOrdinal("sender_id")),
+                Content = reader["content"] as string ?? string.Empty,
+                EmbedUrl = reader["embed_url"] as string,
+                EmbedType = reader["embed_type"] as string,
+                EmbedTitle = reader["embed_title"] as string,
+                SentAt = reader.GetDateTime(reader.GetOrdinal("sent_at"))
+            };
+        }
+
+        public ChannelMessage CreateMessage(ChannelMessage message)
+        {
+            string sql = @"
+                INSERT INTO channel_messages (channel_id, sender_id, content, embed_url, embed_type, embed_title, sent_at)
+                VALUES (@channel_id, @sender_id, @content, @embed_url, @embed_type, @embed_title, @sent_at)
+                RETURNING id, channel_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@channel_id", message.ChannelId);
+            cmd.Parameters.AddWithValue("@sender_id", message.SenderId);
+            cmd.Parameters.AddWithValue("@content", message.Content ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_url", message.EmbedUrl ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_type", message.EmbedType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_title", message.EmbedTitle ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@sent_at", message.SentAt);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        public ChannelMessage GetMessageById(int id)
+        {
+            string sql = @"
+                SELECT id, channel_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+                FROM channel_messages
+                WHERE id = @id
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@id", id);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        public IEnumerable<ChannelMessage> GetMessagesForChannel(int channelId)
+        {
+            var messages = new List<ChannelMessage>();
+            string sql = @"
+                SELECT id, channel_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+                FROM channel_messages
+                WHERE channel_id = @channel_id
+                ORDER BY sent_at
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@channel_id", channelId);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                messages.Add(ReadMessage(reader));
+            }
+            return messages;
+        }
+
+        public ChannelMessage UpdateMessage(ChannelMessage message)
+        {
+            string sql = @"
+                UPDATE channel_messages
+                SET content = @content,
+                    embed_url = @embed_url,
+                    embed_type = @embed_type,
+                    embed_title = @embed_title
+                WHERE id = @id
+                RETURNING id, channel_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@id", message.Id);
+            cmd.Parameters.AddWithValue("@content", message.Content ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_url", message.EmbedUrl ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_type", message.EmbedType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_title", message.EmbedTitle ?? (object)DBNull.Value);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        public bool DeleteMessage(int id)
+        {
+            string sql = "DELETE FROM channel_messages WHERE id = @id";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@id", id);
+            int affected = cmd.ExecuteNonQuery();
+            return affected > 0;
+        }
+    }
+}

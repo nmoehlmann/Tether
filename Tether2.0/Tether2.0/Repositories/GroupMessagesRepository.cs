@@ -1,0 +1,133 @@
+﻿using Npgsql;
+using Tether2._0.Models;
+using System.Collections.Generic;
+
+namespace Tether2._0.Repositories
+{
+    public class GroupMessagesRepository
+    {
+        private readonly string _connStr;
+
+        public GroupMessagesRepository()
+        {
+            _connStr = ConfigurationHelper.GetConnectionString("DefaultConnection");
+        }
+
+        private GroupMessage ReadMessage(NpgsqlDataReader reader)
+        {
+            return new GroupMessage
+            {
+                Id = reader.GetInt32(reader.GetOrdinal("id")),
+                GroupChatId = reader.GetInt32(reader.GetOrdinal("group_chat_id")),
+                SenderId = reader.GetInt32(reader.GetOrdinal("sender_id")),
+                Content = reader["content"] as string ?? string.Empty,
+                EmbedUrl = reader["embed_url"] as string,
+                EmbedType = reader["embed_type"] as string,
+                EmbedTitle = reader["embed_title"] as string,
+                SentAt = reader.GetDateTime(reader.GetOrdinal("sent_at"))
+            };
+        }
+
+        public GroupMessage CreateMessage(GroupMessage message)
+        {
+            string sql = @"
+                INSERT INTO group_messages (group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at)
+                VALUES (@group_chat_id, @sender_id, @content, @embed_url, @embed_type, @embed_title, @sent_at)
+                RETURNING id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@group_chat_id", message.GroupChatId);
+            cmd.Parameters.AddWithValue("@sender_id", message.SenderId);
+            cmd.Parameters.AddWithValue("@content", message.Content ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_url", message.EmbedUrl ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_type", message.EmbedType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_title", message.EmbedTitle ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@sent_at", message.SentAt);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        public GroupMessage GetMessageById(int id)
+        {
+            string sql = @"
+                SELECT id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+                FROM group_messages
+                WHERE id = @id
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@id", id);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        public IEnumerable<GroupMessage> GetMessagesForGroupChat(int groupChatId)
+        {
+            var messages = new List<GroupMessage>();
+            string sql = @"
+                SELECT id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+                FROM group_messages
+                WHERE group_chat_id = @group_chat_id
+                ORDER BY sent_at
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@group_chat_id", groupChatId);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                messages.Add(ReadMessage(reader));
+            }
+            return messages;
+        }
+
+        public GroupMessage UpdateMessage(GroupMessage message)
+        {
+            string sql = @"
+                UPDATE group_messages
+                SET content = @content,
+                    embed_url = @embed_url,
+                    embed_type = @embed_type,
+                    embed_title = @embed_title
+                WHERE id = @id
+                RETURNING id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@id", message.Id);
+            cmd.Parameters.AddWithValue("@content", message.Content ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_url", message.EmbedUrl ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_type", message.EmbedType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_title", message.EmbedTitle ?? (object)DBNull.Value);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        public bool DeleteMessage(int id)
+        {
+            string sql = "DELETE FROM group_messages WHERE id = @id";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@id", id);
+            int affected = cmd.ExecuteNonQuery();
+            return affected > 0;
+        }
+    }
+}
