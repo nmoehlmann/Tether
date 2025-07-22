@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Tether2._0.Models;
@@ -18,13 +19,22 @@ namespace TetherServerTests
             _client = factory.CreateClient();
         }
 
-        private async Task<int> CreateAccountAsync()
+        private async Task<AuthenticationResponse> AuthenticateAsync(string username, string password)
+        {
+            var loginRequest = new LoginRequest { Username = username, Password = password };
+            var response = await _client.PostAsJsonAsync("api/account/authenticate", loginRequest);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<AuthenticationResponse>();
+        }
+
+        private async Task<int> CreateAccountAsync(string? customUsername = null)
         {
             var unique = Guid.NewGuid();
+            var username = customUsername ?? $"user_{unique}";
             var account = new Account
             {
                 Name = "Test User",
-                Username = $"user_{unique}",
+                Username = username,
                 Email = $"user_{unique}@test.com",
                 Birthday = "1990-01-01",
                 Password = "password"
@@ -35,13 +45,17 @@ namespace TetherServerTests
             return created.Id;
         }
 
-        private async Task<DirectMessageThread> CreateThreadAsync(int userOneId, int userTwoId)
+        private async Task<DirectMessageThread> CreateThreadAsync(int userOneId, int userTwoId, string token)
         {
             var thread = new DirectMessageThread
             {
                 UserOneId = userOneId,
                 UserTwoId = userTwoId
             };
+            
+            _client.DefaultRequestHeaders.Authorization = 
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            
             var response = await _client.PostAsJsonAsync("api/directmessagethreads", thread);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadFromJsonAsync<DirectMessageThread>();
@@ -53,10 +67,17 @@ namespace TetherServerTests
             int userOneId = 0, userTwoId = 0, threadId = 0;
             try
             {
-                userOneId = await CreateAccountAsync();
-                userTwoId = await CreateAccountAsync();
+                var unique = Guid.NewGuid();
+                var username1 = $"user1_{unique}";
+                var username2 = $"user2_{unique}";
+                
+                userOneId = await CreateAccountAsync(username1);
+                userTwoId = await CreateAccountAsync(username2);
 
-                var thread = await CreateThreadAsync(userOneId, userTwoId);
+                // Authenticate as user one
+                var auth = await AuthenticateAsync(username1, "password");
+                
+                var thread = await CreateThreadAsync(userOneId, userTwoId, auth.Token);
                 thread.Should().NotBeNull();
                 thread.UserOneId.Should().Be(userOneId);
                 thread.UserTwoId.Should().Be(userTwoId);
@@ -64,6 +85,7 @@ namespace TetherServerTests
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (threadId != 0)
                     await _client.DeleteAsync($"api/directmessagethreads/{threadId}");
                 if (userOneId != 0)
@@ -79,10 +101,21 @@ namespace TetherServerTests
             int userOneId = 0, userTwoId = 0, threadId = 0;
             try
             {
-                userOneId = await CreateAccountAsync();
-                userTwoId = await CreateAccountAsync();
-                var thread = await CreateThreadAsync(userOneId, userTwoId);
+                var unique = Guid.NewGuid();
+                var username1 = $"user1_{unique}";
+                var username2 = $"user2_{unique}";
+                
+                userOneId = await CreateAccountAsync(username1);
+                userTwoId = await CreateAccountAsync(username2);
+
+                // Authenticate as user one
+                var auth = await AuthenticateAsync(username1, "password");
+                
+                var thread = await CreateThreadAsync(userOneId, userTwoId, auth.Token);
                 threadId = thread.Id;
+
+                _client.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth.Token);
 
                 var response = await _client.GetAsync($"api/directmessagethreads/{threadId}");
                 response.EnsureSuccessStatusCode();
@@ -95,6 +128,7 @@ namespace TetherServerTests
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (threadId != 0)
                     await _client.DeleteAsync($"api/directmessagethreads/{threadId}");
                 if (userOneId != 0)
@@ -105,25 +139,43 @@ namespace TetherServerTests
         }
 
         [Fact]
-        public async Task GetThreadsForUser_ReturnsOk()
+        public async Task GetThreadsForUser_ReturnsOk_WithOtherParticipant()
         {
             int userOneId = 0, userTwoId = 0, threadId = 0;
             try
             {
-                userOneId = await CreateAccountAsync();
-                userTwoId = await CreateAccountAsync();
-                var thread = await CreateThreadAsync(userOneId, userTwoId);
+                var unique = Guid.NewGuid();
+                var username1 = $"user1_{unique}";
+                var username2 = $"user2_{unique}";
+                
+                userOneId = await CreateAccountAsync(username1);
+                userTwoId = await CreateAccountAsync(username2);
+
+                // Authenticate as user one
+                var auth = await AuthenticateAsync(username1, "password");
+                
+                var thread = await CreateThreadAsync(userOneId, userTwoId, auth.Token);
                 threadId = thread.Id;
+
+                _client.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth.Token);
 
                 var response = await _client.GetAsync($"api/directmessagethreads/user/{userOneId}");
                 response.EnsureSuccessStatusCode();
 
-                var threads = await response.Content.ReadFromJsonAsync<IEnumerable<DirectMessageThread>>();
+                var threads = await response.Content.ReadFromJsonAsync<IEnumerable<DirectMessageThreadWithParticipant>>();
                 threads.Should().NotBeNull();
-                threads.Should().Contain(t => t.Id == threadId);
+                
+                var threadWithParticipant = threads.FirstOrDefault(t => t.Id == threadId);
+                threadWithParticipant.Should().NotBeNull();
+                threadWithParticipant.OtherParticipant.Should().NotBeNull();
+                threadWithParticipant.OtherParticipant.Id.Should().Be(userTwoId);
+                threadWithParticipant.OtherParticipant.Username.Should().Be(username2);
+                threadWithParticipant.OtherParticipant.Password.Should().BeNull(); // Password should not be included
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (threadId != 0)
                     await _client.DeleteAsync($"api/directmessagethreads/{threadId}");
                 if (userOneId != 0)
@@ -139,16 +191,33 @@ namespace TetherServerTests
             int userOneId = 0, userTwoId = 0, threadId = 0;
             try
             {
-                userOneId = await CreateAccountAsync();
-                userTwoId = await CreateAccountAsync();
-                var thread = await CreateThreadAsync(userOneId, userTwoId);
+                var unique = Guid.NewGuid();
+                var username1 = $"user1_{unique}";
+                var username2 = $"user2_{unique}";
+                
+                userOneId = await CreateAccountAsync(username1);
+                userTwoId = await CreateAccountAsync(username2);
+
+                // Authenticate as user one
+                var auth = await AuthenticateAsync(username1, "password");
+                
+                var thread = await CreateThreadAsync(userOneId, userTwoId, auth.Token);
                 threadId = thread.Id;
+
+                _client.DefaultRequestHeaders.Authorization = 
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth.Token);
 
                 var response = await _client.DeleteAsync($"api/directmessagethreads/{threadId}");
                 response.EnsureSuccessStatusCode();
+                
+                // Clear threadId so cleanup doesn't try to delete again
+                threadId = 0;
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
+                if (threadId != 0)
+                    await _client.DeleteAsync($"api/directmessagethreads/{threadId}");
                 if (userOneId != 0)
                     await _client.DeleteAsync($"api/account/{userOneId}");
                 if (userTwoId != 0)

@@ -68,6 +68,95 @@ namespace Tether2._0.Repositories
             return null;
         }
 
+        public IEnumerable<FriendRequestWithSender> GetReceivedFriendRequestsForUser(int userId)
+        {
+            var list = new List<FriendRequestWithSender>();
+            string sql = @"
+                SELECT
+	                r.id as request_id,
+	                r.status as request_status,
+                    r.sender_id as request_sender_id,
+                    r.receiver_id as request_receiver_id,
+	                a.id as sender_id,
+	                a.name as sender_name,
+	                a.username as sender_username,
+	                a.email as sender_email,
+	                a.birthday as sender_birthday
+                FROM friend_requests r
+                JOIN accounts a ON r.sender_id = a.id
+                WHERE r.receiver_id = @userId
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue(@"userId", userId);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new FriendRequestWithSender
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("request_id")),
+                    Status = reader.IsDBNull(reader.GetOrdinal("request_status")) ? null : reader.GetString(reader.GetOrdinal("request_status")),
+                    Sender_id = reader.GetInt32(reader.GetOrdinal("request_sender_id")),
+                    Receiver_id = reader.GetInt32(reader.GetOrdinal("request_receiver_id")),
+                    Sender = new Account
+                    {
+                        Id = reader.GetInt32(reader.GetOrdinal("sender_id")),
+                        Name = reader.IsDBNull(reader.GetOrdinal("sender_name")) ? null : reader.GetString(reader.GetOrdinal("sender_name")),
+                        Username = reader.IsDBNull(reader.GetOrdinal("sender_username")) ? null : reader.GetString(reader.GetOrdinal("sender_username")),
+                        Email = reader.IsDBNull(reader.GetOrdinal("sender_email")) ? null : reader.GetString(reader.GetOrdinal("sender_email")),
+                        Birthday = reader.IsDBNull(reader.GetOrdinal("sender_birthday")) ? null : reader.GetString(reader.GetOrdinal("sender_birthday")),
+                        // Don't include password for security
+                        Password = null
+                    }
+                });
+            }
+            return list;
+        }
+        public IEnumerable<FriendRequestWithReceiver> GetSentFriendRequestsForUser(int userId)
+        {
+            var list = new List<FriendRequestWithReceiver>();
+            string sql = @"
+                SELECT
+	                r.id as request_id,
+	                r.status as request_status,
+                    r.sender_id as request_sender_id,
+                    r.receiver_id as request_receiver_id,
+	                a.id as receiver_id,
+	                a.name as receiver_name,
+	                a.username as receiver_username,
+	                a.email as receiver_email,
+	                a.birthday as receiver_birthday
+                FROM friend_requests r
+                JOIN accounts a ON r.receiver_id = a.id
+                WHERE r.sender_id = @userId
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue(@"userId", userId);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new FriendRequestWithReceiver
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("request_id")),
+                    Status = reader.IsDBNull(reader.GetOrdinal("request_status")) ? null : reader.GetString(reader.GetOrdinal("request_status")),
+                    Sender_id = reader.GetInt32(reader.GetOrdinal("request_sender_id")),
+                    Receiver_id = reader.GetInt32(reader.GetOrdinal("request_receiver_id")),
+                    Receiver = new Account
+                    {
+                        Id = reader.GetInt32(reader.GetOrdinal("receiver_id")),
+                        Name = reader.IsDBNull(reader.GetOrdinal("receiver_name")) ? null : reader.GetString(reader.GetOrdinal("receiver_name")),
+                        Username = reader.IsDBNull(reader.GetOrdinal("receiver_username")) ? null : reader.GetString(reader.GetOrdinal("receiver_username")),
+                        Email = reader.IsDBNull(reader.GetOrdinal("receiver_email")) ? null : reader.GetString(reader.GetOrdinal("receiver_email")),
+                        Birthday = reader.IsDBNull(reader.GetOrdinal("receiver_birthday")) ? null : reader.GetString(reader.GetOrdinal("receiver_birthday")),
+                        // Don't include password for security
+                        Password = null
+                    }
+                });
+            }
+            return list;
+        }
+
         public IEnumerable<FriendRequest> GetFriendRequestsForUser(int userId)
         {
             var list = new List<FriendRequest>();

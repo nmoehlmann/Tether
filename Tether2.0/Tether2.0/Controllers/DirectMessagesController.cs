@@ -1,13 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using System.Collections.Generic;
+using System.Security.Claims;
 using Tether2._0.Models;
 using Tether2._0.Services;
-using System.Collections.Generic;
 
 namespace Tether2._0.Controllers
 {
     [ApiController]
     [Route("api/directmessages")]
+    [Authorize] // Require authentication for all message operations
     public class DirectMessagesController : ControllerBase
     {
         private readonly DirectMessagesService _service;
@@ -17,9 +20,9 @@ namespace Tether2._0.Controllers
             _service = service;
         }
 
-        // Get all messages for a thread
+        // Get all messages for a thread with sender information
         [HttpGet("thread/{threadId}")]
-        public ActionResult<IEnumerable<DirectMessage>> GetMessagesForThread(int threadId)
+        public ActionResult<IEnumerable<DirectMessageWithSender>> GetMessagesForThread(int threadId)
         {
             try
             {
@@ -55,6 +58,13 @@ namespace Tether2._0.Controllers
         {
             try
             {
+                // Verify the user is the sender of the message
+                var currentUserId = GetCurrentUserId();
+                if (message.SenderId != currentUserId)
+                {
+                    return Forbid("You can only create messages as yourself");
+                }
+
                 var created = _service.CreateMessage(message);
                 return Ok(created);
             }
@@ -70,6 +80,18 @@ namespace Tether2._0.Controllers
         {
             try
             {
+                // First get the existing message to verify ownership
+                var existingMessage = _service.GetMessageById(id);
+                if (existingMessage == null)
+                    return NotFound();
+
+                // Verify the user is the sender of the message
+                var currentUserId = GetCurrentUserId();
+                if (existingMessage.SenderId != currentUserId)
+                {
+                    return Forbid("You can only update your own messages");
+                }
+
                 message.Id = id;
                 var updated = _service.UpdateMessage(message);
                 if (updated == null)
@@ -88,6 +110,18 @@ namespace Tether2._0.Controllers
         {
             try
             {
+                // First get the message to verify ownership
+                var message = _service.GetMessageById(id);
+                if (message == null)
+                    return NotFound();
+
+                // Verify the user is the sender of the message
+                var currentUserId = GetCurrentUserId();
+                if (message.SenderId != currentUserId)
+                {
+                    return Forbid("You can only delete your own messages");
+                }
+
                 var deleted = _service.DeleteMessage(id);
                 if (!deleted)
                     return NotFound();
@@ -97,6 +131,16 @@ namespace Tether2._0.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+
+        private int GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return userId;
+            }
+            return -1;
         }
     }
 }

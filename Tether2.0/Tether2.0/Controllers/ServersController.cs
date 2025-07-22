@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using System.Security.Claims;
 using Tether2._0.Models;
 using Tether2._0.Services;
 
@@ -7,6 +9,7 @@ namespace Tether2._0.Controllers
 {
     [ApiController]
     [Route("api/servers")]
+    [Authorize] // Require authentication for all endpoints
     public class ServersController : ControllerBase
     {
         private readonly ServersService _serversService;
@@ -21,6 +24,13 @@ namespace Tether2._0.Controllers
         {
             try
             {
+                // Users can only get servers for themselves (basic security)
+                var currentUserId = GetCurrentUserId();
+                if (currentUserId != id)
+                {
+                    return Forbid("You can only access your own servers");
+                }
+
                 var servers = _serversService.GetServersForUser(id);
                 return Ok(servers);
             }
@@ -113,6 +123,16 @@ namespace Tether2._0.Controllers
                 Console.WriteLine("Exception: " + ex);
                 return BadRequest(ex.Message);
             }
+        }
+
+        private int GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return userId;
+            }
+            return -1;
         }
     }
 }

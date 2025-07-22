@@ -1,0 +1,81 @@
+# Test your JWT authentication endpoints
+# Your application now requires proper JWT configuration - no fallbacks!
+
+### Environment Setup
+# Make sure your appsettings.json has:
+# {
+#   "Jwt": {
+#     "Key": "YlpZZw!Pd4en&KU*QfTPVhJuGgC&UB%u",
+#     "Issuer": "TetherApp",
+#     "Audience": "TetherApp"
+#   }
+# }
+
+### 1. Create a test account (no auth required)
+POST http://localhost:5000/api/account
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "username": "testuser123",
+  "email": "test@example.com",
+  "birthday": "1990-01-01",
+  "password": "testpassword"
+}
+
+### 2. Login and get JWT token (this generates a real token based on your config)
+POST http://localhost:5000/api/account/authenticate
+Content-Type: application/json
+
+{
+  "username": "testuser123",
+  "password": "testpassword"
+}
+
+### Expected Response:
+# {
+#   "account": { ... },
+#   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+#   "expiresAt": "2024-01-01T12:00:00Z"
+# }
+
+### 3. Validate token (replace YOUR_JWT_TOKEN with actual token from step 2)
+POST http://localhost:5000/api/account/validate-token
+Content-Type: application/json
+
+{
+  "token": "YOUR_JWT_TOKEN"
+}
+
+### 4. Get current user info (requires auth header)
+GET http://localhost:5000/api/account/me
+Authorization: Bearer YOUR_JWT_TOKEN
+
+### 5. Get all servers (requires auth)
+GET http://localhost:5000/api/servers
+Authorization: Bearer YOUR_JWT_TOKEN
+
+### 6. Refresh token (requires auth header)
+POST http://localhost:5000/api/account/refresh
+Authorization: Bearer YOUR_JWT_TOKEN
+
+### 7. Test unauthorized access (should return 401)
+GET http://localhost:5000/api/servers
+# No Authorization header - should fail with 401
+
+### 8. Test with invalid token (should return 401)
+GET http://localhost:5000/api/servers
+Authorization: Bearer invalid_token_here
+
+### 9. Test with missing JWT configuration (for testing)
+# If you remove Jwt:Key from appsettings.json, the app should fail to start with:
+# "JWT Key is not configured. Please add Jwt:Key to your appsettings.json"
+
+### 10. Test token expiration (after 1 hour)
+# After 1 hour, the token will expire and return 401 for protected endpoints
+
+### Notes:
+# - Tokens are now generated using your configured JWT key
+# - No fallback keys exist - proper configuration is required
+# - Development environment behaves exactly like production
+# - Tokens expire after exactly 1 hour (ClockSkew = TimeSpan.Zero)

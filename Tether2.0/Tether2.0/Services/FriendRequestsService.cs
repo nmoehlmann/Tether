@@ -36,6 +36,15 @@ namespace Tether2._0.Services
             return _friendRequestsRepo.CreateFriendRequest(request);
         }
 
+        public object GetReceivedFriendRequestForUser(int userId)
+        {
+            return _friendRequestsRepo.GetReceivedFriendRequestsForUser(userId);
+        }
+        public object GetSentFriendRequestForUser(int userId)
+        {
+            return _friendRequestsRepo.GetSentFriendRequestsForUser(userId);
+        }
+
         public bool DeleteFriendRequest(int id)
         {
             return _friendRequestsRepo.DeleteFriendRequest(id);

@@ -6,7 +6,7 @@ using Tether2._0.Services;
 namespace Tether2._0.Controllers
 {
     [ApiController]
-    [Route("api/friendrequest")]
+    [Route("api/friendrequests")]
     public class FriendRequestsController : ControllerBase
     {
         private readonly FriendRequestsService _friendRequestsService;
@@ -38,6 +38,36 @@ namespace Tether2._0.Controllers
             {
                 var request = _friendRequestsService.GetFriendRequestById(id);
                 return Ok(request);
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("user/{userId}/received")]
+        public ActionResult<FriendRequestWithSender> GetReceivedFriendRequestsForUser(int userId)
+        {
+            try
+            {
+                var requests = _friendRequestsService.GetReceivedFriendRequestForUser(userId);
+                return Ok(requests);
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("user/{userId}/sent")]
+        public ActionResult<FriendRequestWithReceiver> GetSentFriendRequestsForUser(int userId)
+        {
+            try
+            {
+                var requests = _friendRequestsService.GetSentFriendRequestForUser(userId);
+                return Ok(requests);
             }
             catch (NpgsqlException ex)
             {

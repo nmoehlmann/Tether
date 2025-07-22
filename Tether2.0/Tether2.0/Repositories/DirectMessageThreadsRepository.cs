@@ -58,26 +58,48 @@ namespace Tether2._0.Repositories
             return null;
         }
 
-        public IEnumerable<DirectMessageThread> GetThreadsForUser(int userId)
+        public IEnumerable<DirectMessageThreadWithParticipant> GetThreadsForUser(int userId)
         {
-            var threads = new List<DirectMessageThread>();
+            var threads = new List<DirectMessageThreadWithParticipant>();
             string sql = @"
-                SELECT id, user_one_id, user_two_id
-                FROM direct_message_threads
-                WHERE user_one_id = @user_id OR user_two_id = @user_id
+                SELECT 
+                    dm.id, 
+                    dm.user_one_id, 
+                    dm.user_two_id,
+                    a.id as other_id,
+                    a.name as other_name,
+                    a.username as other_username,
+                    a.email as other_email,
+                    a.birthday as other_birthday
+                FROM direct_message_threads dm
+                JOIN accounts a ON (
+                    (dm.user_one_id = @userId AND dm.user_two_id = a.id) OR
+                    (dm.user_two_id = @userId AND dm.user_one_id = a.id)
+                )
+                WHERE dm.user_one_id = @userId OR dm.user_two_id = @userId
             ";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
-            cmd.Parameters.AddWithValue("@user_id", userId);
+            cmd.Parameters.AddWithValue("@userId", userId);
 
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                threads.Add(new DirectMessageThread
+                threads.Add(new DirectMessageThreadWithParticipant
                 {
                     Id = reader.GetInt32(reader.GetOrdinal("id")),
                     UserOneId = reader.GetInt32(reader.GetOrdinal("user_one_id")),
                     UserTwoId = reader.GetInt32(reader.GetOrdinal("user_two_id")),
+                    OtherParticipant = new Account
+                    {
+                        Id = reader.GetInt32(reader.GetOrdinal("other_id")),
+                        Name = reader.IsDBNull(reader.GetOrdinal("other_name")) ? null : reader.GetString(reader.GetOrdinal("other_name")),
+                        Username = reader.IsDBNull(reader.GetOrdinal("other_username")) ? null : reader.GetString(reader.GetOrdinal("other_username")),
+                        Email = reader.IsDBNull(reader.GetOrdinal("other_email")) ? null : reader.GetString(reader.GetOrdinal("other_email")),
+                        Birthday = reader.IsDBNull(reader.GetOrdinal("other_birthday")) ? null : reader.GetString(reader.GetOrdinal("other_birthday")),
+                        // doesnt include password for security. setting this explicitly to make sure
+                        Password = null
+                    }
                 });
             }
             return threads;

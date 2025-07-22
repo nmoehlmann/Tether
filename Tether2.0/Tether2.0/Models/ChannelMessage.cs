@@ -11,4 +11,9 @@
         public string? EmbedTitle { get; set; }
         public DateTime SentAt { get; set; }
     }
+
+    public class ChannelMessageWithSender : ChannelMessage
+    {
+        public Account? Sender { get; set; }
+    }
 }

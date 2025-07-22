@@ -67,7 +67,7 @@ namespace Tether2._0.Controllers
 
         // READ: Get all friendships for a specific user
         [HttpGet("user/{userId}")]
-        public ActionResult<IEnumerable<Friendship>> GetFriendshipsForUser(int userId)
+        public ActionResult<IEnumerable<FriendshipWithFriend>> GetFriendshipsForUser(int userId)
         {
             try
             {

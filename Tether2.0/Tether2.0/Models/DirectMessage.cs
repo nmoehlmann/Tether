@@ -11,4 +11,9 @@
         public string? EmbedTitle { get; set; }
         public DateTime SentAt { get; set; }
     }
+
+    public class DirectMessageWithSender : DirectMessage
+    {
+        public Account? Sender { get; set; }
+    }
 }

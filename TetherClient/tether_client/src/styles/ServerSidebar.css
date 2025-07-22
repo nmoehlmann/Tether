@@ -1,0 +1,137 @@
+/* ServerSidebar Component Styles */
+.server-sidebar {
+  width: 72px;
+  background: var(--bg-tertiary);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border-primary);
+}
+
+.home-img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  transition: all 0.15s ease;
+  filter: brightness(0.9);
+  border-radius: 50%;
+}
+
+/* Style the home button container */
+.server-icon:has(.home-img) {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-secondary);
+}
+
+.server-icon:has(.home-img):hover {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.server-icon:has(.home-img):hover .home-img {
+  filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+  transform: scale(1.05);
+}
+
+.server-icon:has(.home-img).selected {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 12px rgba(var(--brand-primary-rgb), 0.4);
+}
+
+.server-icon:has(.home-img).selected .home-img {
+  filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+}
+
+.server-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--bg-modifier);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 18px;
+  position: relative;
+}
+
+.server-icon:hover {
+  border-radius: 16px;
+  background: var(--brand-primary);
+  color: var(--text-white);
+}
+
+.server-icon.selected {
+  border-radius: 16px;
+  background: var(--brand-primary);
+  color: var(--text-white);
+}
+
+.server-icon.selected::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 40px;
+  background: var(--text-white);
+  border-radius: 0 4px 4px 0;
+}
+
+.server-separator {
+  width: 32px;
+  height: 2px;
+  background: var(--bg-modifier);
+  margin: 4px 0;
+  border-radius: 1px;
+}
+
+/* Add hover indicator for unselected servers */
+.server-icon:not(.selected):hover::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 20px;
+  background: var(--text-white);
+  border-radius: 0 4px 4px 0;
+  transition: height 0.15s ease;
+}
+
+/* Scrollbar styling for server sidebar */
+.server-sidebar::-webkit-scrollbar {
+  width: 0;
+}
+
+.server-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Custom tooltip styling */
+.server-icon[title]:hover::after {
+  content: attr(title);
+  position: absolute;
+  left: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-quaternary);
+  color: var(--text-white);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}

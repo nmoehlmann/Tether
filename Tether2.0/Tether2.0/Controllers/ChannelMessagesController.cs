@@ -19,7 +19,7 @@ namespace Tether2._0.Controllers
 
         // Get all messages for a channel
         [HttpGet("channel/{channelId}")]
-        public ActionResult<IEnumerable<ChannelMessage>> GetMessagesForChannel(int channelId)
+        public ActionResult<IEnumerable<ChannelMessageWithSender>> GetMessagesForChannel(int channelId)
         {
             try
             {

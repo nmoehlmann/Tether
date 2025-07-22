@@ -1,4 +1,4 @@
-﻿
+﻿using System.Collections.Generic;
 using Tether2._0.Models;
 using Tether2._0.Repositories;
 
@@ -11,7 +11,8 @@ namespace Tether2._0.Services
         {
             _repo = repo;
         }
-        internal object CreateThread(DirectMessageThread thread)
+        
+        internal DirectMessageThread CreateThread(DirectMessageThread thread)
         {
             return _repo.CreateThread(thread);
         }
@@ -21,12 +22,12 @@ namespace Tether2._0.Services
             return _repo.DeleteThread(id);
         }
 
-        internal object GetThreadById(int id)
+        internal DirectMessageThread GetThreadById(int id)
         {
             return _repo.GetThreadById(id);
         }
 
-        internal object GetThreadsForUser(int userId)
+        internal IEnumerable<DirectMessageThreadWithParticipant> GetThreadsForUser(int userId)
         {
             return _repo.GetThreadsForUser(userId);
         }

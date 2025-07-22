@@ -1,0 +1,62 @@
+:root {
+  /* Discord-like Dark Theme Colors */
+  
+  /* Primary Background Colors */
+  --bg-primary: #36393f;           /* Main content background */
+  --bg-secondary: #2f3136;        /* Channel sidebar background */
+  --bg-tertiary: #202225;         /* Server sidebar background */
+  --bg-quaternary: #18191c;       /* Darker elements */
+  
+  /* Interactive Colors */
+  --bg-hover: #393c43;            /* Hover state */
+  --bg-active: #404249;           /* Active/selected state */
+  --bg-modifier: #4f545c;         /* Modifiers, dividers */
+  
+  /* Text Colors */
+  --text-primary: #dcddde;         /* Primary text */
+  --text-secondary: #96989d;       /* Secondary text */
+  --text-muted: #72767d;           /* Muted text */
+  --text-white: #ffffff;           /* Pure white text */
+  
+  /* Brand Colors */
+  --brand-primary: #5865f2;        /* Discord blue */
+  --brand-primary-hover: #4752c4;  /* Discord blue hover */
+  --brand-success: #57f287;        /* Green */
+  --brand-warning: #fee75c;        /* Yellow */
+  --brand-danger: #ed4245;         /* Red */
+  
+  /* Border Colors */
+  --border-primary: #202225;       /* Main borders */
+  --border-secondary: #36393f;     /* Secondary borders */
+  
+  /* Status Colors */
+  --status-online: #23a559;        /* Online green */
+  --status-idle: #f0b232;          /* Idle yellow */
+  --status-dnd: #f23f43;           /* Do not disturb red */
+  --status-offline: #80848e;       /* Offline gray */
+  
+  /* Scrollbar Colors */
+  --scrollbar-track: #2e3338;
+  --scrollbar-thumb: #202225;
+  --scrollbar-thumb-hover: #1a1b1e;
+}
+
+/* Light theme alternative (optional) */
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f2f3f5;
+  --bg-tertiary: #e3e5e8;
+  --bg-quaternary: #ebedef;
+  
+  --bg-hover: #f6f7f8;
+  --bg-active: #e9eaeb;
+  --bg-modifier: #e3e5e8;
+  
+  --text-primary: #2e3338;
+  --text-secondary: #4f5660;
+  --text-muted: #747f8d;
+  --text-white: #ffffff;
+  
+  --border-primary: #e3e5e8;
+  --border-secondary: #ebedef;
+}

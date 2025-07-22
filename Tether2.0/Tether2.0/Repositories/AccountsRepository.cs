@@ -1,4 +1,5 @@
 ﻿using Npgsql;
+using System.Security.Cryptography;
 using Tether2._0.Models;
 
 namespace Tether2._0.Repositories
@@ -9,6 +10,31 @@ namespace Tether2._0.Repositories
         public AccountsRepository()
         {
             _connStr = ConfigurationHelper.GetConnectionString("DefaultConnection");
+        }
+
+        public IEnumerable<Account> SearchAccountsByName(string searchQuery)
+        {
+            var accounts = new List<Account>();
+            string sql = @"SELECT * FROM accounts WHERE name ILIKE @searchQuery";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@searchQuery", $"%{searchQuery}%");
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                accounts.Add(new Account
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("id")),
+                    Name = reader["name"] as string ?? string.Empty,
+                    Email = reader["email"] as string ?? string.Empty,
+                    Username = reader["username"] as string ?? string.Empty,
+                    Birthday = reader["birthday"] as string ?? string.Empty,
+                    // Don't include password in search results for security
+                    Password = null
+                });
+            }
+            return accounts;
         }
 
         public bool UserExists(string username)

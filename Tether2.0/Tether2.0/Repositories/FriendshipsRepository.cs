@@ -15,28 +15,70 @@ namespace Tether2._0.Repositories
 
         public Friendship CreateFriendship(Friendship friendship)
         {
-            string sql = @"
-                INSERT INTO friendships (user_one_id, user_two_id)
-                VALUES (@user_one_id, @user_two_id)
-                RETURNING id, user_one_id, user_two_id
-            ";
-
+            // Use a transaction to ensure both operations succeed or fail together
             using var dataSource = NpgsqlDataSource.Create(_connStr);
-            using var cmd = dataSource.CreateCommand(sql);
-            cmd.Parameters.AddWithValue("@user_one_id", friendship.User_one_id);
-            cmd.Parameters.AddWithValue("@user_two_id", friendship.User_two_id);
+            using var connection = dataSource.CreateConnection();
+            connection.Open();
+            using var transaction = connection.BeginTransaction();
 
-            using var reader = cmd.ExecuteReader();
-            if (reader.Read())
+            try
             {
-                return new Friendship
+                // First, create the friendship
+                string createFriendshipSql = @"
+                    INSERT INTO friendships (user_one_id, user_two_id)
+                    VALUES (@user_one_id, @user_two_id)
+                    RETURNING id, user_one_id, user_two_id
+                ";
+
+                using var cmd1 = new NpgsqlCommand(createFriendshipSql, connection, transaction);
+                cmd1.Parameters.AddWithValue("@user_one_id", friendship.User_one_id);
+                cmd1.Parameters.AddWithValue("@user_two_id", friendship.User_two_id);
+
+                Friendship createdFriendship;
+                using var reader = cmd1.ExecuteReader();
+                if (reader.Read())
                 {
-                    Id = reader.GetInt32(reader.GetOrdinal("id")),
-                    User_one_id = reader.GetInt32(reader.GetOrdinal("user_one_id")),
-                    User_two_id = reader.GetInt32(reader.GetOrdinal("user_two_id"))
-                };
+                    createdFriendship = new Friendship
+                    {
+                        Id = reader.GetInt32(reader.GetOrdinal("id")),
+                        User_one_id = reader.GetInt32(reader.GetOrdinal("user_one_id")),
+                        User_two_id = reader.GetInt32(reader.GetOrdinal("user_two_id"))
+                    };
+                }
+                else
+                {
+                    transaction.Rollback();
+                    return new Friendship { Id = -1 };
+                }
+                reader.Close();
+
+                // Then, delete any existing friend requests between these users (both directions)
+                string deleteFriendRequestsSql = @"
+                    DELETE FROM friend_requests 
+                    WHERE (sender_id = @userOneId AND receiver_id = @userTwoId) 
+                       OR (sender_id = @userTwoId AND receiver_id = @userOneId)
+                ";
+
+                using var cmd2 = new NpgsqlCommand(deleteFriendRequestsSql, connection, transaction);
+                cmd2.Parameters.AddWithValue("@userOneId", friendship.User_one_id);
+                cmd2.Parameters.AddWithValue("@userTwoId", friendship.User_two_id);
+                
+                int deletedCount = cmd2.ExecuteNonQuery();
+
+                // Commit the transaction - both operations succeeded
+                transaction.Commit();
+
+                // Log the result
+                Console.WriteLine($"Created friendship between users {friendship.User_one_id} and {friendship.User_two_id}, deleted {deletedCount} friend request(s)");
+
+                return createdFriendship;
             }
-            return new Friendship { Id = -1 };
+            catch (Exception ex)
+            {
+                transaction.Rollback();
+                Console.WriteLine($"Error creating friendship: {ex.Message}");
+                return new Friendship { Id = -1 };
+            }
         }
 
         public IEnumerable<Friendship> GetAllFriendships()
@@ -80,13 +122,40 @@ namespace Tether2._0.Repositories
             return null;
         }
 
-        public IEnumerable<Friendship> GetFriendshipsForUser(int userId)
+        public IEnumerable<FriendshipWithFriend> GetFriendshipsForUser(int userId)
         {
-            var friendships = new List<Friendship>();
+            var friendships = new List<FriendshipWithFriend>();
+            /* This union query essentially combines two separate select results and then omits duplicates.
+             * this works because there are two scenarios, either the friend is user_one_id or they are user_two_id.
+             */
             string sql = @"
-                SELECT id, user_one_id, user_two_id
-                FROM friendships
-                WHERE user_one_id = @userId OR user_two_id = @userId
+                SELECT 
+                    f.id as friendship_id,
+                    f.user_one_id as friendship_user_one_id,
+                    f.user_two_id as friendship_user_two_id,
+                    a.id as friend_id,
+                    a.name as friend_name,
+                    a.username as friend_username,
+                    a.email as friend_email,
+                    a.birthday as friend_birthday
+                FROM friendships f
+                JOIN accounts a ON f.user_two_id = a.id
+                WHERE f.user_one_id = @userId
+
+                UNION
+
+                SELECT 
+                    f.id as friendship_id,
+                    f.user_one_id as friendship_user_one_id,
+                    f.user_two_id as friendship_user_two_id,
+                    a.id as friend_id,
+                    a.name as friend_name,
+                    a.username as friend_username,
+                    a.email as friend_email,
+                    a.birthday as friend_birthday
+                FROM friendships f
+                JOIN accounts a ON f.user_one_id = a.id
+                WHERE f.user_two_id = @userId
             ";
 
             using var dataSource = NpgsqlDataSource.Create(_connStr);
@@ -96,11 +165,21 @@ namespace Tether2._0.Repositories
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                friendships.Add(new Friendship
+                friendships.Add(new FriendshipWithFriend
                 {
-                    Id = reader.GetInt32(reader.GetOrdinal("id")),
-                    User_one_id = reader.GetInt32(reader.GetOrdinal("user_one_id")),
-                    User_two_id = reader.GetInt32(reader.GetOrdinal("user_two_id"))
+                    Id = reader.GetInt32(reader.GetOrdinal("friendship_id")),
+                    User_one_id = reader.GetInt32(reader.GetOrdinal("friendship_user_one_id")),
+                    User_two_id = reader.GetInt32(reader.GetOrdinal("friendship_user_two_id")),
+                    Friend = new Account
+                    {
+                        Id = reader.GetInt32(reader.GetOrdinal("friend_id")),
+                        Name = reader.IsDBNull(reader.GetOrdinal("friend_name")) ? null : reader.GetString(reader.GetOrdinal("friend_name")),
+                        Username = reader.IsDBNull(reader.GetOrdinal("friend_username")) ? null : reader.GetString(reader.GetOrdinal("friend_username")),
+                        Email = reader.IsDBNull(reader.GetOrdinal("friend_email")) ? null : reader.GetString(reader.GetOrdinal("friend_email")),
+                        Birthday = reader.IsDBNull(reader.GetOrdinal("friend_birthday")) ? null : reader.GetString(reader.GetOrdinal("friend_birthday")),
+                        // Don't include password for security
+                        Password = null
+                    }
                 });
             }
             return friendships;

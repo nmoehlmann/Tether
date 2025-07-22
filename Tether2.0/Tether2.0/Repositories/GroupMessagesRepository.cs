@@ -28,6 +28,31 @@ namespace Tether2._0.Repositories
             };
         }
 
+        private GroupMessageWithSender ReadMessageWithSender(NpgsqlDataReader reader)
+        {
+            return new GroupMessageWithSender
+            {
+                Id = reader.GetInt32(reader.GetOrdinal("id")),
+                GroupChatId = reader.GetInt32(reader.GetOrdinal("group_chat_id")),
+                SenderId = reader.GetInt32(reader.GetOrdinal("sender_id")),
+                Content = reader["content"] as string ?? string.Empty,
+                EmbedUrl = reader["embed_url"] as string,
+                EmbedType = reader["embed_type"] as string,
+                EmbedTitle = reader["embed_title"] as string,
+                SentAt = reader.GetDateTime(reader.GetOrdinal("sent_at")),
+                Sender = new Account
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("sender_account_id")),
+                    Name = reader.IsDBNull(reader.GetOrdinal("sender_name")) ? null : reader.GetString(reader.GetOrdinal("sender_name")),
+                    Username = reader.IsDBNull(reader.GetOrdinal("sender_username")) ? null : reader.GetString(reader.GetOrdinal("sender_username")),
+                    Email = reader.IsDBNull(reader.GetOrdinal("sender_email")) ? null : reader.GetString(reader.GetOrdinal("sender_email")),
+                    Birthday = reader.IsDBNull(reader.GetOrdinal("sender_birthday")) ? null : reader.GetString(reader.GetOrdinal("sender_birthday")),
+                    // Don't include password for security
+                    Password = null
+                }
+            };
+        }
+
         public GroupMessage CreateMessage(GroupMessage message)
         {
             string sql = @"
@@ -72,23 +97,37 @@ namespace Tether2._0.Repositories
             return null;
         }
 
-        public IEnumerable<GroupMessage> GetMessagesForGroupChat(int groupChatId)
+        public IEnumerable<GroupMessageWithSender> GetMessagesForGroupChat(int groupChatId)
         {
-            var messages = new List<GroupMessage>();
+            var messages = new List<GroupMessageWithSender>();
             string sql = @"
-                SELECT id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
-                FROM group_messages
-                WHERE group_chat_id = @group_chat_id
-                ORDER BY sent_at
+                SELECT 
+	                gm.id, 
+	                gm.group_chat_id, 
+	                gm.sender_id, 
+	                gm.content, 
+	                gm.embed_url, 
+	                gm.embed_type, 
+	                gm.embed_title, 
+	                gm.sent_at,
+	                a.id as sender_account_id,
+	                a.name as sender_name,
+	                a.username as sender_username,
+	                a.email as sender_email,
+	                a.birthday as sender_birthday
+                FROM group_messages gm
+                JOIN accounts a ON gm.sender_id = a.id
+                WHERE gm.group_chat_id = @groupChatId
+                ORDER BY gm.sent_at
             ";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
-            cmd.Parameters.AddWithValue("@group_chat_id", groupChatId);
+            cmd.Parameters.AddWithValue("@groupChatId", groupChatId);
 
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                messages.Add(ReadMessage(reader));
+                messages.Add(ReadMessageWithSender(reader));
             }
             return messages;
         }

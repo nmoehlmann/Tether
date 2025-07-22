@@ -28,6 +28,31 @@ namespace Tether2._0.Repositories
             };
         }
 
+        private DirectMessageWithSender ReadMessageWithSender(NpgsqlDataReader reader)
+        {
+            return new DirectMessageWithSender
+            {
+                Id = reader.GetInt32(reader.GetOrdinal("id")),
+                ThreadId = reader.GetInt32(reader.GetOrdinal("direct_message_thread_id")),
+                SenderId = reader.GetInt32(reader.GetOrdinal("sender_id")),
+                Content = reader["content"] as string ?? string.Empty,
+                EmbedUrl = reader["embed_url"] as string,
+                EmbedType = reader["embed_type"] as string,
+                EmbedTitle = reader["embed_title"] as string,
+                SentAt = reader.GetDateTime(reader.GetOrdinal("sent_at")),
+                Sender = new Account
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("sender_account_id")),
+                    Name = reader.IsDBNull(reader.GetOrdinal("sender_name")) ? null : reader.GetString(reader.GetOrdinal("sender_name")),
+                    Username = reader.IsDBNull(reader.GetOrdinal("sender_username")) ? null : reader.GetString(reader.GetOrdinal("sender_username")),
+                    Email = reader.IsDBNull(reader.GetOrdinal("sender_email")) ? null : reader.GetString(reader.GetOrdinal("sender_email")),
+                    Birthday = reader.IsDBNull(reader.GetOrdinal("sender_birthday")) ? null : reader.GetString(reader.GetOrdinal("sender_birthday")),
+                    // Don't include password for security
+                    Password = null
+                }
+            };
+        }
+
         public DirectMessage CreateMessage(DirectMessage message)
         {
             string sql = @"
@@ -72,14 +97,28 @@ namespace Tether2._0.Repositories
             return null;
         }
 
-        public IEnumerable<DirectMessage> GetMessagesForThread(int threadId)
+        public IEnumerable<DirectMessageWithSender> GetMessagesForThread(int threadId)
         {
-            var messages = new List<DirectMessage>();
+            var messages = new List<DirectMessageWithSender>();
             string sql = @"
-                SELECT id, direct_message_thread_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
-                FROM direct_messages
-                WHERE direct_message_thread_id = @thread_id
-                ORDER BY sent_at
+                SELECT 
+                    dm.id, 
+                    dm.direct_message_thread_id, 
+                    dm.sender_id, 
+                    dm.content, 
+                    dm.embed_url, 
+                    dm.embed_type, 
+                    dm.embed_title, 
+                    dm.sent_at,
+                    a.id as sender_account_id,
+                    a.name as sender_name,
+                    a.username as sender_username,
+                    a.email as sender_email,
+                    a.birthday as sender_birthday
+                FROM direct_messages dm
+                JOIN accounts a ON dm.sender_id = a.id
+                WHERE dm.direct_message_thread_id = @thread_id
+                ORDER BY dm.sent_at
             ";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
@@ -88,7 +127,7 @@ namespace Tether2._0.Repositories
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                messages.Add(ReadMessage(reader));
+                messages.Add(ReadMessageWithSender(reader));
             }
             return messages;
         }

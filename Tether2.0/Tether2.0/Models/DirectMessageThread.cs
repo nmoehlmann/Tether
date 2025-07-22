@@ -6,4 +6,9 @@
         public int UserOneId { get; set; }
         public int UserTwoId { get; set; }
     }
+
+    public class DirectMessageThreadWithParticipant : DirectMessageThread
+    {
+        public Account? OtherParticipant { get; set; }
+    }
 }

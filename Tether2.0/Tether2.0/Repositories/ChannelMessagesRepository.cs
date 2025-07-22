@@ -29,6 +29,31 @@ namespace Tether2._0.Repositories
             };
         }
 
+        private ChannelMessageWithSender ReadMessageWithSender(NpgsqlDataReader reader)
+        {
+            return new ChannelMessageWithSender
+            {
+                Id = reader.GetInt32(reader.GetOrdinal("id")),
+                ChannelId = reader.GetInt32(reader.GetOrdinal("channel_id")),
+                SenderId = reader.GetInt32(reader.GetOrdinal("sender_id")),
+                Content = reader["content"] as string ?? string.Empty,
+                EmbedUrl = reader["embed_url"] as string,
+                EmbedType = reader["embed_type"] as string,
+                EmbedTitle = reader["embed_title"] as string,
+                SentAt = reader.GetDateTime(reader.GetOrdinal("sent_at")),
+                Sender = new Account
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("sender_account_id")),
+                    Name = reader.IsDBNull(reader.GetOrdinal("sender_name")) ? null : reader.GetString(reader.GetOrdinal("sender_name")),
+                    Username = reader.IsDBNull(reader.GetOrdinal("sender_username")) ? null : reader.GetString(reader.GetOrdinal("sender_username")),
+                    Email = reader.IsDBNull(reader.GetOrdinal("sender_email")) ? null : reader.GetString(reader.GetOrdinal("sender_email")),
+                    Birthday = reader.IsDBNull(reader.GetOrdinal("sender_birthday")) ? null : reader.GetString(reader.GetOrdinal("sender_birthday")),
+                    // Don't include password for security
+                    Password = null
+                }
+            };
+        }
+
         public ChannelMessage CreateMessage(ChannelMessage message)
         {
             string sql = @"
@@ -73,23 +98,37 @@ namespace Tether2._0.Repositories
             return null;
         }
 
-        public IEnumerable<ChannelMessage> GetMessagesForChannel(int channelId)
+        public IEnumerable<ChannelMessageWithSender> GetMessagesForChannel(int channelId)
         {
-            var messages = new List<ChannelMessage>();
+            var messages = new List<ChannelMessageWithSender>();
             string sql = @"
-                SELECT id, channel_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
-                FROM channel_messages
-                WHERE channel_id = @channel_id
-                ORDER BY sent_at
+                SELECT 
+	                cm.id, 
+	                cm.channel_id, 
+	                cm.sender_id, 
+	                cm.content, 
+	                cm.embed_url, 
+	                cm.embed_type, 
+	                cm.embed_title, 
+	                cm.sent_at,
+	                a.id as sender_account_id,
+	                a.name as sender_name,
+	                a.username as sender_username,
+	                a.email as sender_email,
+	                a.birthday as sender_birthday
+                FROM channel_messages cm
+                JOIN accounts a ON cm.sender_id = a.id
+                WHERE cm.channel_id = @channelId
+                ORDER BY cm.sent_at
             ";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
-            cmd.Parameters.AddWithValue("@channel_id", channelId);
+            cmd.Parameters.AddWithValue("@channelId", channelId);
 
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
-                messages.Add(ReadMessage(reader));
+                messages.Add(ReadMessageWithSender(reader));
             }
             return messages;
         }

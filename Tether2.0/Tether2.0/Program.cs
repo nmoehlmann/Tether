@@ -1,5 +1,9 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Npgsql;
+using System.Text;
 using Tether2._0.Controllers;
+using Tether2._0.Hubs;
 using Tether2._0.Models;
 using Tether2._0.Repositories;
 using Tether2._0.Services;
@@ -12,11 +16,95 @@ await using var conn = new NpgsqlConnection(connectionString);
 await conn.OpenAsync();
 Console.WriteLine($"The PostgreSQL version: {conn.PostgreSqlVersion}");
 
-// Add services to the container.
+// Validate JWT configuration - require proper setup, no fallbacks
+var jwtKey = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
 
+if (string.IsNullOrEmpty(jwtKey))
+{
+    throw new InvalidOperationException("JWT Key is not configured. Please add Jwt:Key to your appsettings.json");
+}
+
+if (string.IsNullOrEmpty(jwtIssuer))
+{
+    throw new InvalidOperationException("JWT Issuer is not configured. Please add Jwt:Issuer to your appsettings.json");
+}
+
+if (string.IsNullOrEmpty(jwtAudience))
+{
+    throw new InvalidOperationException("JWT Audience is not configured. Please add Jwt:Audience to your appsettings.json");
+}
+
+// Validate key length for security
+if (jwtKey.Length < 32)
+{
+    throw new InvalidOperationException("JWT Key must be at least 32 characters long for security reasons");
+}
+
+Console.WriteLine("JWT Configuration validated successfully");
+
+// Adds configuration for authentication using Jwt tokens for user logins
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme; // tells app to use JWT bearer tokens as method to ID users
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme; // specifies what happens when auth fails
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true, // verify token was signed with secret key
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(jwtKey)), // the secret key here (no fallback)
+        ValidateIssuer = true, // check that issuer matches app
+        ValidIssuer = jwtIssuer, // expected iss value (no fallback)
+        ValidateAudience = true, // check audience matches
+        ValidAudience = jwtAudience, // audience value (no fallback)
+        ValidateLifetime = true, // check if token is expired
+        ClockSkew = TimeSpan.Zero // this makes it so there is a strict expiration for clock differences
+    };
+
+    // Configure JWT for SignalR. basically reads WebSocket parameter for JWT token
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/chathub"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
+    };
+});
+
+// registers Jwt service
+builder.Services.AddSingleton<JwtService>();
+
+builder.Services.AddAuthorization();
+
+// Add services to the container
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Add SignalR
+builder.Services.AddSignalR();
+
+// Add CORS for frontend
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins("http://localhost:3000") // The React app URL
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials(); // Required for SignalR
+    });
+});
+
 
 // Add models
 builder.Services.AddSingleton<Account>();
@@ -82,11 +170,18 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+// Use CORS policy first
+app.UseCors();
+
 app.UseHttpsRedirection();
 
+// Apparently the order matters here for adding authentication and authorization
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHub<ChatHub>("/chathub");
 
 app.Run();
 

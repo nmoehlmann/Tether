@@ -19,7 +19,7 @@ namespace Tether2._0.Controllers
 
         // Get all messages for a group chat
         [HttpGet("groupchat/{groupChatId}")]
-        public ActionResult<IEnumerable<GroupMessage>> GetMessagesForGroupChat(int groupChatId)
+        public ActionResult<IEnumerable<GroupMessageWithSender>> GetMessagesForGroupChat(int groupChatId)
         {
             try
             {
@@ -74,7 +74,7 @@ namespace Tether2._0.Controllers
                 var updated = _service.UpdateMessage(message);
                 if (updated == null)
                     return NotFound();
-                return Ok(updated);
+            return Ok(updated);
             }
             catch (NpgsqlException ex)
             {

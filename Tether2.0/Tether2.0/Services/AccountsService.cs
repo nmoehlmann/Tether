@@ -11,6 +11,11 @@ namespace Tether2._0.Services
         {
             _repo = repo;
         }
+
+        internal IEnumerable<Account> SearchAccountsByName(string searchQuery)
+        {
+            return _repo.SearchAccountsByName(searchQuery);
+        }
         internal Account CreateAccount(Account accountData)
         {
             Account account = _repo.CreateAccount(accountData);
