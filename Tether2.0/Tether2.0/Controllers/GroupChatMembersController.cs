@@ -95,5 +95,23 @@ namespace Tether2._0.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpDelete("groupchat/{chatId}/user/{userId}")]
+        public ActionResult RemoveMember(int chatId, int userId)
+        {
+            try
+            {
+                var deleted = _service.RemoveMember(chatId, userId);
+                if (!deleted)
+                {
+                    return NotFound();
+                }
+                return Ok();
+            }
+            catch (NpgsqlException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

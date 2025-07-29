@@ -21,6 +21,11 @@ namespace Tether2._0.Services
             return _repo.DeleteGroupChat(id);
         }
 
+        internal object GetAllGroupChats()
+        {
+            return _repo.GetAllGroupChats();
+        }
+
         internal object GetGroupChatById(int id)
         {
             return _repo.GetGroupChatById(id);
@@ -29,6 +34,11 @@ namespace Tether2._0.Services
         internal object GetGroupChatsForUser(int userId)
         {
             return _repo.GetGroupChatsForUser(userId);
+        }
+
+        internal object SearchGroupChatsByName(string searchQuery)
+        {
+            return _repo.SearchGroupChatsByName(searchQuery);
         }
 
         internal object UpdateGroupChat(GroupChat chat)

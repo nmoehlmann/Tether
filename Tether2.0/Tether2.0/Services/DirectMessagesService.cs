@@ -12,9 +12,9 @@ namespace Tether2._0.Services
             _repo = repo;
         }
 
-        internal DirectMessage CreateMessage(DirectMessage message)
+        internal DirectMessageWithSender CreateMessage(DirectMessage message)
         {
-            return _repo.CreateMessage(message);
+            return _repo.CreateMessageWithSender(message);
         }
 
         internal bool DeleteMessage(int id)

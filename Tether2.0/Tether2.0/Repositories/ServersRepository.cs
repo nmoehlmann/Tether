@@ -140,5 +140,26 @@ namespace Tether2._0.Repositories
             }
             return servers;
         }
+
+        internal IEnumerable<Server> SearchServersByName(string searchQuery)
+        {
+            var servers = new List<Server>();
+            string sql = @"SELECT * FROM servers WHERE name ILIKE @searchQuery";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@searchQuery", searchQuery);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                servers.Add(new Server
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("id")),
+                    Name = reader["name"] as string ?? string.Empty,
+                    InviteOnly = reader.GetBoolean(reader.GetOrdinal("invite_only"))
+                });
+            }
+            return servers;
+        }
     }
 }

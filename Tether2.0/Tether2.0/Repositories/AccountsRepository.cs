@@ -21,7 +21,7 @@ namespace Tether2._0.Repositories
             cmd.Parameters.AddWithValue("@searchQuery", $"%{searchQuery}%");
 
             using var reader = cmd.ExecuteReader();
-            if (reader.Read())
+            while (reader.Read()) // Changed from 'if' to 'while' to get all results
             {
                 accounts.Add(new Account
                 {
@@ -216,6 +216,55 @@ namespace Tether2._0.Repositories
             {
                 throw new InvalidOperationException($"Failed to update account with id {updated.Id}");
             }
+        }
+
+        // Overloaded method for ChatHub (takes List<int> directly)
+        internal IEnumerable<Account> GetUsersByIds(List<int> userIds)
+        {
+            // first check if list is empty
+            if (!userIds.Any())
+            {
+                return new List<Account>();
+            }
+
+            var accounts = new List<Account>();
+
+            // Create parameter placeholders (@id0, @id1, @id2, etc.)
+            var parameters = string.Join(",", userIds.Select((_, index) => $"@id{index}"));
+
+            // Build SQL with parameter placeholders
+            string sql = $@"SELECT id, name, email, username, birthday FROM accounts WHERE id IN ({parameters})";
+
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+
+            // Bind actual IDs to parameters
+            for (int i = 0; i < userIds.Count; i++)
+            {
+                cmd.Parameters.AddWithValue($"@id{i}", userIds[i]);
+            }
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                accounts.Add(new Account
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("id")),
+                    Name = reader["name"] as string ?? string.Empty,
+                    Email = reader["email"] as string ?? string.Empty,
+                    Username = reader["username"] as string ?? string.Empty,
+                    Birthday = reader["birthday"] as string ?? string.Empty,
+                    Password = null // Don't include password for security
+                });
+            }
+
+            return accounts;
+        }
+
+        // Original method for controller (takes UserIdsRequest)
+        internal IEnumerable<Account> GetUsersByIds(UserIdsRequest userIdRequest)
+        {
+            return GetUsersByIds(userIdRequest.UserIds);
         }
     }
 }

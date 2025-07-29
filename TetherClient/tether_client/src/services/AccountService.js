@@ -77,8 +77,11 @@ class AccountService {
 
     async getUsersByIds(userIds) {
         try {
-            const res = await api.post(`/api/accounts/batch`, { userIds })
+            console.log('AccountService: Fetching users for IDs:', userIds);
+            const res = await api.post(`/api/account/batch`, { userIds })
+            console.log('AccountService: Raw response:', res.data);
             const accounts = res.data.map(accountData => new Account(accountData))
+            console.log('AccountService: Mapped accounts:', accounts);
             return accounts
         } catch (error) {
             console.error('Failed to get users by IDs:', error.response?.data || error.message)

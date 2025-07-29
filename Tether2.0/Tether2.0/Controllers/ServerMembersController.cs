@@ -109,5 +109,21 @@ namespace Tether2._0.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpDelete("server/{serverId}/user/{userId}")]
+        public ActionResult<bool> RemoveMember(int serverId, int userId)
+        {
+            try
+            {
+                if (_service.RemoveMember(serverId, userId))
+                    return Ok(true);
+                return BadRequest("Invalid serverId or userId for deletion");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

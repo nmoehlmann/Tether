@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
-using System.Collections.Generic;
-using System.Security.Claims;
 using Tether2._0.Models;
 using Tether2._0.Services;
+using System.Collections.Generic;
+using System.Security.Claims;
 
 namespace Tether2._0.Controllers
 {
@@ -54,7 +54,7 @@ namespace Tether2._0.Controllers
 
         // Create a new message
         [HttpPost]
-        public ActionResult<DirectMessage> CreateMessage([FromBody] DirectMessage message)
+        public ActionResult<DirectMessageWithSender> CreateMessage([FromBody] DirectMessage message)
         {
             try
             {

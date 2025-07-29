@@ -159,15 +159,6 @@
   gap: 4px;
 }
 
-.friend-status::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: #43b581; /* Green for online */
-  border-radius: 50%;
-  display: inline-block;
-}
-
 .friend-actions {
   display: flex;
   gap: 8px;

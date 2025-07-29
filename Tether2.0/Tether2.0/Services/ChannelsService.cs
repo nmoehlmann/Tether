@@ -17,6 +17,11 @@ namespace Tether2._0.Services
             return _repo.GetChannelsForServer(id);
         }
 
+        internal Channel GetChannelById(int id)
+        {
+            return _repo.GetChannelById(id);
+        }
+
         internal Channel CreateChannel(Channel channel)
         {
             return _repo.CreateChannel(channel);
@@ -30,6 +35,13 @@ namespace Tether2._0.Services
         internal bool DeleteChannel(int id)
         {
             return _repo.DeleteChannel(id);
+        }
+
+        // Helper method to get server ID from channel ID
+        internal int GetServerIdFromChannelId(int channelId)
+        {
+            var channel = _repo.GetChannelById(channelId);
+            return channel?.Server_id ?? -1;
         }
     }
 }

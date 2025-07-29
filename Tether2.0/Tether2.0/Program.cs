@@ -93,18 +93,93 @@ builder.Services.AddOpenApi();
 // Add SignalR
 builder.Services.AddSignalR();
 
-// Add CORS for frontend
+// Add CORS for frontend - Updated for local network testing
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:3000") // The React app URL
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials(); // Required for SignalR
+        policy.SetIsOriginAllowed(origin => 
+        {
+            // Allow localhost and local network addresses
+            if (origin == null) return false;
+            
+            var uri = new Uri(origin);
+            var host = uri.Host.ToLower();
+            
+            // Allow localhost in various forms
+            if (host == "localhost" || host == "127.0.0.1" || host == "::1")
+                return true;
+            
+            // Allow local network IP addresses (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
+            if (System.Net.IPAddress.TryParse(host, out var ip))
+            {
+                var bytes = ip.GetAddressBytes();
+                if (bytes.Length == 4) // IPv4
+                {
+                    // 192.168.x.x
+                    if (bytes[0] == 192 && bytes[1] == 168)
+                        return true;
+                    
+                    // 10.x.x.x
+                    if (bytes[0] == 10)
+                        return true;
+                    
+                    // 172.16.x.x - 172.31.x.x
+                    if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
+                        return true;
+                }
+            }
+            
+            return false;
+        })
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials(); // Required for SignalR
+    });
+    
+    // Add a specific policy for SignalR with local network support
+    options.AddPolicy("SignalRPolicy", policy =>
+    {
+        policy.SetIsOriginAllowed(origin => 
+        {
+            // Allow localhost and local network addresses
+            if (origin == null) return false;
+            
+            var uri = new Uri(origin);
+            var host = uri.Host.ToLower();
+            
+            // Allow localhost in various forms
+            if (host == "localhost" || host == "127.0.0.1" || host == "::1")
+                return true;
+            
+            // Allow local network IP addresses
+            if (System.Net.IPAddress.TryParse(host, out var ip))
+            {
+                var bytes = ip.GetAddressBytes();
+                if (bytes.Length == 4) // IPv4
+                {
+                    // 192.168.x.x
+                    if (bytes[0] == 192 && bytes[1] == 168)
+                        return true;
+                    
+                    // 10.x.x.x
+                    if (bytes[0] == 10)
+                        return true;
+                    
+                    // 172.16.x.x - 172.31.x.x
+                    if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
+                        return true;
+                }
+            }
+            
+            return false;
+        })
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials()
+        .WithExposedHeaders("*");
     });
 });
-
 
 // Add models
 builder.Services.AddSingleton<Account>();
@@ -133,6 +208,7 @@ builder.Services.AddSingleton<GroupChatMembersController>();
 builder.Services.AddSingleton<GroupMessagesController>();
 builder.Services.AddSingleton<DirectMessageThreadsController>();
 builder.Services.AddSingleton<DirectMessagesController>();
+builder.Services.AddSingleton<VoiceChannelsController>(); // Added voice channels controller
 
 // Add services
 builder.Services.AddSingleton<AccountsService>();
@@ -170,7 +246,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Use CORS policy first
+// Use CORS policy first - IMPORTANT: This must be before UseAuthentication
 app.UseCors();
 
 app.UseHttpsRedirection();
@@ -181,7 +257,35 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapHub<ChatHub>("/chathub");
+// Map SignalR hub with specific CORS policy for better compatibility
+app.MapHub<ChatHub>("/chathub").RequireCors("SignalRPolicy");
+
+// Log network information for easier testing
+var urls = app.Urls;
+Console.WriteLine("?? Server is listening on:");
+foreach (var url in urls)
+{
+    Console.WriteLine($"   {url}");
+}
+
+// Get local IP address for convenient access
+try
+{
+    var host = System.Net.Dns.GetHostName();
+    var ips = await System.Net.Dns.GetHostAddressesAsync(host);
+    var localIp = ips.FirstOrDefault(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
+    
+    if (localIp != null)
+    {
+        Console.WriteLine($"?? Access from other devices using:");
+        Console.WriteLine($"   http://{localIp}:5025");
+        Console.WriteLine($"   https://{localIp}:7136");
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Could not determine local IP: {ex.Message}");
+}
 
 app.Run();
 

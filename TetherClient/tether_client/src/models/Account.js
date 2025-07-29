@@ -1,9 +1,9 @@
 export default class Account {
     constructor(data) {
-        this.id = data.id
-        this.displayName = data.name
+        this.id = data.id || data.Id
+        this.displayName = data.name || data.Name || data.displayName
         this.email = data.email
-        this.username = data.username
+        this.username = data.username || data.Username
         this.birthday = data.birthday
         this.password = data.password
     }

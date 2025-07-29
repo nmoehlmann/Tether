@@ -18,14 +18,25 @@
 /* Individual message styling */
 .message {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   max-width: 70%;
   word-wrap: break-word;
+  position: relative;
+}
+
+.message-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 /* Own messages (right-aligned) */
 .message.own-message {
   align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message.own-message .message-wrapper {
   align-items: flex-end;
 }
 
@@ -38,6 +49,9 @@
 /* Other messages (left-aligned) */
 .message.other-message {
   align-self: flex-start;
+}
+
+.message.other-message .message-wrapper {
   align-items: flex-start;
 }
 
@@ -47,6 +61,39 @@
   border-radius: 18px 18px 18px 4px;
 }
 
+/* Delete button */
+.delete-message-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.2s ease;
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+}
+
+.message:hover .delete-message-btn {
+  opacity: 1;
+}
+
+.delete-message-btn:hover {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  transform: scale(1.1);
+}
+
+.delete-message-btn:active {
+  transform: scale(0.95);
+}
+
 /* Message sender name */
 .message-sender {
   font-size: 12px;
@@ -54,6 +101,13 @@
   color: var(--text-secondary);
   margin-bottom: 4px;
   margin-left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sender-name {
+  color: var(--text-secondary);
 }
 
 /* Message content bubble */

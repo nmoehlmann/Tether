@@ -51,7 +51,7 @@ namespace Tether2._0.Controllers
 
         // Create a new message
         [HttpPost]
-        public ActionResult<ChannelMessage> CreateMessage([FromBody] ChannelMessage message)
+        public ActionResult<ChannelMessageWithSender> CreateMessage([FromBody] ChannelMessage message)
         {
             try
             {

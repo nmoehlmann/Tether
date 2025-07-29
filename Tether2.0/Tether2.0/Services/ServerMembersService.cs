@@ -42,5 +42,10 @@ namespace Tether2._0.Services
         {
             return _repo.RemoveMember(id);
         }
+
+        public bool RemoveMember(int serverId, int userId)
+        {
+            return _repo.RemoveMember(serverId, userId);
+        }
     }
 }

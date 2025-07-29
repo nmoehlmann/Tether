@@ -21,6 +21,21 @@ namespace Tether2._0.Controllers
             _jwtService = jwtService;
         }
 
+        [HttpPost("batch")]
+        public ActionResult<IEnumerable<Account>> GetUsersByIds([FromBody] UserIdsRequest userIdList)
+        {
+            try
+            {
+                var accounts = _accountsService.GetUsersByIds(userIdList);
+                return Ok(accounts);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpGet("search/{searchQuery}")]
         public ActionResult<IEnumerable<Account>> SearchAccountsByName(string searchQuery)
         {

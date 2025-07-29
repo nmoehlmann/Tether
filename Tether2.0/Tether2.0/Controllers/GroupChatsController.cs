@@ -17,6 +17,34 @@ namespace Tether2._0.Controllers
             _service = service;
         }
 
+        [HttpGet]
+        public ActionResult<IEnumerable<GroupChat>> GetAllGroupChats()
+        {
+            try
+            {
+                var chats = _service.GetAllGroupChats();
+                return Ok(chats);
+            }
+            catch (NpgsqlException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("search/{searchQuery}")]
+        public ActionResult<IEnumerable<GroupChat>> SearchGroupChatsByName(string searchQuery)
+        {
+            try
+            {
+                var chats = _service.SearchGroupChatsByName(searchQuery);
+                return Ok(chats);
+            }
+            catch (NpgsqlException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        } 
+
         // Get all group chats for a user
         [HttpGet("user/{userId}")]
         public ActionResult<IEnumerable<GroupChat>> GetGroupChatsForUser(int userId)

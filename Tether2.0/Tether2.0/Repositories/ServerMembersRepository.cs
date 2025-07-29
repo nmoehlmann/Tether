@@ -7,10 +7,12 @@ namespace Tether2._0.Repositories
     public class ServerMembersRepository
     {
         private readonly string _connStr;
+        private readonly ServersRepository _serversRepo;
 
-        public ServerMembersRepository()
+        public ServerMembersRepository(ServersRepository serversRepo)
         {
             _connStr = ConfigurationHelper.GetConnectionString("DefaultConnection");
+            _serversRepo = serversRepo;
         }
 
         public ServerMember AddMember(ServerMember member)
@@ -140,6 +142,16 @@ namespace Tether2._0.Repositories
             return null;
         }
 
+        private bool ServerStillActive(int serverId)
+        {
+            string sql = "SELECT * FROM server_members WHERE server_id = @serverId";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@serverId", serverId);
+            int affected = cmd.ExecuteNonQuery();
+            return affected > 0;
+        }
+
         public bool RemoveMember(int id)
         {
             string sql = "DELETE FROM server_members WHERE id = @id";
@@ -147,6 +159,25 @@ namespace Tether2._0.Repositories
             using var cmd = dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("@id", id);
             int affected = cmd.ExecuteNonQuery();
+            return affected > 0;
+        }
+
+        public bool RemoveMember(int serverId, int userId)
+        {
+            string sql = "DELETE FROM server_members WHERE server_id = @serverId AND account_id = @userId";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@serverId", serverId);
+            cmd.Parameters.AddWithValue("@userId", userId);
+            int affected = cmd.ExecuteNonQuery();
+
+            // delete server if no more members
+            bool serverActive = ServerStillActive(serverId);
+            if (!serverActive)
+            {
+                _serversRepo.DeleteServer(serverId);
+            }
+
             return affected > 0;
         }
     }

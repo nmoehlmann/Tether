@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import '../styles/FriendsModal.css';
 import { friendsService } from '../services/FriendsService';
 import ConfirmationDialog from './ConfirmationDialog';
+import OnlineIndicator from './OnlineIndicator';
+import { directMessageThreadsService } from '../services/DirectMessageThreadsService';
 
-const FriendsModal = ({ isOpen, onClose, currentUser }) => {
+const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectMessages, setSelectedServer, setSelectedChannel, onlineUsers = new Set() }) => {
   // State for friends data
   const [friends, setFriends] = useState([]);
   const [sentRequests, setSentRequests] = useState([]);
@@ -60,14 +62,66 @@ const FriendsModal = ({ isOpen, onClose, currentUser }) => {
     fetchFriends();
   }, [isOpen, currentUser?.id]); // Dependency on isOpen and currentUser.id
 
-  const handleRemoveFriend = async (friendshipId, friendName) => {
+  const handleMessageFriend = async (user) => {
     try {
+      // Check if dm already exists
+      let dmId = null;
+      let dmAlreadyExists = false;
+
+      directMessages.forEach(dm => {
+        if (dm.otherParticipant.id === user.id) {
+          dmAlreadyExists = true;
+          dmId = dm.id;
+        }
+      });
+
+      // If dm exists, redirect to it
+      if (dmAlreadyExists) {
+        onClose(); // Close the modal
+        setSelectedServer('home');
+        setSelectedChannel(`dm-${dmId}`);
+        return;
+      }
+
+      // If dm doesn't exist, create new one and redirect
+      const newThread = await directMessageThreadsService.createThread(currentUser.id, user.id);
+      const updatedThreads = await directMessageThreadsService.getThreadsForUser(currentUser.id);
+
+      setDirectMessages(updatedThreads);
+      onClose(); // Close the modal
+      setSelectedServer('home');
+      setSelectedChannel(`dm-${newThread.id}`);
+      
+    } catch (error) {
+      console.error('Failed to handle MessageFriend btn in FriendsModal:', error);
+      setError('Failed to start conversation. Please try again.');
+    } 
+  };
+
+  const handleRemoveFriend = async (friendshipId, friend) => {
+    try {
+
       // Optimistically remove from UI first
       setFriends(prevFriends => 
         prevFriends.filter(friendship => 
           (friendship.id || friendship.friendshipId) !== friendshipId
         )
       );
+
+      // update ui reflecting removed dm
+      setDirectMessages(prev => 
+        prev.filter(dm => dm.otherParticipant.id !== friend.id)
+      )
+
+      // get dm to remove by matching otherParticipant and friend
+      const dmToRemove = directMessages.find(dm => 
+        dm.otherParticipant.id === friend.id
+      )
+      
+      // delete dm associated with removed friend
+      if (dmToRemove) {
+        await directMessageThreadsService.deleteThread(dmToRemove.id)
+      }
 
       await friendsService.removeFriend(friendshipId);
       console.log('Friend removed successfully');
@@ -173,13 +227,13 @@ const FriendsModal = ({ isOpen, onClose, currentUser }) => {
     setSentRequests(updatedSentRequests || [])
   }
 
-  const showRemoveFriendConfirmation = (friendshipId, friendName) => {
+  const showRemoveFriendConfirmation = (friendshipId, friendName, friend) => {
     setConfirmDialog({
       isOpen: true,
       title: 'Remove Friend',
       message: `Are you sure you want to remove ${friendName} from your friends list? This action cannot be undone.`,
       onConfirm: () => {
-        handleRemoveFriend(friendshipId, friendName);
+        handleRemoveFriend(friendshipId, friend);
         setConfirmDialog(prev => ({ ...prev, isOpen: false }));
       },
       variant: 'danger'
@@ -273,8 +327,8 @@ const FriendsModal = ({ isOpen, onClose, currentUser }) => {
       <div className="friends-list-items">
         {friends.map(friendship => {
           // Handle different data structures - friendship might have friend property or be direct friend data
-          const friend = friendship.friend || friendship;
-          const friendshipId = friendship.id || friendship.friendshipId;
+          const friend = friendship.friend;
+          const friendshipId = friendship.id;
           
           return (
             <div key={friendshipId} className="friend-item">
@@ -285,16 +339,15 @@ const FriendsModal = ({ isOpen, onClose, currentUser }) => {
                 <div className="friend-name">
                   {friend.displayName || friend.username || friend.name || 'Unknown User'}
                 </div>
-                <div className="friend-status">Online</div>
+                <div className="friend-status">
+                  <OnlineIndicator userId={friend.id} onlineUsers={onlineUsers} showText={true} />
+                </div>
               </div>
               <div className="friend-actions">
                 <button 
                   className="message-button" 
                   title="Send Message"
-                  onClick={() => {
-                    // TODO: Implement direct message functionality
-                    console.log('Message friend:', friend);
-                  }}
+                  onClick={() => {handleMessageFriend(friendship.friend)}}
                 >
                   💬
                 </button>
@@ -303,7 +356,8 @@ const FriendsModal = ({ isOpen, onClose, currentUser }) => {
                   title="Remove Friend"
                   onClick={() => showRemoveFriendConfirmation(
                     friendshipId, 
-                    friend.displayName || 'Unknown User'
+                    friend.displayName || 'Unknown User',
+                    friend
                   )}
                 >
                   🗑️
@@ -473,9 +527,13 @@ const FriendsModal = ({ isOpen, onClose, currentUser }) => {
                   {user.displayName || user.username || 'Unknown User'}
                 </div>
                 {/* Show status for better UX */}
-                {(hasPendingRequest || hasReceivedRequest) && (
+                {(hasPendingRequest || hasReceivedRequest) ? (
                   <div className="friend-status">
                     {hasPendingRequest ? 'Request sent' : 'Request received'}
+                  </div>
+                ) : (
+                  <div className="friend-status">
+                    <OnlineIndicator userId={user.id} onlineUsers={onlineUsers} showText={true} />
                   </div>
                 )}
               </div>

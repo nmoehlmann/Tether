@@ -42,5 +42,10 @@ namespace Tether2._0.Services
         {
             return _repo.DeleteServer(id);
         }
+
+        internal object SearchServersByName(string searchQuery)
+        {
+            return _repo.SearchServersByName(searchQuery);
+        }
     }
 }

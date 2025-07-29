@@ -2,7 +2,7 @@ import Account from "./Account";
 
 export default class Friendship {
     constructor(data) {
-        this.id = data.friendship_id;
+        this.id = data.id;
         this.userOneId = data.user_one_id;
         this.userTwoId = data.user_two_id;
     }

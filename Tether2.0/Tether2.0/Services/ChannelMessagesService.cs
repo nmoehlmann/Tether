@@ -1,5 +1,4 @@
-﻿
-using Tether2._0.Models;
+﻿using Tether2._0.Models;
 using Tether2._0.Repositories;
 
 namespace Tether2._0.Services
@@ -11,9 +10,10 @@ namespace Tether2._0.Services
         {
             _repo = repo;
         }
-        internal object CreateMessage(ChannelMessage message)
+
+        internal ChannelMessageWithSender CreateMessage(ChannelMessage message)
         {
-            return _repo.CreateMessage(message);
+            return _repo.CreateMessageWithSender(message);
         }
 
         internal bool DeleteMessage(int id)

@@ -4,6 +4,8 @@
   background: var(--bg-primary);
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 0; /* Allow flex item to shrink below content size */
 }
 
 .content-header {
@@ -18,9 +20,11 @@
 
 .content-body {
   flex: 1;
-  padding: 16px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* Prevent the entire body from scrolling */
   color: var(--text-primary);
+  min-height: 0; /* Allow flex item to shrink */
 }
 
 .content-body h2 {
@@ -32,4 +36,30 @@
   color: var(--text-secondary);
   line-height: 1.6;
   margin-bottom: 12px;
+}
+
+/* Message area layout */
+.message-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%; /* Ensure it takes full height */
+  min-height: 0; /* Allow flex shrinking */
+}
+
+/* Ensure MessageList takes available space and scrolls */
+.message-area .message-list {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Keep MessageInput at the bottom */
+.message-area .message-input-container {
+  flex-shrink: 0;
+}
+
+/* Welcome message area styling */
+.content-body > div:not(.message-area) {
+  padding: 16px;
 }

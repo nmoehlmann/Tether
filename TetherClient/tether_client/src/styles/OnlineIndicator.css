@@ -1,0 +1,52 @@
+.online-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-secondary);
+  transition: background-color 0.2s ease;
+}
+
+.online-indicator.online .status-dot {
+  background-color: var(--status-online);
+}
+
+.online-indicator.offline .status-dot {
+  background-color: var(--status-offline);
+}
+
+.status-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.online-indicator.online .status-text {
+  color: var(--status-online);
+}
+
+.online-indicator.offline .status-text {
+  color: var(--status-offline);
+}
+
+/* Pulse animation for online status */
+.online-indicator.online .status-dot {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(35, 165, 89, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 4px rgba(35, 165, 89, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 165, 89, 0);
+  }
+}

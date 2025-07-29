@@ -114,5 +114,44 @@ namespace Tether2._0.Repositories
             int affected = cmd.ExecuteNonQuery();
             return affected > 0;
         }
+
+        internal IEnumerable<GroupChat> SearchGroupChatsByName(string searchQuery)
+        {
+            var groupChats = new List<GroupChat>();
+            string sql = @"SELECT * FROM group_chats WHERE name ILIKE @searchQuery";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@searchQuery", searchQuery);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                groupChats.Add(new GroupChat
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("id")),
+                    Name = reader["name"] as string ?? string.Empty
+                });
+            }
+            return groupChats;
+        }
+
+        internal IEnumerable<GroupChat> GetAllGroupChats()
+        {
+            var groupChats = new List<GroupChat>();
+            string sql = @"SELECT * FROM group_chats";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                groupChats.Add(new GroupChat
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("id")),
+                    Name = reader["name"] as string ?? string.Empty
+                });
+            }
+            return groupChats;
+        }
     }
 }

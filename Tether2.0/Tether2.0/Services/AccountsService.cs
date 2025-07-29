@@ -56,5 +56,17 @@ namespace Tether2._0.Services
             _repo.UpdateAccount(original);
             return original;
         }
+
+        // Overloaded method for ChatHub compatibility
+        internal IEnumerable<Account> GetUsersByIds(List<int> userIdList)
+        {
+            return _repo.GetUsersByIds(userIdList);
+        }
+
+        // Original method for controller
+        internal IEnumerable<Account> GetUsersByIds(UserIdsRequest request)
+        {
+            return _repo.GetUsersByIds(request.UserIds);
+        }
     }
 }

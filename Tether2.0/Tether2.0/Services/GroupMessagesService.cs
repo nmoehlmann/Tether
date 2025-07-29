@@ -11,9 +11,9 @@ namespace Tether2._0.Services
             _repo = repo;
         }
 
-        internal object CreateMessage(GroupMessage message)
+        internal GroupMessageWithSender CreateMessage(GroupMessage message)
         {
-            return _repo.CreateMessage(message);
+            return _repo.CreateMessageWithSender(message);
         }
 
         internal bool DeleteMessage(int id)

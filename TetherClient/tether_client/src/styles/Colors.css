@@ -39,6 +39,21 @@
   --scrollbar-track: #2e3338;
   --scrollbar-thumb: #202225;
   --scrollbar-thumb-hover: #1a1b1e;
+  
+  /* Additional UI Colors */
+  --primary-color: #5865f2;
+  --primary-color-hover: #4752c4;
+  --primary-color-light: #7983f5;
+  --secondary-color: #4f545c;
+  --accent-color: #00d4aa;
+  --danger-color: #ed4245;
+  --danger-color-hover: #c53030;
+  --warning-color: #fee75c;
+  --text-color: #dcddde;
+  --text-color-muted: #96989d;
+  --border-color: #202225;
+  --input-background: #36393f;
+  --card-background: #2f3136;
 }
 
 /* Light theme alternative (optional) */
@@ -59,4 +74,19 @@
   
   --border-primary: #e3e5e8;
   --border-secondary: #ebedef;
+  
+  /* Additional UI Colors for light theme */
+  --primary-color: #5865f2;
+  --primary-color-hover: #4752c4;
+  --primary-color-light: #7983f5;
+  --secondary-color: #e3e5e8;
+  --accent-color: #00d4aa;
+  --danger-color: #ed4245;
+  --danger-color-hover: #c53030;
+  --warning-color: #fee75c;
+  --text-color: #2e3338;
+  --text-color-muted: #4f5660;
+  --border-color: #e3e5e8;
+  --input-background: #ffffff;
+  --card-background: #f2f3f5;
 }

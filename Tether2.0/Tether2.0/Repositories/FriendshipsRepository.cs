@@ -7,10 +7,12 @@ namespace Tether2._0.Repositories
     public class FriendshipsRepository
     {
         private readonly string _connStr;
+        private readonly DirectMessageThreadsRepository _dmtRepo;
 
-        public FriendshipsRepository()
+        public FriendshipsRepository(DirectMessageThreadsRepository dmtRepo)
         {
             _connStr = ConfigurationHelper.GetConnectionString("DefaultConnection");
+            _dmtRepo = dmtRepo;
         }
 
         public Friendship CreateFriendship(Friendship friendship)
@@ -223,6 +225,10 @@ namespace Tether2._0.Repositories
             cmd.Parameters.AddWithValue("@id", id);
 
             int affectedRows = cmd.ExecuteNonQuery();
+
+            // also delete directmessagethread when unfriending someone
+            //_dmtRepo.DeleteThread()
+
             return affectedRows > 0;
         }
     }

@@ -56,8 +56,8 @@ namespace Tether2._0.Repositories
         public GroupMessage CreateMessage(GroupMessage message)
         {
             string sql = @"
-                INSERT INTO group_messages (group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at)
-                VALUES (@group_chat_id, @sender_id, @content, @embed_url, @embed_type, @embed_title, @sent_at)
+                INSERT INTO group_messages (group_chat_id, sender_id, content, embed_url, embed_type, embed_title)
+                VALUES (@group_chat_id, @sender_id, @content, @embed_url, @embed_type, @embed_title)
                 RETURNING id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
             ";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
@@ -68,12 +68,54 @@ namespace Tether2._0.Repositories
             cmd.Parameters.AddWithValue("@embed_url", message.EmbedUrl ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@embed_type", message.EmbedType ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@embed_title", message.EmbedTitle ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@sent_at", message.SentAt);
 
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
             {
                 return ReadMessage(reader);
+            }
+            return null;
+        }
+
+        // New method that returns message with sender information
+        public GroupMessageWithSender CreateMessageWithSender(GroupMessage message)
+        {
+            string sql = @"
+                WITH inserted_message AS (
+                    INSERT INTO group_messages (group_chat_id, sender_id, content, embed_url, embed_type, embed_title)
+                    VALUES (@group_chat_id, @sender_id, @content, @embed_url, @embed_type, @embed_title)
+                    RETURNING id, group_chat_id, sender_id, content, embed_url, embed_type, embed_title, sent_at
+                )
+                SELECT 
+                    gm.id, 
+                    gm.group_chat_id, 
+                    gm.sender_id, 
+                    gm.content, 
+                    gm.embed_url, 
+                    gm.embed_type, 
+                    gm.embed_title, 
+                    gm.sent_at,
+                    a.id as sender_account_id,
+                    a.name as sender_name,
+                    a.username as sender_username,
+                    a.email as sender_email,
+                    a.birthday as sender_birthday
+                FROM inserted_message gm
+                JOIN accounts a ON gm.sender_id = a.id
+            ";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@group_chat_id", message.GroupChatId);
+            cmd.Parameters.AddWithValue("@sender_id", message.SenderId);
+            cmd.Parameters.AddWithValue("@content", message.Content ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_url", message.EmbedUrl ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_type", message.EmbedType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@embed_title", message.EmbedTitle ?? (object)DBNull.Value);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadMessageWithSender(reader);
             }
             return null;
         }

@@ -7,10 +7,12 @@ namespace Tether2._0.Repositories
     public class GroupChatMembersRepository
     {
         private readonly string _connStr;
+        private readonly GroupChatsRepository _gcRepo;
 
-        public GroupChatMembersRepository()
+        public GroupChatMembersRepository(GroupChatsRepository gcRepo)
         {
             _connStr = ConfigurationHelper.GetConnectionString("DefaultConnection");
+            _gcRepo = gcRepo;
         }
 
         public GroupChatMember AddMember(GroupChatMember member)
@@ -100,6 +102,16 @@ namespace Tether2._0.Repositories
             return memberships;
         }
 
+        private bool IsGroupActive(int chatId)
+        {
+            string sql = "SELECT * FROM group_chats WHERE id = @chatId";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@chatId", chatId);
+            int affected = cmd.ExecuteNonQuery();
+            return affected > 0;
+        }
+
         public bool RemoveMember(int id)
         {
             string sql = "DELETE FROM group_chat_members WHERE id = @id";
@@ -107,6 +119,25 @@ namespace Tether2._0.Repositories
             using var cmd = dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("@id", id);
             int affected = cmd.ExecuteNonQuery();
+            return affected > 0;
+        }
+
+        public bool RemoveMember(int chatId, int userId)
+        {
+            string sql = "DELETE FROM group_chat_members WHERE group_chat_id = @chatId AND account_id = @userId";
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@chatId", chatId);
+            cmd.Parameters.AddWithValue("@userId", userId);
+            int affected = cmd.ExecuteNonQuery();
+
+            // if groupchat has no members left, delete groupchat
+            bool groupActive = IsGroupActive(chatId);
+            if (!groupActive)
+            {
+                _gcRepo.DeleteGroupChat(chatId);
+            }
+
             return affected > 0;
         }
     }

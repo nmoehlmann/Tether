@@ -1,0 +1,239 @@
+import { WebSocketConnection } from './websocket/WebSocketConnection';
+import WebSocketEventManager from './websocket/WebSocketEventManager';
+import UserPresenceManager from './websocket/UserPresenceManager';
+import ChannelMessagingManager from './websocket/ChannelMessagingManager';
+import GroupChatManager from './websocket/GroupChatManager';
+import DirectMessageManager from './websocket/DirectMessageManager';
+import VoiceChannelManager from './websocket/VoiceChannelManager';
+
+/**
+ * Main WebSocket service that orchestrates all messaging functionality
+ * This is a clean, modular approach that separates concerns
+ */
+class WebSocketService {
+  constructor() {
+    // Initialize all managers
+    this.connection = new WebSocketConnection();
+    this.eventManager = new WebSocketEventManager();
+    this.presenceManager = new UserPresenceManager();
+    this.channelManager = new ChannelMessagingManager();
+    this.groupChatManager = new GroupChatManager();
+    this.directMessageManager = new DirectMessageManager();
+    this.voiceChannelManager = new VoiceChannelManager();
+  }
+
+  // Connection methods
+  async connect(userId) {
+    try {
+      const success = await this.connection.connect(userId);
+      if (success) {
+        // Set up event listeners
+        this.eventManager.setupEventListeners(
+          this.connection.getConnection(), 
+          this.presenceManager.getOnlineUsersSet()
+        );
+        
+        // Set user as online and get initial online users
+        try {
+          await this.presenceManager.setUserOnline(this.connection.getConnection(), userId);
+          await this.presenceManager.getOnlineUsers(this.connection.getConnection());
+        } catch (presenceError) {
+          console.warn('Error setting up user presence:', presenceError);
+          // Don't fail the connection for presence errors
+        }
+        
+        // Notify connection state change
+        this.eventManager.eventHandlers.connectionStateChanged.forEach(handler => {
+          if (handler) handler(true);
+        });
+      }
+      return success;
+    } catch (error) {
+      console.error('WebSocket connection failed:', error);
+      this.eventManager.eventHandlers.connectionStateChanged.forEach(handler => {
+        if (handler) handler(false);
+      });
+      throw error;
+    }
+  }
+
+  async disconnect() {
+    this.eventManager.clearConnectionEventListeners(this.connection.getConnection());
+    await this.connection.disconnect();
+    this.presenceManager.clearOnlineUsers();
+    
+    this.eventManager.eventHandlers.connectionStateChanged.forEach(handler => {
+      if (handler) handler(false);
+    });
+  }
+
+  // Connection state methods
+  get isConnected() {
+    return this.connection.getConnectionState();
+  }
+
+  getConnectionState() {
+    return this.connection.getConnectionState();
+  }
+
+  // User presence methods
+  isUserOnline(userId) {
+    try {
+      return this.presenceManager.isUserOnline(userId);
+    } catch (error) {
+      console.warn('Error checking user online status:', error);
+      return false;
+    }
+  }
+
+  getOnlineUsers() {
+    try {
+      return this.presenceManager.getOnlineUsersList();
+    } catch (error) {
+      console.warn('Error getting online users list:', error);
+      return [];
+    }
+  }
+
+  // Channel methods
+  async joinChannel(channelId) {
+    return this.channelManager.joinChannel(this.connection.getConnection(), channelId);
+  }
+
+  async leaveChannel(channelId) {
+    return this.channelManager.leaveChannel(this.connection.getConnection(), channelId);
+  }
+
+  async sendChannelMessage(channelId, senderId, content) {
+    return this.channelManager.sendChannelMessage(this.connection.getConnection(), channelId, senderId, content);
+  }
+
+  // Group chat methods
+  async joinGroupChat(groupChatId) {
+    return this.groupChatManager.joinGroupChat(this.connection.getConnection(), groupChatId);
+  }
+
+  async sendGroupMessage(groupChatId, senderId, content) {
+    return this.groupChatManager.sendGroupMessage(this.connection.getConnection(), groupChatId, senderId, content);
+  }
+
+  // Direct message methods
+  async joinDirectMessageThread(threadId) {
+    return this.directMessageManager.joinDirectMessageThread(this.connection.getConnection(), threadId);
+  }
+
+  async sendDirectMessage(threadId, senderId, content) {
+    return this.directMessageManager.sendDirectMessage(this.connection.getConnection(), threadId, senderId, content);
+  }
+
+  // Voice channel methods
+  async joinVoiceChannel(voiceChannelId, userId) {
+    return this.voiceChannelManager.joinVoiceChannel(this.connection.getConnection(), voiceChannelId, userId);
+  }
+
+  async leaveVoiceChannel(userId) {
+    return this.voiceChannelManager.leaveVoiceChannel(this.connection.getConnection(), userId);
+  }
+
+  async getVoiceChannelUsers(voiceChannelId) {
+    return this.voiceChannelManager.getVoiceChannelUsers(this.connection.getConnection(), voiceChannelId);
+  }
+
+  // Server voice channel subscription methods
+  async joinServerForVoiceUpdates(serverId) {
+    return this.voiceChannelManager.joinServerForVoiceUpdates(this.connection.getConnection(), serverId);
+  }
+
+  async leaveServerForVoiceUpdates(serverId) {
+    return this.voiceChannelManager.leaveServerForVoiceUpdates(this.connection.getConnection(), serverId);
+  }
+
+  async getServerVoiceChannelState(serverId) {
+    return this.voiceChannelManager.getServerVoiceChannelState(this.connection.getConnection(), serverId);
+  }
+
+  async sendOffer(voiceChannelId, fromUserId, toUserId, offer) {
+    return this.voiceChannelManager.sendOffer(this.connection.getConnection(), voiceChannelId, fromUserId, toUserId, offer);
+  }
+
+  async sendAnswer(voiceChannelId, fromUserId, toUserId, answer) {
+    return this.voiceChannelManager.sendAnswer(this.connection.getConnection(), voiceChannelId, fromUserId, toUserId, answer);
+  }
+
+  async sendIceCandidate(voiceChannelId, fromUserId, toUserId, candidate) {
+    return this.voiceChannelManager.sendIceCandidate(this.connection.getConnection(), voiceChannelId, fromUserId, toUserId, candidate);
+  }
+
+  // Voice channel state methods
+  isInVoiceChannel() {
+    return this.voiceChannelManager.isInVoiceChannel();
+  }
+
+  getCurrentVoiceChannel() {
+    return this.voiceChannelManager.getCurrentVoiceChannel();
+  }
+
+  getVoiceChannelParticipants() {
+    return this.voiceChannelManager.getParticipants();
+  }
+
+  // Event handler methods
+  setUserStatusChangedHandler(handler) {
+    this.eventManager.setUserStatusChangedHandler(handler);
+  }
+
+  setChannelMessageReceivedHandler(handler) {
+    this.eventManager.setChannelMessageReceivedHandler(handler);
+  }
+
+  setGroupMessageReceivedHandler(handler) {
+    this.eventManager.setGroupMessageReceivedHandler(handler);
+  }
+
+  setDirectMessageReceivedHandler(handler) {
+    this.eventManager.setDirectMessageReceivedHandler(handler);
+  }
+
+  setConnectionStateChangedHandler(handler) {
+    this.eventManager.setConnectionStateChangedHandler(handler);
+  }
+
+  setVoiceChannelStateChangedHandler(handler) {
+    this.eventManager.setVoiceChannelStateChangedHandler(handler);
+  }
+
+  setUserJoinedVoiceChannelHandler(handler) {
+    this.eventManager.setUserJoinedVoiceChannelHandler(handler);
+  }
+
+  setUserLeftVoiceChannelHandler(handler) {
+    this.eventManager.setUserLeftVoiceChannelHandler(handler);
+  }
+
+  setVoiceChannelParticipantsHandler(handler) {
+    this.eventManager.setVoiceChannelParticipantsHandler(handler);
+  }
+
+  setVoiceChannelDeletedHandler(handler) {
+    this.eventManager.setVoiceChannelDeletedHandler(handler);
+  }
+
+  setReceiveOfferHandler(handler) {
+    this.eventManager.setReceiveOfferHandler(handler);
+  }
+
+  setReceiveAnswerHandler(handler) {
+    this.eventManager.setReceiveAnswerHandler(handler);
+  }
+
+  setReceiveIceCandidateHandler(handler) {
+    this.eventManager.setReceiveIceCandidateHandler(handler);
+  }
+
+  clearEventHandlers() {
+    this.eventManager.clearAllEventHandlers();
+  }
+}
+
+// Export singleton instance
+export const webSocketService = new WebSocketService();

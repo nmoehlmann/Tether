@@ -19,6 +19,20 @@ namespace Tether2._0.Controllers
             _serversService = serversService;
         }
 
+        [HttpGet("search/{searchQuery}")]
+        public ActionResult<IEnumerable<Server>> SearchServersByName(string searchQuery)
+        {
+            try
+            {
+                var servers = _serversService.SearchServersByName(searchQuery);
+                return Ok(servers);
+            } catch (Exception ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpGet("user/{id}")]
         public ActionResult<IEnumerable<Server>> GetServersForUser(int id)
         {

@@ -1,32 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import '../styles/ServerSidebar.css'
-import { serversService } from '../services/ServersService';
 import Logo from '../assets/Logo.svg';
+import CreateServerModal from '../components/CreateServerModal';
+import ServerBrowserModal from '../components/ServerBrowserModal';
 
-const ServerSidebar = ({ selectedServer, onServerSelect, currentUser }) => {
-  const [servers, setServers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, onRefreshServers }) => {
+  const [isCreateServerModalOpen, setIsCreateServerModalOpen] = useState(false);
+  const [isServerBrowserModalOpen, setIsServerBrowserModalOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchServers = async () => {
-      if (!currentUser?.id) return;
-      
-      try {
-        setLoading(true);
-        const userServers = await serversService.getServersForUser(currentUser.id);
-        setServers(userServers || []);
-      } catch (err) {
-        console.error('Failed to fetch servers:', err);
-        setError('Failed to load servers');
-        setServers([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchServers();
-  }, [currentUser]);
+  const handleServerCreated = async (newServer) => {
+    // Refresh the servers list from the parent
+    await onRefreshServers();
+    // Automatically select the new server
+    onServerSelect(newServer.id);
+  };
 
   return (
     <div className="server-sidebar">
@@ -41,22 +28,50 @@ const ServerSidebar = ({ selectedServer, onServerSelect, currentUser }) => {
       <div className="server-separator" />
       
       {/* Dynamic server list */}
-      {loading ? (
-        <div className="server-loading">...</div>
-      ) : error ? (
-        <div className="server-error" title={error}>⚠️</div>
-      ) : (
-        servers.map((server) => (
-          <div
-            key={server.id}
-            className={`server-icon ${selectedServer === server.id ? 'selected' : ''}`}
-            onClick={() => onServerSelect(server.id)}
-            title={server.name}
-          >
-            {server.icon || server.name.charAt(0).toUpperCase()}
-          </div>
-        ))
-      )}
+      {servers && servers.map((server) => (
+        <div
+          key={server.id}
+          className={`server-icon ${selectedServer === server.id ? 'selected' : ''}`}
+          onClick={() => onServerSelect(server.id)}
+          title={server.name}
+        >
+          {server.icon || server.name.charAt(0).toUpperCase()}
+        </div>
+      ))}
+      
+      {/* Create Server Button */}
+      <div className="server-separator" />
+      <div
+        className="server-icon create-server-button"
+        onClick={() => setIsCreateServerModalOpen(true)}
+        title="Create Server"
+      >
+        <span className="plus-icon">+</span>
+      </div>
+      
+      {/* Browse Servers Button */}
+      <div
+        className="server-icon browse-servers-button"
+        onClick={() => setIsServerBrowserModalOpen(true)}
+        title="Browse Servers"
+      >
+        <span className="search-icon">🔍</span>
+      </div>
+      
+      <CreateServerModal
+        isOpen={isCreateServerModalOpen}
+        onClose={() => setIsCreateServerModalOpen(false)}
+        currentUser={currentUser}
+        onServerCreated={handleServerCreated}
+      />
+      
+      <ServerBrowserModal
+        isOpen={isServerBrowserModalOpen}
+        onClose={() => setIsServerBrowserModalOpen(false)}
+        currentUser={currentUser}
+        userServers={servers}
+        onRefreshServers={onRefreshServers}
+      />
     </div>
   );
 };

@@ -51,7 +51,7 @@ namespace Tether2._0.Controllers
 
         // Create a new message
         [HttpPost]
-        public ActionResult<GroupMessage> CreateMessage([FromBody] GroupMessage message)
+        public ActionResult<GroupMessageWithSender> CreateMessage([FromBody] GroupMessage message)
         {
             try
             {

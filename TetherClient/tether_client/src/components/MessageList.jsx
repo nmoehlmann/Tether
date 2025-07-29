@@ -1,4 +1,5 @@
 import React from 'react';
+import OnlineIndicator from './OnlineIndicator';
 import '../styles/MessageList.css';
 
 /**
@@ -12,8 +13,9 @@ import '../styles/MessageList.css';
  * - currentUser: Current logged-in user object for message ownership detection
  * - loading: Boolean indicating if messages are being loaded
  * - error: Error message string if loading failed
+ * - onDeleteMessage: Function to handle message deletion (optional)
  */
-const MessageList = ({ messages = [], currentUser, loading, error }) => {
+const MessageList = ({ messages = [], currentUser, loading, error, onDeleteMessage, onlineUsers = new Set() }) => {
   
   /**
    * Determines if a message was sent by the current user
@@ -21,7 +23,7 @@ const MessageList = ({ messages = [], currentUser, loading, error }) => {
    * Works with both DirectMessage and GroupMessage objects
    */
   const isOwnMessage = (message) => {
-    return message.createdBy === currentUser?.id;
+    return message.senderId === currentUser?.id || message.createdBy === currentUser?.id;
   };
 
   /**
@@ -105,22 +107,41 @@ const MessageList = ({ messages = [], currentUser, loading, error }) => {
             key={message.id || index}
             className={`message ${isOwnMessage(message) ? 'own-message' : 'other-message'}`}
           >
-            {/* Message sender info (only show for other people's messages) */}
-            {!isOwnMessage(message) && (
-              <div className="message-sender">
-                {getSenderName(message)}
+            <div className="message-wrapper">
+              {/* Message sender info (only show for other people's messages) */}
+              {!isOwnMessage(message) && (
+                <div className="message-sender">
+                  <span className="sender-name">{getSenderName(message)}</span>
+                  <OnlineIndicator 
+                    userId={message.senderId} 
+                    onlineUsers={onlineUsers} 
+                    showText={false} 
+                  />
+                </div>
+              )}
+              
+              {/* Message content */}
+              <div className="message-content">
+                {message.content || 'Empty message'}
               </div>
+              
+              {/* Message timestamp */}
+              <div className="message-timestamp">
+                {formatTimestamp(message.sentAt)}
+              </div>
+            </div>
+
+            {/* Delete button - only show for user's own messages */}
+            {isOwnMessage(message) && onDeleteMessage && (
+              <button 
+                className="delete-message-btn"
+                onClick={() => onDeleteMessage(message.id)}
+                title="Delete message"
+                aria-label="Delete message"
+              >
+                🗑️
+              </button>
             )}
-            
-            {/* Message content */}
-            <div className="message-content">
-              {message.content || 'Empty message'}
-            </div>
-            
-            {/* Message timestamp */}
-            <div className="message-timestamp">
-              {formatTimestamp(message.sentAt)}
-            </div>
           </div>
         ))}
       </div>

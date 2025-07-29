@@ -12,6 +12,21 @@ class ChannelsService {
             throw error
         }
     }
+
+    async createChannel(channelData) {
+        try {
+            const res = await api.post('/api/channels', {
+                name: channelData.name,
+                server_id: channelData.serverId,
+                type: channelData.type,
+                isPrivate: channelData.isPrivate
+            })
+            return new Channel(res.data)
+        } catch (error) {
+            console.error('Failed to create channel:', error.message)
+            throw error
+        }
+    }
 }
 
 export const channelsService = new ChannelsService()
