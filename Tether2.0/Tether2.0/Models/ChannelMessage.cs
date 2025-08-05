@@ -5,7 +5,7 @@
         public int Id { get; set; }
         public int ChannelId { get; set; }
         public int SenderId { get; set; }
-        public string Content { get; set; }
+        public string? Content { get; set; }
         public string? EmbedUrl { get; set; }
         public string? EmbedType { get; set; }
         public string? EmbedTitle { get; set; }

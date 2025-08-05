@@ -15,6 +15,9 @@ using System.Net.Sockets;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Initialize ConfigurationHelper with the builder's configuration
+ConfigurationHelper.Initialize(builder.Configuration);
+
 // Get local IP for CORS configuration
 static string GetLocalIPAddress()
 {

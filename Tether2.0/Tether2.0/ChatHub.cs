@@ -67,7 +67,7 @@ namespace Tether2._0.Hubs
         }
 
         // Gets list of currently online users
-        public async Task<List<int>> GetOnlineUsers()
+        public List<int> GetOnlineUsers()
         {
             var onlineUserIds = _onlineUsers.Keys.ToList();
             return onlineUserIds;
@@ -288,7 +288,7 @@ namespace Tether2._0.Hubs
         }
 
         // Get current voice channel state for a server
-        public async Task<object> GetServerVoiceChannelState(int serverId)
+        public object GetServerVoiceChannelState(int serverId)
         {
             var serverVoiceChannels = new List<object>();
             
@@ -326,7 +326,7 @@ namespace Tether2._0.Hubs
         }
 
         // Get users currently in a voice channel
-        public async Task<List<int>> GetVoiceChannelUsers(int voiceChannelId)
+        public List<int> GetVoiceChannelUsers(int voiceChannelId)
         {
             if (_voiceChannelUsers.TryGetValue(voiceChannelId, out var users))
             {
