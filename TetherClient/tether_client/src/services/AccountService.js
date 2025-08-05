@@ -75,6 +75,30 @@ class AccountService {
         }
     }
 
+    async updateUserProfile(userId, profileData) {
+        try {
+            const body = {
+                displayName: profileData.displayName,
+                email: profileData.email,
+                username: profileData.username,
+                birthday: profileData.birthday
+            }
+            const res = await api.put(`/api/account/${userId}`, body)
+            const account = new Account(res.data)
+            
+            // Update stored auth data if this is the current user
+            const currentUser = authService.getCurrentUser()
+            if (currentUser && currentUser.id === userId) {
+                authService.updateUserData(account)
+            }
+            
+            return account
+        } catch (error) {
+            console.error('Failed to update user profile:', error.response?.data || error.message)
+            throw error
+        }
+    }
+
     async getUsersByIds(userIds) {
         try {
             console.log('AccountService: Fetching users for IDs:', userIds);
@@ -102,3 +126,4 @@ class AccountService {
 }
 
 export const accountService = new AccountService()
+export const accountsService = accountService // Alias for consistency

@@ -43,6 +43,16 @@ namespace Tether2._0.Services
             return _repo.DeleteServer(id);
         }
 
+        public async Task<bool> UpdateServerHeroImageAsync(int serverId, string heroImageUrl)
+        {
+            return await _repo.UpdateServerHeroImageAsync(serverId, heroImageUrl);
+        }
+
+        public async Task<bool> UpdateServerIconImageAsync(int serverId, string iconImageUrl)
+        {
+            return await _repo.UpdateServerIconImageAsync(serverId, iconImageUrl);
+        }
+
         internal object SearchServersByName(string searchQuery)
         {
             return _repo.SearchServersByName(searchQuery);

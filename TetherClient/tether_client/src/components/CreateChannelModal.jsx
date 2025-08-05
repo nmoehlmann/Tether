@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { HiChatBubbleLeft, HiSpeakerWave } from 'react-icons/hi2';
 import '../styles/CreateChannelModal.css';
 
 const CreateChannelModal = ({ isOpen, onClose, onCreateChannel, serverId }) => {
@@ -56,7 +57,7 @@ const CreateChannelModal = ({ isOpen, onClose, onCreateChannel, serverId }) => {
 
   return (
     <div className="modal-overlay" onClick={handleClose}>
-      <div className="modal-content create-channel-modal" onClick={e => e.stopPropagation()}>
+      <div className="create-channel-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Create Channel</h2>
           <button 
@@ -84,7 +85,7 @@ const CreateChannelModal = ({ isOpen, onClose, onCreateChannel, serverId }) => {
             <span className="character-count">{channelName.length}/100</span>
           </div>
 
-          <div className="form-group">
+          <div className="form-group type-selector">
             <label htmlFor="channelType">Channel Type</label>
             <select
               id="channelType"
@@ -92,8 +93,8 @@ const CreateChannelModal = ({ isOpen, onClose, onCreateChannel, serverId }) => {
               onChange={(e) => setChannelType(e.target.value)}
               disabled={isSubmitting}
             >
-              <option value="text">💬 Text Channel</option>
-              <option value="voice">🔊 Voice Channel</option>
+              <option value="text">Text Channel</option>
+              <option value="voice">Voice Channel</option>
             </select>
           </div>
 

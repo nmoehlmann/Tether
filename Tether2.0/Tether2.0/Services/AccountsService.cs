@@ -16,6 +16,7 @@ namespace Tether2._0.Services
         {
             return _repo.SearchAccountsByName(searchQuery);
         }
+        
         internal Account CreateAccount(Account accountData)
         {
             Account account = _repo.CreateAccount(accountData);
@@ -52,9 +53,15 @@ namespace Tether2._0.Services
             original.Username = updateData.Username != null ? updateData.Username : original.Username;
             original.Birthday = updateData.Birthday != null ? updateData.Birthday : original.Birthday;
             original.Password = updateData.Password != null ? updateData.Password : original.Password;
+            original.ProfilePictureUrl = updateData.ProfilePictureUrl != null ? updateData.ProfilePictureUrl : original.ProfilePictureUrl;
 
             _repo.UpdateAccount(original);
             return original;
+        }
+
+        public async Task<bool> UpdateProfilePictureAsync(int userId, string profilePictureUrl)
+        {
+            return await _repo.UpdateProfilePictureAsync(userId, profilePictureUrl);
         }
 
         // Overloaded method for ChatHub compatibility

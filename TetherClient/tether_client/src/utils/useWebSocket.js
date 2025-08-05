@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState, useMemo } from 'react';
-import { webSocketService } from '../services/WebSocketService';
+import { signalRService } from '../services/SignalRService';
 
 export const useWebSocket = (currentUser) => {
   const isInitialized = useRef(false);
@@ -17,13 +17,13 @@ export const useWebSocket = (currentUser) => {
       setIsConnected(connected);
     };
 
-    webSocketService.setConnectionStateChangedHandler(handleConnectionStateChange);
+    signalRService.setConnectionStateChangedHandler(handleConnectionStateChange);
     
     // Set initial state
-    setIsConnected(webSocketService.getConnectionState());
+    setIsConnected(signalRService.getConnectionState());
 
     return () => {
-      webSocketService.setConnectionStateChangedHandler(null);
+      signalRService.setConnectionStateChangedHandler(null);
     };
   }, []);
 
@@ -31,16 +31,16 @@ export const useWebSocket = (currentUser) => {
   useEffect(() => {
     const connectToWebSocket = async () => {
       // Only connect if we have a user ID, aren't already initialized, and service isn't connected
-      if (currentUser?.id && !isInitialized.current && !webSocketService.getConnectionState()) {
+      if (currentUser?.id && !isInitialized.current && !signalRService.getConnectionState()) {
         try {
-          console.log('Connecting to WebSocket for user:', currentUser.id);
-          await webSocketService.connect(currentUser.id);
+          console.log('Connecting to SignalR for user:', currentUser.id);
+          await signalRService.connect(currentUser.id);
           isInitialized.current = true;
         } catch (error) {
-          console.error('Failed to connect to WebSocket:', error);
+          console.error('Failed to connect to SignalR:', error);
           isInitialized.current = false;
         }
-      } else if (currentUser?.id && webSocketService.getConnectionState()) {
+      } else if (currentUser?.id && signalRService.getConnectionState()) {
         // Already connected, just mark as initialized
         isInitialized.current = true;
         setIsConnected(true);
@@ -52,9 +52,9 @@ export const useWebSocket = (currentUser) => {
     // Cleanup only on unmount or when user changes
     return () => {
       if (isInitialized.current && currentUser?.id !== currentUserRef.current?.id) {
-        console.log('Cleaning up WebSocket connection due to user change');
-        webSocketService.disconnect();
-        webSocketService.clearEventHandlers();
+        console.log('Cleaning up SignalR connection due to user change');
+        signalRService.disconnect();
+        signalRService.clearEventHandlers();
         isInitialized.current = false;
       }
     };
@@ -65,75 +65,85 @@ export const useWebSocket = (currentUser) => {
     // Connection state - use state instead of calling getConnectionState
     isConnected,
     
+    // Direct access to signalRService for hooks that need it
+    signalRService,
+    
     // User presence
-    isUserOnline: (userId) => webSocketService.isUserOnline(userId),
-    getOnlineUsers: () => webSocketService.getOnlineUsers() || [],
+    isUserOnline: (userId) => signalRService.isUserOnline(userId),
+    getOnlineUsers: () => signalRService.getOnlineUsers() || [],
     
     // Channel methods
-    joinChannel: (channelId) => webSocketService.joinChannel(channelId),
-    leaveChannel: (channelId) => webSocketService.leaveChannel(channelId),
+    joinChannel: (channelId) => signalRService.joinChannel(channelId),
+    leaveChannel: (channelId) => signalRService.leaveChannel(channelId),
     sendChannelMessage: (channelId, senderId, content) => 
-      webSocketService.sendChannelMessage(channelId, senderId, content),
+      signalRService.sendChannelMessage(channelId, senderId, content),
     
     // Group chat methods
-    joinGroupChat: (groupChatId) => webSocketService.joinGroupChat(groupChatId),
+    joinGroupChat: (groupChatId) => signalRService.joinGroupChat(groupChatId),
     sendGroupMessage: (groupChatId, senderId, content) => 
-      webSocketService.sendGroupMessage(groupChatId, senderId, content),
+      signalRService.sendGroupMessage(groupChatId, senderId, content),
     
     // Direct message methods
-    joinDirectMessageThread: (threadId) => webSocketService.joinDirectMessageThread(threadId),
+    joinDirectMessageThread: (threadId) => signalRService.joinDirectMessageThread(threadId),
     sendDirectMessage: (threadId, senderId, content) => 
-      webSocketService.sendDirectMessage(threadId, senderId, content),
+      signalRService.sendDirectMessage(threadId, senderId, content),
     
     // Voice channel methods
-    joinVoiceChannel: (voiceChannelId, userId) => webSocketService.joinVoiceChannel(voiceChannelId, userId),
-    leaveVoiceChannel: (userId) => webSocketService.leaveVoiceChannel(userId),
-    getVoiceChannelUsers: (voiceChannelId) => webSocketService.getVoiceChannelUsers(voiceChannelId),
+    joinVoiceChannel: (voiceChannelId, userId) => signalRService.joinVoiceChannel(voiceChannelId, userId),
+    leaveVoiceChannel: (userId) => signalRService.leaveVoiceChannel(userId),
+    getVoiceChannelUsers: (voiceChannelId) => signalRService.getVoiceChannelUsers(voiceChannelId),
     
     // Server voice channel subscription methods
-    joinServerForVoiceUpdates: (serverId) => webSocketService.joinServerForVoiceUpdates(serverId),
-    leaveServerForVoiceUpdates: (serverId) => webSocketService.leaveServerForVoiceUpdates(serverId),
-    getServerVoiceChannelState: (serverId) => webSocketService.getServerVoiceChannelState(serverId),
-    sendOffer: (voiceChannelId, fromUserId, toUserId, offer) => webSocketService.sendOffer(voiceChannelId, fromUserId, toUserId, offer),
-    sendAnswer: (voiceChannelId, fromUserId, toUserId, answer) => webSocketService.sendAnswer(voiceChannelId, fromUserId, toUserId, answer),
-    sendIceCandidate: (voiceChannelId, fromUserId, toUserId, candidate) => webSocketService.sendIceCandidate(voiceChannelId, fromUserId, toUserId, candidate),
+    joinServerForVoiceUpdates: (serverId) => signalRService.joinServerForVoiceUpdates(serverId),
+    leaveServerForVoiceUpdates: (serverId) => signalRService.leaveServerForVoiceUpdates(serverId),
+    getServerVoiceChannelState: (serverId) => signalRService.getServerVoiceChannelState(serverId),
+    sendOffer: (voiceChannelId, fromUserId, toUserId, offer) => signalRService.sendOffer(voiceChannelId, fromUserId, toUserId, offer),
+    sendAnswer: (voiceChannelId, fromUserId, toUserId, answer) => signalRService.sendAnswer(voiceChannelId, fromUserId, toUserId, answer),
+    sendIceCandidate: (voiceChannelId, fromUserId, toUserId, candidate) => signalRService.sendIceCandidate(voiceChannelId, fromUserId, toUserId, candidate),
     
     // Voice channel state methods
-    isInVoiceChannel: () => webSocketService.isInVoiceChannel(),
-    getCurrentVoiceChannel: () => webSocketService.getCurrentVoiceChannel(),
-    getVoiceChannelParticipants: () => webSocketService.getVoiceChannelParticipants(),
+    isInVoiceChannel: () => signalRService.isInVoiceChannel(),
+    getCurrentVoiceChannel: () => signalRService.getCurrentVoiceChannel(),
+    getVoiceChannelParticipants: () => signalRService.getVoiceChannelParticipants(),
     
     // Event handler setters
     setUserStatusChangedHandler: (handler) => 
-      webSocketService.setUserStatusChangedHandler(handler),
+      signalRService.setUserStatusChangedHandler(handler),
     setChannelMessageReceivedHandler: (handler) => 
-      webSocketService.setChannelMessageReceivedHandler(handler),
+      signalRService.setChannelMessageReceivedHandler(handler),
     setGroupMessageReceivedHandler: (handler) => 
-      webSocketService.setGroupMessageReceivedHandler(handler),
+      signalRService.setGroupMessageReceivedHandler(handler),
     setDirectMessageReceivedHandler: (handler) => 
-      webSocketService.setDirectMessageReceivedHandler(handler),
+      signalRService.setDirectMessageReceivedHandler(handler),
     setConnectionStateChangedHandler: (handler) => 
-      webSocketService.setConnectionStateChangedHandler(handler),
+      signalRService.setConnectionStateChangedHandler(handler),
     
     // Voice channel event handlers
     setUserJoinedVoiceChannelHandler: (handler) => 
-      webSocketService.setUserJoinedVoiceChannelHandler(handler),
+      signalRService.setUserJoinedVoiceChannelHandler(handler),
     setUserLeftVoiceChannelHandler: (handler) => 
-      webSocketService.setUserLeftVoiceChannelHandler(handler),
+      signalRService.setUserLeftVoiceChannelHandler(handler),
     setVoiceChannelStateChangedHandler: (handler) => 
-      webSocketService.setVoiceChannelStateChangedHandler(handler),
+      signalRService.setVoiceChannelStateChangedHandler(handler),
     setVoiceChannelParticipantsHandler: (handler) => 
-      webSocketService.setVoiceChannelParticipantsHandler(handler),
+      signalRService.setVoiceChannelParticipantsHandler(handler),
     setVoiceChannelDeletedHandler: (handler) => 
-      webSocketService.setVoiceChannelDeletedHandler(handler),
+      signalRService.setVoiceChannelDeletedHandler(handler),
     setReceiveOfferHandler: (handler) => 
-      webSocketService.setReceiveOfferHandler(handler),
+      signalRService.setReceiveOfferHandler(handler),
     setReceiveAnswerHandler: (handler) => 
-      webSocketService.setReceiveAnswerHandler(handler),
+      signalRService.setReceiveAnswerHandler(handler),
     setReceiveIceCandidateHandler: (handler) => 
-      webSocketService.setReceiveIceCandidateHandler(handler),
+      signalRService.setReceiveIceCandidateHandler(handler),
     
     // Cleanup method
-    clearEventHandlers: () => webSocketService.clearEventHandlers(),
+    clearEventHandlers: () => signalRService.clearEventHandlers(),
+    
+    // ============================================
+    // SIMPLE EVENT API (Socket.IO-like)
+    // ============================================
+    on: (eventName, handler) => signalRService.on(eventName, handler),
+    off: (eventName, handler) => signalRService.off(eventName, handler),
+    
   }), [isConnected]); // Only re-create when connection state changes
 };

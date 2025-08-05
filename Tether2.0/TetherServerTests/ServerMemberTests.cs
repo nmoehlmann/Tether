@@ -9,64 +9,26 @@ using System.Threading.Tasks;
 
 namespace TetherServerTests
 {
-    public class ServerMemberTests : IClassFixture<WebApplicationFactory<Tether2._0.Program>>
+    public class ServerMemberTests : BaseTestClass
     {
-        private readonly HttpClient _client;
-
-        public ServerMemberTests(WebApplicationFactory<Tether2._0.Program> factory)
+        public ServerMemberTests(WebApplicationFactory<Tether2._0.Program> factory) : base(factory)
         {
-            _client = factory.CreateClient();
-        }
-
-        private async Task<int> CreateAccountAsync()
-        {
-            var unique = Guid.NewGuid();
-            var account = new Account
-            {
-                Name = "Test User",
-                Username = $"user_{unique}",
-                Email = $"user_{unique}@test.com",
-                Birthday = "1990-01-01",
-                Password = "password"
-            };
-            var response = await _client.PostAsJsonAsync("api/account", account);
-            response.EnsureSuccessStatusCode();
-            var created = await response.Content.ReadFromJsonAsync<Account>();
-            return created.Id;
-        }
-
-        private async Task<int> CreateServerAsync()
-        {
-            var server = new Server { Name = "Test Server " + Guid.NewGuid(), InviteOnly = false };
-            var response = await _client.PostAsJsonAsync("api/servers", server);
-            response.EnsureSuccessStatusCode();
-            var created = await response.Content.ReadFromJsonAsync<Server>();
-            return created.Id;
-        }
-
-        private async Task<int> AddMemberAsync(int serverId, int userId)
-        {
-            var member = new ServerMember
-            {
-                ServerId = serverId,
-                UserId = userId,
-                IsAdmin = false,
-                IsModerator = false
-            };
-            var response = await _client.PostAsJsonAsync("api/servermembers", member);
-            response.EnsureSuccessStatusCode();
-            var created = await response.Content.ReadFromJsonAsync<ServerMember>();
-            return created.Id;
         }
 
         [Fact]
         public async Task AddMember_ValidData_ReturnsOk()
         {
-            int serverId = 0, userId = 0, memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0, serverOwnerId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
-                userId = await CreateAccountAsync();
+                // Create authenticated user to own the server
+                var (serverOwnerIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                serverOwnerId = serverOwnerIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
+                userId = await CreateAccountAsync(); // Create another user to add as member
 
                 var member = new ServerMember
                 {
@@ -88,24 +50,26 @@ namespace TetherServerTests
             }
             finally
             {
-                if (memberId != 0)
-                    await _client.DeleteAsync($"api/servermembers/{memberId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
-                if (userId != 0)
-                    await _client.DeleteAsync($"api/account/{userId}");
+                await CleanupAsync(serverId, serverOwnerId, memberId: memberId, token: token);
+                if (userId != 0 && userId != serverOwnerId)
+                    await CleanupAsync(userId: userId);
             }
         }
 
         [Fact]
         public async Task GetMemberById_ValidId_ReturnsOk()
         {
-            int serverId = 0, userId = 0, memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0, serverOwnerId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (serverOwnerIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                serverOwnerId = serverOwnerIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 userId = await CreateAccountAsync();
-                memberId = await AddMemberAsync(serverId, userId);
+                memberId = await AddServerMemberAsync(serverId, userId);
 
                 var response = await _client.GetAsync($"api/servermembers/{memberId}");
                 response.EnsureSuccessStatusCode();
@@ -116,24 +80,26 @@ namespace TetherServerTests
             }
             finally
             {
-                if (memberId != 0)
-                    await _client.DeleteAsync($"api/servermembers/{memberId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
-                if (userId != 0)
-                    await _client.DeleteAsync($"api/account/{userId}");
+                await CleanupAsync(serverId, serverOwnerId, memberId: memberId, token: token);
+                if (userId != 0 && userId != serverOwnerId)
+                    await CleanupAsync(userId: userId);
             }
         }
 
         [Fact]
         public async Task GetMembersForServer_ReturnsOk()
         {
-            int serverId = 0, userId = 0, memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0, serverOwnerId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (serverOwnerIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                serverOwnerId = serverOwnerIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 userId = await CreateAccountAsync();
-                memberId = await AddMemberAsync(serverId, userId);
+                memberId = await AddServerMemberAsync(serverId, userId);
 
                 var response = await _client.GetAsync($"api/servermembers/server/{serverId}");
                 response.EnsureSuccessStatusCode();
@@ -144,24 +110,26 @@ namespace TetherServerTests
             }
             finally
             {
-                if (memberId != 0)
-                    await _client.DeleteAsync($"api/servermembers/{memberId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
-                if (userId != 0)
-                    await _client.DeleteAsync($"api/account/{userId}");
+                await CleanupAsync(serverId, serverOwnerId, memberId: memberId, token: token);
+                if (userId != 0 && userId != serverOwnerId)
+                    await CleanupAsync(userId: userId);
             }
         }
 
         [Fact]
         public async Task GetMembershipsForAccount_ReturnsOk()
         {
-            int serverId = 0, userId = 0, memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0, serverOwnerId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (serverOwnerIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                serverOwnerId = serverOwnerIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 userId = await CreateAccountAsync();
-                memberId = await AddMemberAsync(serverId, userId);
+                memberId = await AddServerMemberAsync(serverId, userId);
 
                 var response = await _client.GetAsync($"api/servermembers/account/{userId}");
                 response.EnsureSuccessStatusCode();
@@ -172,24 +140,26 @@ namespace TetherServerTests
             }
             finally
             {
-                if (memberId != 0)
-                    await _client.DeleteAsync($"api/servermembers/{memberId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
-                if (userId != 0)
-                    await _client.DeleteAsync($"api/account/{userId}");
+                await CleanupAsync(serverId, serverOwnerId, memberId: memberId, token: token);
+                if (userId != 0 && userId != serverOwnerId)
+                    await CleanupAsync(userId: userId);
             }
         }
 
         [Fact]
         public async Task UpdateMember_ValidData_ReturnsOk()
         {
-            int serverId = 0, userId = 0, memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0, serverOwnerId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (serverOwnerIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                serverOwnerId = serverOwnerIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 userId = await CreateAccountAsync();
-                memberId = await AddMemberAsync(serverId, userId);
+                memberId = await AddServerMemberAsync(serverId, userId);
 
                 var update = new ServerMember
                 {
@@ -209,34 +179,38 @@ namespace TetherServerTests
             }
             finally
             {
-                if (memberId != 0)
-                    await _client.DeleteAsync($"api/servermembers/{memberId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
-                if (userId != 0)
-                    await _client.DeleteAsync($"api/account/{userId}");
+                await CleanupAsync(serverId, serverOwnerId, memberId: memberId, token: token);
+                if (userId != 0 && userId != serverOwnerId)
+                    await CleanupAsync(userId: userId);
             }
         }
 
         [Fact]
         public async Task RemoveMember_ValidId_ReturnsOk()
         {
-            int serverId = 0, userId = 0, memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0, serverOwnerId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (serverOwnerIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                serverOwnerId = serverOwnerIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 userId = await CreateAccountAsync();
-                memberId = await AddMemberAsync(serverId, userId);
+                memberId = await AddServerMemberAsync(serverId, userId);
 
                 var response = await _client.DeleteAsync($"api/servermembers/{memberId}");
                 response.EnsureSuccessStatusCode();
+                
+                // Member deleted successfully, don't try to delete it in cleanup
+                memberId = 0;
             }
             finally
             {
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
-                if (userId != 0)
-                    await _client.DeleteAsync($"api/account/{userId}");
+                await CleanupAsync(serverId, serverOwnerId, memberId: memberId, token: token);
+                if (userId != 0 && userId != serverOwnerId)
+                    await CleanupAsync(userId: userId);
             }
         }
     }

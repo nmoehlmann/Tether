@@ -1,8 +1,25 @@
 import axios from 'axios'
 import { authService } from './AuthService'
 
+// Dynamically determine the API base URL
+const getApiBaseUrl = () => {
+    const hostname = window.location.hostname;
+    const protocol = window.location.protocol; // 'https:' or 'http:'
+    
+    // Use HTTPS port (7136) if frontend is on HTTPS, otherwise HTTP port (5025)
+    const port = protocol === 'https:' ? 7136 : 5025;
+    
+    // If accessing via localhost, use localhost for API
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return `${protocol}//localhost:${port}`;
+    }
+    
+    // If accessing via IP address or domain, use same hostname for API
+    return `${protocol}//${hostname}:${port}`;
+};
+
 export const api = axios.create({
-    baseURL: 'http://localhost:5025',
+    baseURL: getApiBaseUrl(),
     timeout: 8000,
     headers: {
         'Content-Type': 'application/json',

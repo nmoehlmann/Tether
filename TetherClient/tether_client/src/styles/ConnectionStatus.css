@@ -1,0 +1,32 @@
+/* ConnectionStatus.css */
+.connection-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  color: #a0aec0;
+}
+
+.connect-status {
+  text-align: center;
+}
+
+.connect-status h4 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+}
+
+.connect-status p {
+  margin: 0 0 20px 0;
+  font-size: 14px;
+}
+
+.loading-spinner {
+  font-size: 24px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

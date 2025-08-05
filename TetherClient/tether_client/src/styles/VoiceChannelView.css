@@ -1,401 +1,368 @@
-/* Voice Channel View Styles */
+/* Simple Voice Channel View CSS */
 .voice-channel-view {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  background: linear-gradient(135deg, #2f3136 0%, #36393f 100%);
-  color: #dcddde;
-}
-
-/* Header */
-.voice-channel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: #40444b;
-  border-bottom: 1px solid #32353b;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-.voice-channel-info h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.participant-count {
-  font-size: 14px;
-  color: #b9bbbe;
-  margin-top: 4px;
-  display: block;
-}
-
-.leave-voice-btn {
-  background: #f04747;
+  height: 100%;
+  background: #2f3136;
   color: white;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 6px;
+}
+
+.voice-channel-header {
+  padding: 16px;
+  border-bottom: 1px solid #40444b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.voice-channel-header h3 {
+  margin: 0;
+  color: #ffffff;
+}
+
+.participants-count {
+  color: #b9bbbe;
   font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
-.leave-voice-btn:hover {
-  background: #d73737;
-  transform: translateY(-1px);
-}
-
-/* Main Content Area */
-.voice-channel-content {
+.voice-content {
   flex: 1;
-  padding: 24px;
-  overflow: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-/* Video Grid */
+.connected-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .video-grid {
   display: grid;
-  gap: 16px;
-  width: 100%;
-  height: 100%;
-  max-width: 1200px;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  grid-auto-rows: minmax(200px, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 20px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
 }
 
-/* Single video takes full space */
-.video-grid:has(.video-container:only-child) {
+/* Single participant - centered and larger */
+.video-grid:has(.video-participant:nth-child(1):nth-last-child(1)) {
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
+  max-width: 50%;
+  margin: 0 auto;
 }
 
-/* Two videos side by side */
-.video-grid:has(.video-container:nth-child(2):last-child) {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr;
+/* Two participants - side by side */
+.video-grid:has(.video-participant:nth-child(2):nth-last-child(1)) {
+  grid-template-columns: repeat(2, 1fr);
 }
 
-/* Three videos - one large, two small */
-.video-grid:has(.video-container:nth-child(3):last-child) {
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: 1fr 1fr;
+/* Three participants - 2 on top, 1 centered below */
+.video-grid:has(.video-participant:nth-child(3):nth-last-child(1)) {
+  grid-template-columns: repeat(2, 1fr);
 }
 
-.video-grid:has(.video-container:nth-child(3):last-child) .video-container:first-child {
-  grid-row: 1 / 3;
+/* Four participants - 2x2 grid */
+.video-grid:has(.video-participant:nth-child(4):nth-last-child(1)) {
+  grid-template-columns: repeat(2, 1fr);
 }
 
-/* Four or more videos - 2x2 grid */
-.video-grid:has(.video-container:nth-child(4)) {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+/* Five or six participants - 3 columns */
+.video-grid:has(.video-participant:nth-child(5):nth-last-child(1)),
+.video-grid:has(.video-participant:nth-child(6):nth-last-child(1)) {
+  grid-template-columns: repeat(3, 1fr);
 }
 
-.video-container {
+.video-participant {
   position: relative;
-  background: #1e2124;
-  border-radius: 8px;
+  background: #000;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease;
+  aspect-ratio: 16/9;
+  width: 100%;
   min-height: 200px;
+  max-height: 300px;
 }
 
-.video-container:hover {
-  transform: scale(1.02);
-}
-
-.video-container.local {
-  border: 2px solid #7289da;
+.local-video {
+  border: 2px solid #5865f2;
 }
 
 .video-element {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #1e2124;
 }
 
-.video-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-  padding: 12px 16px;
-  color: white;
-}
-
-.participant-name {
-  font-weight: 600;
-  font-size: 14px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-}
-
-.connection-status {
-  display: block;
-  font-size: 12px;
-  color: #faa61a;
-  margin-top: 4px;
-}
-
-/* No Video State */
-.no-video-state {
+.audio-only-placeholder {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.no-video-message {
-  padding: 40px;
-}
-
-.voice-icon {
-  font-size: 64px;
-  margin-bottom: 24px;
-  opacity: 0.7;
-}
-
-.no-video-message h3 {
-  margin: 0 0 12px 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.no-video-message p {
-  margin: 0 0 32px 0;
-  font-size: 16px;
-  color: #b9bbbe;
-  line-height: 1.5;
-}
-
-/* Voice Participants List */
-.voice-participants-list {
-  text-align: left;
-  width: 100%;
-}
-
-.voice-participants-list h4 {
-  margin: 0 0 16px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #ffffff;
-  text-align: center;
-}
-
-.participants-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  max-width: 500px;
-  margin: 0 auto;
-}
-
-.voice-participant {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
   background: #40444b;
-  border-radius: 6px;
-  transition: background-color 0.2s ease;
-}
-
-.voice-participant:hover {
-  background: #484c52;
-}
-
-.voice-participant.current-user {
-  background: #7289da;
-}
-
-.voice-participant.current-user:hover {
-  background: #677bc4;
 }
 
 .participant-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 18px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
   background: #5865f2;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.video-overlay {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.participant-name {
   color: white;
   font-size: 14px;
-  flex-shrink: 0;
-}
-
-.participant-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.voice-participant .participant-name {
-  display: block;
-  font-size: 14px;
   font-weight: 500;
-  color: #dcddde;
-  margin-bottom: 2px;
-  text-shadow: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.voice-participant.current-user .participant-name {
-  color: white;
-}
-
-.voice-participant .participant-status {
-  display: block;
-  font-size: 12px;
-  color: #b9bbbe;
-}
-
-.voice-participant.current-user .participant-status {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-/* Controls */
-.voice-controls {
+.participant-controls {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 20px 24px;
-  background: #40444b;
-  border-top: 1px solid #32353b;
+  gap: 6px;
+  font-size: 14px;
 }
 
-.control-btn {
+.participant-name {
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.participant-status,
+.muted-indicator {
+  font-size: 16px;
+}
+
+.audio-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 32px;
+  justify-content: center;
+}
+
+.audio-participant {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 12px 16px;
-  background: #5865f2;
-  color: white;
-  border: none;
+  gap: 8px;
+  padding: 16px;
+  background: #40444b;
   border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 16px;
-  min-width: 80px;
+  min-width: 120px;
 }
 
-.control-btn:hover {
-  background: #4752c4;
-  transform: translateY(-2px);
+.audio-participant .participant-avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 24px;
+}
+
+.connection-status {
+  font-size: 14px;
+}
+
+.disconnected-view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.connect-prompt {
+  text-align: center;
+  max-width: 400px;
+}
+
+.connect-prompt h4 {
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.connect-prompt p {
+  color: #b9bbbe;
+  margin-bottom: 24px;
+}
+
+.voice-controls {
+  padding: 16px;
+  border-top: 1px solid #40444b;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  background: #2f3136;
+  position: sticky;
+  bottom: 0;
+}
+
+.control-btn,
+.connect-btn,
+.disconnect-btn {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.connect-btn {
+  background: #3ba55c;
+  color: white;
+  width: auto;
+  padding: 0 24px;
+  border-radius: 24px;
+  font-weight: bold;
+}
+
+/* Connecting view */
+.connecting-view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.connect-status {
+  text-align: center;
+}
+
+.connect-status h4 {
+  margin: 0 0 8px 0;
+  color: #ffffff;
+  font-size: 18px;
+}
+
+.connect-status p {
+  margin: 0 0 16px 0;
+  color: #b9bbbe;
+  font-size: 14px;
+}
+
+.loading-spinner {
+  font-size: 24px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.connect-btn:hover {
+  background: #2d7d32;
+}
+
+.control-btn {
+  background: #40444b;
+  color: #b9bbbe;
+  transition: all 0.2s ease;
+}
+
+.control-btn:hover:not(:disabled) {
+  background: #5865f2;
+  color: white;
+}
+
+.control-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .control-btn.muted {
-  background: #f04747;
+  background: #ed4245;
+  color: white;
 }
 
-.control-btn.muted:hover {
-  background: #d73737;
+.control-btn.video-on {
+  background: #3ba55c;
+  color: white;
 }
 
-.control-btn.active {
-  background: #43b581;
+.leave-channel-btn {
+  background: #ed4245;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.control-btn.active:hover {
-  background: #3ca374;
+.leave-channel-btn:hover {
+  background: #c62828;
 }
 
-.control-btn.disconnect {
-  background: #f04747;
+.disconnect-btn {
+  background: #ed4245;
+  color: white;
 }
 
-.control-btn.disconnect:hover {
-  background: #d73737;
+.disconnect-btn:hover {
+  background: #c62828;
 }
 
-.control-btn span {
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* Responsive Design */
+/* Responsive design */
 @media (max-width: 768px) {
-  .voice-channel-header {
-    padding: 12px 16px;
-  }
-  
-  .voice-channel-header h2 {
-    font-size: 18px;
-  }
-  
-  .voice-channel-content {
-    padding: 16px;
-  }
-  
   .video-grid {
     grid-template-columns: 1fr;
     gap: 12px;
+    padding: 12px;
   }
   
-  .participants-grid {
-    grid-template-columns: 1fr;
+  .video-participant {
+    min-height: 150px;
   }
   
-  .voice-controls {
+  .audio-participants {
     padding: 16px;
     gap: 12px;
   }
   
-  .control-btn {
-    min-width: 60px;
-    padding: 10px 12px;
-  }
-  
-  .control-btn span {
-    font-size: 11px;
-  }
-  
-  .no-video-message {
-    padding: 24px;
-  }
-  
-  .voice-icon {
-    font-size: 48px;
-  }
-}
-
-@media (max-width: 480px) {
-  .voice-channel-header {
-    flex-direction: column;
-    gap: 8px;
-    text-align: center;
-  }
-  
-  .control-btn span {
-    display: none;
-  }
-  
-  .control-btn {
-    min-width: 48px;
+  .voice-controls {
     padding: 12px;
+    gap: 8px;
+  }
+  
+  .control-btn,
+  .disconnect-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
   }
 }

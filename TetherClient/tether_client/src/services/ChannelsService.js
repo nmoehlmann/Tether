@@ -27,6 +27,16 @@ class ChannelsService {
             throw error
         }
     }
+
+    async deleteChannel(channelId) {
+        try {
+            const res = await api.delete(`/api/channels/${channelId}`)
+            return res.data
+        } catch (error) {
+            console.error('Failed to delete channel:', error.message)
+            throw error
+        }
+    }
 }
 
 export const channelsService = new ChannelsService()

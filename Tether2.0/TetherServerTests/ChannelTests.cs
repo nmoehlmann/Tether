@@ -9,49 +9,27 @@ using Xunit;
 
 namespace TetherServerTests
 {
-    public class ChannelTests : IClassFixture<WebApplicationFactory<Tether2._0.Program>>
+    public class ChannelTests : BaseTestClass
     {
-        private readonly HttpClient _client;
-
-        public ChannelTests(WebApplicationFactory<Tether2._0.Program> factory)
+        public ChannelTests(WebApplicationFactory<Tether2._0.Program> factory) : base(factory)
         {
-            _client = factory.CreateClient();
-        }
-
-        private async Task<int> CreateServerAsync(string name = null, bool inviteOnly = false)
-        {
-            var server = new Server
-            {
-                Name = name ?? "Test Server " + Guid.NewGuid(),
-                InviteOnly = inviteOnly
-            };
-            var res = await _client.PostAsJsonAsync("api/servers", server);
-            res.EnsureSuccessStatusCode();
-            var createdServer = await res.Content.ReadFromJsonAsync<Server>();
-            return createdServer.Id;
-        }
-
-        private async Task<Channel> CreateChannelAsync(int serverId, string name = null, bool isPrivate = false)
-        {
-            var channel = new Channel
-            {
-                Server_id = serverId,
-                Name = name ?? "Test Channel " + Guid.NewGuid(),
-                IsPrivate = isPrivate
-            };
-            var res = await _client.PostAsJsonAsync("api/channels", channel);
-            res.EnsureSuccessStatusCode();
-            return await res.Content.ReadFromJsonAsync<Channel>();
         }
 
         [Fact]
         public async Task CreateChannel_ValidData_ReturnsOk()
         {
-            int serverId = 0, channelId = 0;
+            int serverId = 0, channelId = 0, userId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                // Create authenticated user and server
+                var (userIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 var channel = await CreateChannelAsync(serverId, "Integration Channel", false);
+                
                 channel.Should().NotBeNull();
                 channel.Name.Should().Be("Integration Channel");
                 channel.Server_id.Should().Be(serverId);
@@ -60,20 +38,22 @@ namespace TetherServerTests
             }
             finally
             {
-                if (channelId != 0)
-                    await _client.DeleteAsync($"api/channels/{channelId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
+                await CleanupAsync(serverId, userId, channelId, token: token);
             }
         }
 
         [Fact]
         public async Task GetChannelsForServer_ValidServerId_ReturnsOk()
         {
-            int serverId = 0, channelId = 0;
+            int serverId = 0, channelId = 0, userId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (userIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 var channel = await CreateChannelAsync(serverId);
                 channelId = channel.Id;
 
@@ -86,20 +66,22 @@ namespace TetherServerTests
             }
             finally
             {
-                if (channelId != 0)
-                    await _client.DeleteAsync($"api/channels/{channelId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
+                await CleanupAsync(serverId, userId, channelId, token: token);
             }
         }
 
         [Fact]
         public async Task UpdateChannel_ValidData_ReturnsOk()
         {
-            int serverId = 0, channelId = 0;
+            int serverId = 0, channelId = 0, userId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (userIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 var channel = await CreateChannelAsync(serverId);
                 channelId = channel.Id;
 
@@ -120,30 +102,34 @@ namespace TetherServerTests
             }
             finally
             {
-                if (channelId != 0)
-                    await _client.DeleteAsync($"api/channels/{channelId}");
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
+                await CleanupAsync(serverId, userId, channelId, token: token);
             }
         }
 
         [Fact]
         public async Task DeleteChannel_ValidId_ReturnsOk()
         {
-            int serverId = 0, channelId = 0;
+            int serverId = 0, channelId = 0, userId = 0;
+            string token = null;
             try
             {
-                serverId = await CreateServerAsync();
+                var (userIdCreated, tokenCreated) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+                token = tokenCreated;
+                
+                serverId = await CreateServerAsync(token);
                 var channel = await CreateChannelAsync(serverId);
                 channelId = channel.Id;
 
                 var response = await _client.DeleteAsync($"api/channels/{channelId}");
                 response.EnsureSuccessStatusCode();
+                
+                // Channel deleted successfully, don't try to delete it in cleanup
+                channelId = 0;
             }
             finally
             {
-                if (serverId != 0)
-                    await _client.DeleteAsync($"api/servers/{serverId}");
+                await CleanupAsync(serverId, userId, channelId, token: token);
             }
         }
     }

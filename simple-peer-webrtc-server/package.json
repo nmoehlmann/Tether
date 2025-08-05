@@ -1,0 +1,24 @@
+{
+  "name": "simple-peer-webrtc-server",
+  "version": "1.0.0",
+  "description": "Simple-peer based WebRTC signaling server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.2",
+    "simple-peer": "^9.11.1",
+    "https": "^1.0.0",
+    "fs": "^0.0.1-security",
+    "path": "^0.12.7",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["webrtc", "simple-peer", "signaling"],
+  "author": "",
+  "license": "MIT"
+}

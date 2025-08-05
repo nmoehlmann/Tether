@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import '../styles/GroupChatBrowserModal.css';
 import { groupChatsService } from '../services/GroupChatsService';
 import ConfirmationDialog from './ConfirmationDialog';
+import LogoLoadingSpinner from './LogoLoadingSpinner';
 
 const GroupChatBrowserModal = ({ isOpen, onClose, currentUser, userGroupChats, onRefreshGroupChats }) => {
   const [allGroupChats, setAllGroupChats] = useState([]);
@@ -117,7 +118,7 @@ const GroupChatBrowserModal = ({ isOpen, onClose, currentUser, userGroupChats, o
 
   return (
     <div className="modal-overlay" onClick={handleClose}>
-      <div className="modal-content group-chat-browser-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="group-chat-browser-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Browse Group Chats</h2>
           <button className="modal-close-button" onClick={handleClose}>×</button>
@@ -135,7 +136,7 @@ const GroupChatBrowserModal = ({ isOpen, onClose, currentUser, userGroupChats, o
           </div>
 
           {loading ? (
-            <div className="loading-message">Loading group chats...</div>
+            <LogoLoadingSpinner text="Loading group chats..." className="minimal" />
           ) : error ? (
             <div className="error-message">{error}</div>
           ) : (
@@ -156,9 +157,6 @@ const GroupChatBrowserModal = ({ isOpen, onClose, currentUser, userGroupChats, o
                       </div>
                       <div className="group-chat-info">
                         <h3 className="group-chat-name">{groupChat.name}</h3>
-                        <p className="group-chat-description">
-                          {groupChat.description || 'No description available'}
-                        </p>
                       </div>
                       <div className="group-chat-actions">
                         {isMember ? (

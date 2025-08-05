@@ -1,329 +1,96 @@
 /**
- * Handles all voice channel operations and WebRTC signaling
+ * Voice Channel Query Manager
+ * Provides methods to query voice state from WebRTC server
+ * No longer manages state - just provides API access
  */
 class VoiceChannelManager {
   constructor() {
-    this.currentVoiceChannel = null;
-    this.participants = new Set();
+    this.webRTCServerUrl = process.env.REACT_APP_WEBRTC_SERVER_URL || 'https://localhost:8090';
   }
 
   /**
-   * Subscribe to voice channel updates for a server
+   * Get voice channel users by querying the WebRTC server directly
    */
-  async joinServerForVoiceUpdates(connection, serverId) {
-    if (!connection) {
-      console.warn('Cannot subscribe to voice updates: no connection');
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot subscribe to voice updates: connection state is ${connection.state}`);
-      return false;
-    }
-    
+  async getVoiceChannelUsers(voiceChannelId) {
     try {
-      await connection.invoke('JoinServerForVoiceUpdates', serverId);
-      console.log(`Subscribed to voice updates for server ${serverId}`);
-      return true;
-    } catch (error) {
-      console.error('Error subscribing to server voice updates:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during voice updates subscription');
-        return false;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Unsubscribe from voice channel updates for a server
-   */
-  async leaveServerForVoiceUpdates(connection, serverId) {
-    if (!connection) {
-      console.warn('Cannot unsubscribe from voice updates: no connection');
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot unsubscribe from voice updates: connection state is ${connection.state}`);
-      return false;
-    }
-    
-    try {
-      await connection.invoke('LeaveServerForVoiceUpdates', serverId);
-      console.log(`Unsubscribed from voice updates for server ${serverId}`);
-      return true;
-    } catch (error) {
-      console.error('Error unsubscribing from server voice updates:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during voice updates cleanup');
-        return false;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Get current voice channel state for a server
-   */
-  async getServerVoiceChannelState(connection, serverId) {
-    if (!connection) {
-      console.warn('Cannot get voice channel state: no connection');
-      return null;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot get voice channel state: connection state is ${connection.state}`);
-      return null;
-    }
-    
-    try {
-      const state = await connection.invoke('GetServerVoiceChannelState', serverId);
-      console.log(`Got voice channel state for server ${serverId}:`, state);
-      return state;
-    } catch (error) {
-      console.error('Error getting server voice channel state:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during voice channel state request');
-        return null;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Join a voice channel
-   */
-  async joinVoiceChannel(connection, voiceChannelId, userId) {
-    if (!connection) {
-      console.warn('Cannot join voice channel: no connection');
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot join voice channel: connection state is ${connection.state}`);
-      return false;
-    }
-    
-    try {
-      await connection.invoke('JoinVoiceChannel', voiceChannelId, userId);
-      this.currentVoiceChannel = voiceChannelId;
-      console.log(`Joined voice channel ${voiceChannelId}`);
-      return true;
-    } catch (error) {
-      console.error('Error joining voice channel:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during voice channel join');
-        return false;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Leave current voice channel
-   * Backend expects only userId parameter
-   */
-  async leaveVoiceChannel(connection, userId) {
-    if (!connection) {
-      console.warn('Cannot leave voice channel: no connection');
-      // Still clear local state even if we can't notify server
-      this.currentVoiceChannel = null;
-      this.participants.clear();
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot leave voice channel: connection state is ${connection.state}`);
-      // Still clear local state even if we can't notify server
-      this.currentVoiceChannel = null;
-      this.participants.clear();
-      return false;
-    }
-    
-    try {
-      await connection.invoke('LeaveVoiceChannel', userId);
-      this.currentVoiceChannel = null;
-      this.participants.clear();
-      console.log(`Left voice channel`);
-      return true;
-    } catch (error) {
-      console.error('Error leaving voice channel:', error);
-      // Still clear local state even if server notification fails
-      this.currentVoiceChannel = null;
-      this.participants.clear();
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during voice channel leave');
-        return false;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Get users currently in a voice channel
-   */
-  async getVoiceChannelUsers(connection, voiceChannelId) {
-    if (!connection) {
-      console.warn('Cannot get voice channel users: no connection');
-      return [];
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot get voice channel users: connection state is ${connection.state}`);
-      return [];
-    }
-    
-    try {
-      const users = await connection.invoke('GetVoiceChannelUsers', voiceChannelId);
-      return users;
-    } catch (error) {
-      console.error('Error getting voice channel users:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during voice channel users request');
+      console.log(`🔍 VoiceChannelManager.getVoiceChannelUsers called with:`, voiceChannelId, typeof voiceChannelId);
+      
+      // Ensure we have a valid channel ID
+      if (!voiceChannelId && voiceChannelId !== 0) {
+        console.warn('⚠️ Invalid voiceChannelId provided:', voiceChannelId);
         return [];
       }
-      throw error;
-    }
-  }
-
-  /**
-   * Send WebRTC offer to another user
-   */
-  async sendOffer(connection, voiceChannelId, fromUserId, toUserId, offer) {
-    if (!connection) {
-      console.warn('Cannot send offer: no connection');
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot send offer: connection state is ${connection.state}`);
-      return false;
-    }
-    
-    try {
-      await connection.invoke('SendOffer', voiceChannelId, fromUserId, toUserId, JSON.stringify(offer));
-      console.log(`Sent offer to user ${toUserId} in voice channel ${voiceChannelId}`);
-      return true;
-    } catch (error) {
-      console.error('Error sending offer:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during offer send');
-        return false;
+      
+      // Convert to string to ensure proper URL construction
+      const channelIdStr = String(voiceChannelId);
+      const url = `${this.webRTCServerUrl}/api/voice/channels/${channelIdStr}`;
+      console.log(`🌐 Fetching voice users from:`, url);
+      
+      const response = await fetch(url);
+      if (response.ok) {
+        const data = await response.json();
+        console.log(`📊 Voice channel ${channelIdStr} data:`, data);
+        return data.users || [];
+      } else {
+        console.warn(`⚠️ Failed to fetch voice channel users: ${response.status} ${response.statusText}`);
+        return [];
       }
-      throw error;
-    }
-  }
-
-  /**
-   * Send WebRTC answer to another user
-   */
-  async sendAnswer(connection, voiceChannelId, fromUserId, toUserId, answer) {
-    if (!connection) {
-      console.warn('Cannot send answer: no connection');
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot send answer: connection state is ${connection.state}`);
-      return false;
-    }
-    
-    try {
-      await connection.invoke('SendAnswer', voiceChannelId, fromUserId, toUserId, JSON.stringify(answer));
-      console.log(`Sent answer to user ${toUserId} in voice channel ${voiceChannelId}`);
-      return true;
     } catch (error) {
-      console.error('Error sending answer:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during answer send');
-        return false;
-      }
-      throw error;
+      console.error('❌ Error fetching voice channel users:', error);
+      return [];
     }
   }
 
   /**
-   * Send ICE candidate to another user
+   * Get user voice status by querying the WebRTC server directly
    */
-  async sendIceCandidate(connection, voiceChannelId, fromUserId, toUserId, candidate) {
-    if (!connection) {
-      console.warn('Cannot send ICE candidate: no connection');
-      return false;
-    }
-    
-    // Check if connection is actually connected before attempting to send
-    if (connection.state !== 'Connected') {
-      console.warn(`Cannot send ICE candidate: connection state is ${connection.state}`);
-      return false;
-    }
-    
+  async getUserVoiceStatus(userId) {
     try {
-      await connection.invoke('SendIceCandidate', voiceChannelId, fromUserId, toUserId, JSON.stringify(candidate));
-      console.log(`Sent ICE candidate to user ${toUserId} in voice channel ${voiceChannelId}`);
-      return true;
-    } catch (error) {
-      console.error('Error sending ICE candidate:', error);
-      // Don't throw on connection state errors during cleanup/reconnection
-      if (error.message && error.message.includes('Connected')) {
-        console.warn('Ignoring connection state error during ICE candidate send');
-        return false;
+      const response = await fetch(`${this.webRTCServerUrl}/api/voice/users/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        return data;
       }
-      throw error;
+      return { inVoiceChannel: false };
+    } catch (error) {
+      console.error('Error fetching user voice status:', error);
+      return { inVoiceChannel: false };
     }
   }
 
   /**
-   * Add a participant to the current voice channel
+   * Get all voice channels and their states
    */
-  addParticipant(userId) {
-    this.participants.add(userId);
+  async getAllVoiceChannels() {
+    try {
+      const response = await fetch(`${this.webRTCServerUrl}/api/voice/channels`);
+      if (response.ok) {
+        const data = await response.json();
+        return data;
+      }
+      return {};
+    } catch (error) {
+      console.error('Error fetching all voice channels:', error);
+      return {};
+    }
   }
 
   /**
-   * Remove a participant from the current voice channel
+   * Check WebRTC server health
    */
-  removeParticipant(userId) {
-    this.participants.delete(userId);
-  }
-
-  /**
-   * Get current voice channel participants
-   */
-  getParticipants() {
-    return Array.from(this.participants);
-  }
-
-  /**
-   * Get current voice channel ID
-   */
-  getCurrentVoiceChannel() {
-    return this.currentVoiceChannel;
-  }
-
-  /**
-   * Check if currently in a voice channel
-   */
-  isInVoiceChannel() {
-    return this.currentVoiceChannel !== null;
+  async checkServerHealth() {
+    try {
+      const response = await fetch(`${this.webRTCServerUrl}/health`);
+      if (response.ok) {
+        const data = await response.json();
+        return data;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error checking WebRTC server health:', error);
+      return null;
+    }
   }
 }
 
-export { VoiceChannelManager };
 export default VoiceChannelManager;

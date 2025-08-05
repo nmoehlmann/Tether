@@ -1,5 +1,6 @@
 import {api} from './AxiosService'
 import { DirectMessageThreadWithParticipant } from '../models/DirectMessageThread'
+import DirectMessageThread from '../models/DirectMessageThread'
 
 class DirectMessageThreadsService {
     async deleteThread(threadId) {
@@ -17,7 +18,7 @@ class DirectMessageThreadsService {
                 useroneid: userOneId,
                 usertwoid: userTwoId
             })
-            return dmThread
+            return new DirectMessageThread(dmThread.data)
         }
         catch (error) {
             console.error('Failed to create dm thread', error)

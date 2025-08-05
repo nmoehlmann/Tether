@@ -1,4 +1,7 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Server.IIS;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using System.Text;
@@ -7,8 +10,29 @@ using Tether2._0.Hubs;
 using Tether2._0.Models;
 using Tether2._0.Repositories;
 using Tether2._0.Services;
+using System.Net;
+using System.Net.Sockets;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Get local IP for CORS configuration
+static string GetLocalIPAddress()
+{
+    try
+    {
+        using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, 0);
+        socket.Connect("8.8.8.8", 65530);
+        var endPoint = socket.LocalEndPoint as IPEndPoint;
+        return endPoint?.Address.ToString() ?? "192.168.1.17";
+    }
+    catch
+    {
+        return "192.168.1.17"; // fallback
+    }
+}
+
+var localIP = GetLocalIPAddress();
+Console.WriteLine($"[NETWORK] Detected local IP: {localIP}");
 
 // Creates connection to DB from appsettings.json
 string connectionString = ConfigurationHelper.GetConnectionString("DefaultConnection");
@@ -93,93 +117,88 @@ builder.Services.AddOpenApi();
 // Add SignalR
 builder.Services.AddSignalR();
 
-// Add CORS for frontend - Updated for local network testing
-builder.Services.AddCors(options =>
+// Add HttpClient for WebRTC server communication
+builder.Services.AddHttpClient();
+
+// Enhanced CORS Configuration for HTTPS WebRTC Support
+if (builder.Environment.IsDevelopment())
 {
-    options.AddDefaultPolicy(policy =>
-    {
-        policy.SetIsOriginAllowed(origin => 
-        {
-            // Allow localhost and local network addresses
-            if (origin == null) return false;
-            
-            var uri = new Uri(origin);
-            var host = uri.Host.ToLower();
-            
-            // Allow localhost in various forms
-            if (host == "localhost" || host == "127.0.0.1" || host == "::1")
-                return true;
-            
-            // Allow local network IP addresses (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
-            if (System.Net.IPAddress.TryParse(host, out var ip))
-            {
-                var bytes = ip.GetAddressBytes();
-                if (bytes.Length == 4) // IPv4
-                {
-                    // 192.168.x.x
-                    if (bytes[0] == 192 && bytes[1] == 168)
-                        return true;
-                    
-                    // 10.x.x.x
-                    if (bytes[0] == 10)
-                        return true;
-                    
-                    // 172.16.x.x - 172.31.x.x
-                    if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
-                        return true;
-                }
-            }
-            
-            return false;
-        })
-        .AllowAnyHeader()
-        .AllowAnyMethod()
-        .AllowCredentials(); // Required for SignalR
-    });
+    Console.WriteLine("[DEV] Configuring CORS for HTTPS WebRTC development (voice chat support)");
     
-    // Add a specific policy for SignalR with local network support
-    options.AddPolicy("SignalRPolicy", policy =>
+    builder.Services.AddCors(options =>
     {
-        policy.SetIsOriginAllowed(origin => 
+        options.AddPolicy("LocalNetworkCors", policy =>
         {
-            // Allow localhost and local network addresses
-            if (origin == null) return false;
-            
-            var uri = new Uri(origin);
-            var host = uri.Host.ToLower();
-            
-            // Allow localhost in various forms
-            if (host == "localhost" || host == "127.0.0.1" || host == "::1")
-                return true;
-            
-            // Allow local network IP addresses
-            if (System.Net.IPAddress.TryParse(host, out var ip))
+            policy.SetIsOriginAllowed(origin => 
             {
-                var bytes = ip.GetAddressBytes();
-                if (bytes.Length == 4) // IPv4
+                if (string.IsNullOrEmpty(origin))
                 {
-                    // 192.168.x.x
-                    if (bytes[0] == 192 && bytes[1] == 168)
-                        return true;
-                    
-                    // 10.x.x.x
-                    if (bytes[0] == 10)
-                        return true;
-                    
-                    // 172.16.x.x - 172.31.x.x
-                    if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
-                        return true;
+                    Console.WriteLine("[CORS] ✅ Allowing null origin");
+                    return true;
                 }
-            }
-            
-            return false;
-        })
-        .AllowAnyHeader()
-        .AllowAnyMethod()
-        .AllowCredentials()
-        .WithExposedHeaders("*");
+
+                if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                {
+                    var host = uri.Host.ToLower();
+                    
+                    // Allow localhost
+                    if (host == "localhost" || host == "127.0.0.1" || host == "::1")
+                    {
+                        Console.WriteLine($"[CORS] ✅ Allowing localhost: {host}");
+                        return true;
+                    }
+                    
+                    // Allow detected local IP
+                    if (host == localIP.ToLower())
+                    {
+                        Console.WriteLine($"[CORS] ✅ Allowing detected IP: {host}");
+                        return true;
+                    }
+                    
+                    // Allow any private IP
+                    if (IPAddress.TryParse(host, out var ip))
+                    {
+                        var bytes = ip.GetAddressBytes();
+                        if (bytes.Length == 4)
+                        {
+                            bool isPrivate = (bytes[0] == 192 && bytes[1] == 168) ||
+                                           (bytes[0] == 10) ||
+                                           (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31);
+                            
+                            if (isPrivate)
+                            {
+                                Console.WriteLine($"[CORS] ✅ Allowing private IP: {host}");
+                                return true;
+                            }
+                        }
+                    }
+                }
+                
+                Console.WriteLine($"[CORS] ❌ Rejecting origin: {origin}");
+                return false;
+            })
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials()
+            .SetPreflightMaxAge(TimeSpan.FromMinutes(10))
+            .WithExposedHeaders("*");
+        });
     });
-});
+}
+else
+{
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("ProductionCors", policy =>
+        {
+            policy.WithOrigins("https://yourdomain.com", "https://www.yourdomain.com")
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials()
+            .WithExposedHeaders("*");
+        });
+    });
+}
 
 // Add models
 builder.Services.AddSingleton<Account>();
@@ -208,7 +227,7 @@ builder.Services.AddSingleton<GroupChatMembersController>();
 builder.Services.AddSingleton<GroupMessagesController>();
 builder.Services.AddSingleton<DirectMessageThreadsController>();
 builder.Services.AddSingleton<DirectMessagesController>();
-builder.Services.AddSingleton<VoiceChannelsController>(); // Added voice channels controller
+// Note: Voice channels are now handled by the WebRTC server, not here
 
 // Add services
 builder.Services.AddSingleton<AccountsService>();
@@ -238,18 +257,58 @@ builder.Services.AddSingleton<GroupMessagesRepository>();
 builder.Services.AddSingleton<DirectMessageThreadsRepository>();
 builder.Services.AddSingleton<DirectMessagesRepository>();
 
+// Configure file upload limits for profile pictures (10MB limit)
+builder.Services.Configure<IISServerOptions>(options =>
+{
+    options.MaxRequestBodySize = 10 * 1024 * 1024; // 10MB in bytes
+});
+
+builder.Services.Configure<KestrelServerOptions>(options =>
+{
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024; // 10MB in bytes
+});
+
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.ValueLengthLimit = int.MaxValue;
+    options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10MB in bytes
+    options.MultipartHeadersLengthLimit = int.MaxValue;
+});
+
+// Register FileUploadService for profile picture management
+builder.Services.AddSingleton<FileUploadService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    
+    // Use CORS for local network development
+    app.UseCors("LocalNetworkCors");
+    Console.WriteLine("[OK] Local network CORS enabled - HTTPS support for WebRTC voice chat");
+}
+else
+{
+    // Use production CORS
+    app.UseCors("ProductionCors");
+    Console.WriteLine("[OK] Production CORS enabled - HTTPS only for WebRTC security");
+    
+    // Only redirect to HTTPS in production
+    app.UseHttpsRedirection();
+    Console.WriteLine("[HTTPS] Enforcing HTTPS redirection in production");
 }
 
-// Use CORS policy first - IMPORTANT: This must be before UseAuthentication
-app.UseCors();
+// Add static file serving for uploaded files (must be before authentication)
+app.UseStaticFiles();
+Console.WriteLine("[FILES] Static file serving enabled for uploads");
 
-app.UseHttpsRedirection();
+// In development, we start directly on HTTPS so no redirection needed
+if (app.Environment.IsDevelopment())
+{
+    Console.WriteLine("[DEV] Starting directly on HTTPS - no redirection needed");
+}
 
 // Apparently the order matters here for adding authentication and authorization
 app.UseAuthentication();
@@ -257,35 +316,30 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Map SignalR hub with specific CORS policy for better compatibility
-app.MapHub<ChatHub>("/chathub").RequireCors("SignalRPolicy");
+// Map SignalR hub with the same CORS policy
+if (app.Environment.IsDevelopment())
+{
+    app.MapHub<ChatHub>("/chathub").RequireCors("LocalNetworkCors");
+}
+else
+{
+    app.MapHub<ChatHub>("/chathub").RequireCors("ProductionCors");
+}
 
 // Log network information for easier testing
 var urls = app.Urls;
-Console.WriteLine("?? Server is listening on:");
+Console.WriteLine("[SERVER] Server is listening on:");
 foreach (var url in urls)
 {
     Console.WriteLine($"   {url}");
 }
 
-// Get local IP address for convenient access
-try
-{
-    var host = System.Net.Dns.GetHostName();
-    var ips = await System.Net.Dns.GetHostAddressesAsync(host);
-    var localIp = ips.FirstOrDefault(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
-    
-    if (localIp != null)
-    {
-        Console.WriteLine($"?? Access from other devices using:");
-        Console.WriteLine($"   http://{localIp}:5025");
-        Console.WriteLine($"   https://{localIp}:7136");
-    }
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"Could not determine local IP: {ex.Message}");
-}
+Console.WriteLine($"\n[WEBRTC] Voice Chat Ready:");
+Console.WriteLine($"   https://{localIP}:7136 (Network access)");
+Console.WriteLine($"   https://localhost:7136 (Local access)");
+Console.WriteLine($"\n[VOICE] WebRTC server expected at: http://localhost:8081");
+Console.WriteLine($"[CERT] To trust development certificate:");
+Console.WriteLine($"   dotnet dev-certs https --trust");
 
 app.Run();
 

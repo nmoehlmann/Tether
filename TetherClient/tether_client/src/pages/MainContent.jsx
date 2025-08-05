@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { HiChatBubbleLeft, HiUsers } from 'react-icons/hi2';
 import '../styles/MainContent.css';
 import MessageList from '../components/MessageList';
 import MessageInput from '../components/MessageInput';
@@ -307,8 +308,8 @@ const MainContent = ({ selectedServer, selectedChannel, children, servers = [], 
       {/* Header bar showing current context with appropriate icon */}
       <div className="content-header">
         {/* Icon selection based on context */}
-        {selectedServer === 'home' && typeof selectedChannel === 'string' && selectedChannel.startsWith('dm-') ? '💬' : // DM icon
-         selectedServer === 'home' && typeof selectedChannel === 'string' && selectedChannel.startsWith('gc-') ? '👥' : // Group chat icon
+        {selectedServer === 'home' && typeof selectedChannel === 'string' && selectedChannel.startsWith('dm-') ? <HiChatBubbleLeft /> : // DM icon
+         selectedServer === 'home' && typeof selectedChannel === 'string' && selectedChannel.startsWith('gc-') ? <HiUsers /> : // Group chat icon
          '#'} {getChannelName()} {/* Channel icon or context name */}
       </div>
       

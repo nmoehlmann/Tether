@@ -8,10 +8,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1005;
 }
 
-.modal-content {
+.create-channel-modal {
   background: var(--background-secondary);
   border-radius: 8px;
   min-width: 400px;
@@ -71,6 +71,30 @@
   margin-bottom: 20px;
 }
 
+/* Custom styling for the select dropdown */
+.type-selector select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.type-selector select:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2);
+}
+
+.type-selector select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .form-group label {
   display: block;
   margin-bottom: 8px;
@@ -79,8 +103,7 @@
   font-size: 14px;
 }
 
-.form-group input[type="text"],
-.form-group select {
+.form-group input[type="text"] {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border-color);
@@ -92,15 +115,13 @@
   transition: border-color 0.15s ease;
 }
 
-.form-group input[type="text"]:focus,
-.form-group select:focus {
+.form-group input[type="text"]:focus {
   outline: none;
   border-color: var(--accent-color);
   box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2);
 }
 
-.form-group input[type="text"]:disabled,
-.form-group select:disabled {
+.form-group input[type="text"]:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

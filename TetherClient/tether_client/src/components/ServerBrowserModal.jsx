@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import '../styles/ServerBrowserModal.css';
 import { serversService } from '../services/ServersService';
 import { serverMembersService } from '../services/ServerMembersService';
+import { fileUploadService } from '../services/FileUploadService';
 import ConfirmationDialog from './ConfirmationDialog';
+import LogoLoadingSpinner from './LogoLoadingSpinner';
 
 const ServerBrowserModal = ({ isOpen, onClose, currentUser, userServers, onRefreshServers }) => {
   const [allServers, setAllServers] = useState([]);
@@ -118,7 +120,7 @@ const ServerBrowserModal = ({ isOpen, onClose, currentUser, userServers, onRefre
 
   return (
     <div className="modal-overlay" onClick={handleClose}>
-      <div className="modal-content server-browser-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="server-browser-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Browse Servers</h2>
           <button className="modal-close-button" onClick={handleClose}>×</button>
@@ -136,7 +138,7 @@ const ServerBrowserModal = ({ isOpen, onClose, currentUser, userServers, onRefre
           </div>
 
           {loading ? (
-            <div className="loading-message">Loading servers...</div>
+            <LogoLoadingSpinner text="Loading servers..." className="minimal" />
           ) : error ? (
             <div className="error-message">{error}</div>
           ) : (
@@ -149,41 +151,53 @@ const ServerBrowserModal = ({ isOpen, onClose, currentUser, userServers, onRefre
                 filteredServers.map(server => {
                   const isMember = isUserMember(server.id);
                   const isLoading = actionLoading[server.id];
+                  const heroImageUrl = server.heroImgUrl ? fileUploadService.getServerHeroUrl(server.heroImgUrl) : null;
+                  const iconImageUrl = server.iconImgUrl ? fileUploadService.getServerIconUrl(server.iconImgUrl) : null;
                   
                   return (
                     <div key={server.id} className="server-card">
-                      <div className="server-avatar">
-                        {server.icon || server.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="server-info">
-                        <h3 className="server-name">{server.name}</h3>
-                        <p className="server-description">
-                          {server.description || 'No description available'}
-                        </p>
-                        <div className="server-meta">
-                          {server.isInviteOnly && (
-                            <span className="invite-only-badge">Invite Only</span>
+                      {heroImageUrl && (
+                        <div className="server-hero-background">
+                          <img src={heroImageUrl} alt={`${server.name} hero`} />
+                        </div>
+                      )}
+                      <div className="server-card-content">
+                        <div className="server-card-header">
+                          <div className="server-avatar">
+                            {iconImageUrl ? (
+                              <img src={iconImageUrl} alt={`${server.name} icon`} className="server-icon-img" />
+                            ) : (
+                              server.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                        </div>
+                        <div className="server-info">
+                          <h3 className="server-name">{server.name}</h3>
+                          <div className="server-meta">
+                            {server.inviteOnly && (
+                              <span className="invite-only-badge">Invite Only</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="server-actions">
+                          {isMember ? (
+                            <button
+                              className="leave-server-btn"
+                              onClick={() => handleLeaveServer(server.id)}
+                              disabled={isLoading}
+                            >
+                              {isLoading ? 'Leaving...' : 'Leave'}
+                            </button>
+                          ) : (
+                            <button
+                              className="join-server-btn"
+                              onClick={() => handleJoinServer(server.id)}
+                              disabled={isLoading || server.inviteOnly}
+                            >
+                              {isLoading ? 'Joining...' : server.inviteOnly ? 'Invite Only' : 'Join'}
+                            </button>
                           )}
                         </div>
-                      </div>
-                      <div className="server-actions">
-                        {isMember ? (
-                          <button
-                            className="leave-server-btn"
-                            onClick={() => handleLeaveServer(server.id)}
-                            disabled={isLoading}
-                          >
-                            {isLoading ? 'Leaving...' : 'Leave'}
-                          </button>
-                        ) : (
-                          <button
-                            className="join-server-btn"
-                            onClick={() => handleJoinServer(server.id)}
-                            disabled={isLoading || server.isInviteOnly}
-                          >
-                            {isLoading ? 'Joining...' : server.isInviteOnly ? 'Invite Only' : 'Join'}
-                          </button>
-                        )}
                       </div>
                     </div>
                   );

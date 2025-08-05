@@ -1,55 +1,61 @@
-import React, { useState, useEffect } from 'react';
-import ServerSidebar from './ServerSidebar';
-import ChannelSidebar from './ChannelSidebar';
-import MainContent from './MainContent';
-import ProfileIcon from '../components/ProfileIcon';
-import FriendsModal from '../components/FriendsModal';
-import VoiceChannelView from '../components/VoiceChannelView';
-import { serversService } from '../services/ServersService';
-import { channelsService } from '../services/ChannelsService';
-import { directMessageThreadsService } from '../services/DirectMessageThreadsService';
-import { groupChatsService } from '../services/GroupChatsService';
-import { useWebSocket } from '../utils/useWebSocket';
-import WebRTCService from '../services/WebRTCService';
-import '../styles/Layout.css';
+import React, { useState, useEffect } from 'react'
+import { HiUsers } from 'react-icons/hi2'
+import ServerSidebar from './ServerSidebar'
+import ChannelSidebar from './ChannelSidebar'
+import MainContent from './MainContent'
+import ProfileIcon from '../components/ProfileIcon'
+import FriendsModal from '../components/FriendsModal'
+import VoiceChannelView from '../components/VoiceChannelView'
+import { serversService } from '../services/ServersService'
+import { channelsService } from '../services/ChannelsService'
+import { directMessageThreadsService } from '../services/DirectMessageThreadsService'
+import { groupChatsService } from '../services/GroupChatsService'
+import { useWebSocket } from '../utils/useWebSocket'
+import useSignalRVoiceState from '../hooks/useSignalRVoiceState'
+import webRTCSignalingService from '../services/WebRTCSignalingService'
+import '../styles/Layout.css'
 
-const Layout = ({ children, currentUser, onLogout }) => {
-  const [selectedServer, setSelectedServer] = useState('home');
-  const [selectedChannel, setSelectedChannel] = useState(null);
-  const [showFriendsModal, setShowFriendsModal] = useState(false);
-  const [currentVoiceChannel, setCurrentVoiceChannel] = useState(null);
-  const [voiceChannelParticipants, setVoiceChannelParticipants] = useState([]);
-  const [servers, setServers] = useState([]);
-  const [channels, setChannels] = useState([]);
-  const [directMessages, setDirectMessages] = useState([]);
-  const [groupChats, setGroupChats] = useState([]);
-  const [onlineUsers, setOnlineUsers] = useState(new Set());
+const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
+  const [selectedServer, setSelectedServer] = useState('home')
+  const [selectedChannel, setSelectedChannel] = useState(null)
+  const [showFriendsModal, setShowFriendsModal] = useState(false)
+  const [servers, setServers] = useState([])
+  const [channels, setChannels] = useState([])
+  const [directMessages, setDirectMessages] = useState([])
+  const [groupChats, setGroupChats] = useState([])
+  const [onlineUsers, setOnlineUsers] = useState(new Set())
   
-  // WebRTC service instance
-  const [webRTCService] = useState(() => new WebRTCService());
+  // Separate connections: SignalR for text/presence, WebRTC for voice
+  const webSocket = useWebSocket(currentUser)
+  const {
+    voiceChannelUsers,
+    currentVoiceChannel,
+    isConnecting: isVoiceConnecting,
+    connectionError: voiceConnectionError,
+    joinVoiceChannel,
+    leaveVoiceChannel,
+    isInVoiceChannel
+  } = useSignalRVoiceState(currentUser, selectedServer, webSocket?.signalRService)
   
   // Ref to access ChannelSidebar functions
-  const channelSidebarRef = React.useRef();
-
-  // Initialize WebSocket connection and handlers
-  const webSocket = useWebSocket(currentUser);
+  const channelSidebarRef = React.useRef()
 
   // Fetch servers on component mount
   useEffect(() => {
     const fetchServers = async () => {
-      if (!currentUser?.id) return;
+      if (!currentUser?.id) return
       
       try {
-        const userServers = await serversService.getServersForUser(currentUser.id);
-        setServers(userServers || []);
+        const userServers = await serversService.getServersForUser(currentUser.id)
+        setServers(userServers || [])
       } catch (error) {
-        console.error('Failed to fetch servers:', error);
-        setServers([]);
+        console.error('Failed to fetch servers:', error)
+        setServers([])
       }
-    };
+    }
 
-    fetchServers();
-  }, [currentUser]);
+    fetchServers()
+  }, [currentUser])
 
   // Fetch channels when server changes (lazy loading)
   useEffect(() => {
@@ -101,8 +107,8 @@ const Layout = ({ children, currentUser, onLogout }) => {
     fetchHomeData();
   }, [selectedServer, currentUser]);
 
-  // Set up WebSocket event handlers
-  // Set up WebSocket event handlers once
+  // Set up SignalR event handlers
+  // Set up SignalR event handlers once
   useEffect(() => {
     // Handle user status changes (online/offline)
     webSocket.setUserStatusChangedHandler((userId, status) => {
@@ -119,7 +125,6 @@ const Layout = ({ children, currentUser, onLogout }) => {
 
     // Handle connection state changes
     webSocket.setConnectionStateChangedHandler((isConnected) => {
-      console.log('WebSocket connection state changed:', isConnected);
       // Update online users when connected
       if (isConnected) {
         const users = webSocket.getOnlineUsers();
@@ -129,68 +134,14 @@ const Layout = ({ children, currentUser, onLogout }) => {
       }
     });
 
-    // Voice channel event handlers
-    webSocket.setUserJoinedVoiceChannelHandler((data) => {
-      console.log('🟢 Layout: User joined voice channel:', data);
-      
-      // Handle both uppercase and lowercase property names from backend
-      const voiceChannelId = data.VoiceChannelId || data.voiceChannelId;
-      const userId = data.UserId || data.userId;
-      const usersInChannel = data.UsersInChannel || data.usersInChannel;
-      
-      if (currentVoiceChannel && voiceChannelId === currentVoiceChannel.id) {
-        if (usersInChannel) {
-          console.log('🟢 Layout: Setting participants from UsersInChannel:', usersInChannel);
-          setVoiceChannelParticipants(usersInChannel);
-        } else {
-          console.log('🟢 Layout: Adding single user to participants:', userId);
-          setVoiceChannelParticipants(prev => {
-            if (!prev.includes(userId)) {
-              const newParticipants = [...prev, userId];
-              console.log('🟢 Layout: New participants list:', newParticipants);
-              return newParticipants;
-            }
-            return prev;
-          });
-        }
-      }
-    });
+    // Get initial online users if already connected
+    if (webSocket.isConnected) {
+      const users = webSocket.getOnlineUsers();
+      setOnlineUsers(new Set(users));
+    }
 
-    webSocket.setUserLeftVoiceChannelHandler((data) => {
-      console.log('🔴 Layout: User left voice channel:', data);
-      
-      // Handle both uppercase and lowercase property names from backend
-      const voiceChannelId = data.VoiceChannelId || data.voiceChannelId;
-      const userId = data.UserId || data.userId;
-      const usersInChannel = data.UsersInChannel || data.usersInChannel;
-      
-      if (currentVoiceChannel && voiceChannelId === currentVoiceChannel.id) {
-        if (usersInChannel) {
-          console.log('🔴 Layout: Setting participants from UsersInChannel:', usersInChannel);
-          setVoiceChannelParticipants(usersInChannel);
-        } else {
-          console.log('🔴 Layout: Removing single user from participants:', userId);
-          setVoiceChannelParticipants(prev => {
-            const newParticipants = prev.filter(id => id !== userId);
-            console.log('🔴 Layout: New participants list:', newParticipants);
-            return newParticipants;
-          });
-        }
-      }
-    });
-
-    webSocket.setVoiceChannelParticipantsHandler((data) => {
-      console.log('📋 Layout: Voice channel participants update:', data);
-      
-      // Handle both uppercase and lowercase property names from backend
-      const voiceChannelId = data.VoiceChannelId || data.voiceChannelId;
-      const usersInChannel = data.UsersInChannel || data.usersInChannel;
-      
-      if (currentVoiceChannel && voiceChannelId === currentVoiceChannel.id) {
-        console.log('📋 Layout: Setting participants:', usersInChannel || []);
-        setVoiceChannelParticipants(usersInChannel || []);
-      }
-    });
+    // Note: Voice channel state is now managed by useVoiceState hook
+    // No more direct voice event handlers needed here
   }, []); // Empty dependency array - set up once
 
   // Join/leave channels and group chats when selection changes
@@ -246,40 +197,35 @@ const Layout = ({ children, currentUser, onLogout }) => {
 
   const handleVoiceChannelClick = async (channel) => {
     try {
-      console.log(`Attempting to join voice channel: ${channel.name} (ID: ${channel.id})`);
-      
       if (currentVoiceChannel?.id === channel.id) {
         // Already in this voice channel, no need to rejoin
-        console.log('Already in this voice channel');
         return;
       }
 
-      // Leave current voice channel if in one (this will automatically happen on backend)
-      if (currentVoiceChannel) {
-        console.log(`Leaving current voice channel: ${currentVoiceChannel.name}`);
-        await webSocket.leaveVoiceChannel(currentUser.id);
-        webRTCService.stopMedia();
-        webRTCService.removeAllPeerConnections();
-      }
-
-      // Optimistically update the participant list before the WebSocket event
-      if (channelSidebarRef.current?.handleCurrentUserJoinedVoiceChannel) {
-        console.log('Applying optimistic update for user joining voice channel');
-        channelSidebarRef.current.handleCurrentUserJoinedVoiceChannel(channel.id, currentUser.id);
-      }
-
-      // Join new voice channel
-      console.log('Sending join voice channel request to WebSocket');
-      await webSocket.joinVoiceChannel(channel.id, currentUser.id);
-      setCurrentVoiceChannel(channel);
-      setVoiceChannelParticipants([currentUser.id]); // Start with current user
+      // DUAL APPROACH: SignalR for UI state + WebRTC for actual voice communication
       
-      // Clear regular channel selection to show voice channel view
-      setSelectedChannel(null);
+      // 1. Join via SignalR for UI state and presence updates
+      const signalRSuccess = await joinVoiceChannel(channel.id, channel.name);
       
-      console.log(`Successfully joined voice channel: ${channel.name}`);
+      if (signalRSuccess) {
+        
+        // 2. Join via WebRTC for actual voice communication
+        try {
+          await webRTCSignalingService.joinVoiceChannel(channel.id, currentUser.id, currentUser.username);
+          
+          // Clear regular channel selection to show voice channel view
+          setSelectedChannel(null);
+        } catch (webrtcError) {
+          console.error('❌ WebRTC connection failed:', webrtcError);
+          // Don't leave SignalR channel if WebRTC fails - user can still see others in voice
+          alert('Voice communication failed, but you can still see who\'s in the channel. Check your microphone permissions.');
+        }
+      } else {
+        console.error('❌ SignalR voice channel join failed');
+        alert('Failed to join voice channel. Please try again.');
+      }
     } catch (error) {
-      console.error('Failed to join voice channel:', error);
+      console.error('❌ Failed to join voice channel:', error);
       alert('Failed to join voice channel. Please try again.');
     }
   };
@@ -287,25 +233,22 @@ const Layout = ({ children, currentUser, onLogout }) => {
   const handleLeaveVoiceChannel = async () => {
     try {
       if (currentVoiceChannel) {
-        console.log(`Leaving voice channel: ${currentVoiceChannel.name}`);
         
-        // Optimistically update the participant list
-        if (channelSidebarRef.current?.handleCurrentUserLeftVoiceChannel) {
-          console.log('Applying optimistic update for user leaving voice channel');
-          channelSidebarRef.current.handleCurrentUserLeftVoiceChannel(currentUser.id);
+        // DUAL CLEANUP: Leave both WebRTC and SignalR
+        
+        // 1. Leave WebRTC voice connection
+        try {
+          webRTCSignalingService.leaveVoiceChannel();
+        } catch (webrtcError) {
+          console.warn('⚠️ WebRTC leave error (non-critical):', webrtcError);
         }
         
-        await webSocket.leaveVoiceChannel(currentUser.id);
-        webRTCService.stopMedia();
-        webRTCService.removeAllPeerConnections();
+        // 2. Leave SignalR for UI state updates
+        await leaveVoiceChannel();
+        
       }
-      
-      setCurrentVoiceChannel(null);
-      setVoiceChannelParticipants([]);
-      
-      console.log('Successfully left voice channel');
     } catch (error) {
-      console.error('Failed to leave voice channel:', error);
+      console.error('❌ Failed to leave voice channel:', error);
     }
   };
 
@@ -330,6 +273,12 @@ const Layout = ({ children, currentUser, onLogout }) => {
         onlineUsers={onlineUsers}
         onVoiceChannelClick={handleVoiceChannelClick}
         webSocket={webSocket}
+        voiceChannelUsers={voiceChannelUsers}
+        currentVoiceChannel={currentVoiceChannel}
+        directMessages={directMessages}
+        setDirectMessages={setDirectMessages}
+        groupChats={groupChats}
+        setGroupChats={setGroupChats}
       />
       <div className="main-section">
         {/* Header with Friends button, Voice Channel Disconnect button, and Profile */}
@@ -340,25 +289,14 @@ const Layout = ({ children, currentUser, onLogout }) => {
               onClick={handleFriendsToggle}
               title="Friends"
             >
-              👥 Friends
+              <HiUsers /> Friends
             </button>
-            
-            {/* Voice Channel Disconnect Button - only visible when in a voice channel */}
-            {currentVoiceChannel && (
-              <button 
-                className="disconnect-voice-button"
-                onClick={handleLeaveVoiceChannel}
-                title={`Disconnect from ${currentVoiceChannel.name}`}
-              >
-                <span className="disconnect-text-full">🔊 Disconnect from {currentVoiceChannel.name}</span>
-                <span className="disconnect-text-compact">🔊 Disconnect</span>
-              </button>
-            )}
           </div>
           
           <ProfileIcon 
             user={currentUser}
             onLogout={onLogout}
+            onUserUpdate={onUserUpdate}
           />
         </div>
         
@@ -377,12 +315,14 @@ const Layout = ({ children, currentUser, onLogout }) => {
           {currentVoiceChannel ? (
             <VoiceChannelView
               voiceChannel={currentVoiceChannel}
-              participants={voiceChannelParticipants}
+              participants={Array.from(voiceChannelUsers.values())}
               currentUser={currentUser}
-              webSocket={webSocket}
-              webRTCService={webRTCService}
+              isConnecting={isVoiceConnecting}
+              connectionError={voiceConnectionError}
               onlineUsers={Array.from(onlineUsers)}
               onLeaveChannel={handleLeaveVoiceChannel}
+              voiceService={webRTCSignalingService}
+              isConnected={currentVoiceChannel !== null} // Pass voice connection state
             />
           ) : children}
         </MainContent>
@@ -400,7 +340,7 @@ const Layout = ({ children, currentUser, onLogout }) => {
         onlineUsers={onlineUsers}
       />
     </div>
-  );
-};
+  )
+}
 
-export default Layout;
+export default Layout

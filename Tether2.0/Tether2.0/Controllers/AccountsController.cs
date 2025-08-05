@@ -14,11 +14,122 @@ namespace Tether2._0.Controllers
     {
         private readonly AccountsService _accountsService;
         private readonly JwtService _jwtService;
+        private readonly FileUploadService _fileUploadService;
 
-        public AccountsController(AccountsService accountsService, JwtService jwtService)
+        public AccountsController(AccountsService accountsService, JwtService jwtService, FileUploadService fileUploadService)
         {
             _accountsService = accountsService;
             _jwtService = jwtService;
+            _fileUploadService = fileUploadService;
+        }
+
+        [HttpPost("profile-picture")]
+        [Authorize]
+        public async Task<ActionResult> UploadProfilePicture(IFormFile file)
+        {
+            try
+            {
+                var currentUserId = GetCurrentUserId();
+                if (currentUserId == -1)
+                {
+                    return Unauthorized("Invalid token");
+                }
+
+                if (file == null || file.Length == 0)
+                {
+                    return BadRequest("No file uploaded");
+                }
+
+                // Get current account to check for existing profile picture
+                var currentAccount = _accountsService.GetAccountById(currentUserId);
+                
+                // Delete old profile picture if it exists (defensive null check)
+                if (!string.IsNullOrEmpty(currentAccount.ProfilePictureUrl))
+                {
+                    try
+                    {
+                        await _fileUploadService.DeleteProfilePictureAsync(currentAccount.ProfilePictureUrl);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log but don't fail the upload if old file deletion fails
+                        Console.WriteLine($"[WARN] Failed to delete old profile picture for user {currentUserId}: {ex.Message}");
+                    }
+                }
+
+                // Upload new profile picture
+                var profilePictureUrl = await _fileUploadService.UploadProfilePictureAsync(file, currentUserId);
+
+                // Update database with new URL
+                var success = await _accountsService.UpdateProfilePictureAsync(currentUserId, profilePictureUrl);
+
+                if (success)
+                {
+                    return Ok(new { 
+                        success = true, 
+                        profilePictureUrl = profilePictureUrl,
+                        message = "Profile picture uploaded successfully" 
+                    });
+                }
+                else
+                {
+                    return BadRequest("Failed to update profile picture in database");
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return StatusCode(500, "Internal server error");
+            }
+        }
+
+        [HttpDelete("profile-picture")]
+        [Authorize]
+        public async Task<ActionResult> DeleteProfilePicture()
+        {
+            try
+            {
+                var currentUserId = GetCurrentUserId();
+                if (currentUserId == -1)
+                {
+                    return Unauthorized("Invalid token");
+                }
+
+                // Get current account
+                var currentAccount = _accountsService.GetAccountById(currentUserId);
+                
+                if (string.IsNullOrEmpty(currentAccount.ProfilePictureUrl))
+                {
+                    return BadRequest("No profile picture to delete");
+                }
+
+                // Delete file
+                var fileDeleted = await _fileUploadService.DeleteProfilePictureAsync(currentAccount.ProfilePictureUrl);
+
+                // Update database (set to null)
+                var dbUpdated = await _accountsService.UpdateProfilePictureAsync(currentUserId, null);
+
+                if (dbUpdated)
+                {
+                    return Ok(new { 
+                        success = true, 
+                        message = "Profile picture deleted successfully" 
+                    });
+                }
+                else
+                {
+                    return BadRequest("Failed to update database");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return StatusCode(500, "Internal server error");
+            }
         }
 
         [HttpPost("batch")]
@@ -144,9 +255,21 @@ namespace Tether2._0.Controllers
         {
             try
             {
+                // Debug logging for authentication requests
+                var clientIP = HttpContext.Connection.RemoteIpAddress?.ToString();
+                var origin = HttpContext.Request.Headers["Origin"].FirstOrDefault();
+                var userAgent = HttpContext.Request.Headers["User-Agent"].FirstOrDefault();
+                
+                Console.WriteLine($"[AUTH] Authentication attempt:");
+                Console.WriteLine($"   Username: {request.Username}");
+                Console.WriteLine($"   Client IP: {clientIP}");
+                Console.WriteLine($"   Origin: {origin ?? "none"}");
+                Console.WriteLine($"   User-Agent: {userAgent}");
+
                 Account account = _accountsService.AuthenticateAccount(request.Username, request.Password);
                 if (account.Id == -1)
                 {
+                    Console.WriteLine($"[FAIL] Authentication failed for {request.Username}");
                     return Unauthorized("Invalid username or password");
                 }
 
@@ -160,12 +283,18 @@ namespace Tether2._0.Controllers
                     ExpiresAt = DateTime.UtcNow.AddHours(1)
                 };
 
+                Console.WriteLine($"[OK] Authentication successful for {request.Username} from {clientIP}");
                 return Ok(response);
             }
             catch (NpgsqlException ex)
             {
-                Console.WriteLine("Exception: " + ex);
+                Console.WriteLine($"[ERROR] Database exception during authentication: {ex.Message}");
                 return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] Unexpected exception during authentication: {ex.Message}");
+                return StatusCode(500, "Internal server error during authentication");
             }
         }
 
@@ -273,6 +402,26 @@ namespace Tether2._0.Controllers
                 Console.WriteLine("Exception: " + ex);
                 return BadRequest(ex.Message);
             }
+        }
+
+        // Add a test endpoint to verify CORS and connectivity
+        [HttpGet("test")]
+        public ActionResult TestConnection()
+        {
+            var clientIP = HttpContext.Connection.RemoteIpAddress?.ToString();
+            var origin = HttpContext.Request.Headers["Origin"].FirstOrDefault();
+            
+            Console.WriteLine($"[TEST] Test connection:");
+            Console.WriteLine($"Client IP: {clientIP}");
+            Console.WriteLine($"Origin: {origin ?? "none"}");
+            
+            return Ok(new 
+            { 
+                message = "Connection successful!", 
+                clientIP = clientIP,
+                origin = origin,
+                timestamp = DateTime.UtcNow
+            });
         }
 
         private int GetCurrentUserId()

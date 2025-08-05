@@ -1,4 +1,22 @@
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
+import { authService } from '../AuthService';
+
+// Dynamically determine the SignalR hub URL
+const getHubUrl = () => {
+  const hostname = window.location.hostname;
+  const protocol = window.location.protocol; // 'https:' or 'http:'
+  
+  // Use HTTPS port (7136) if frontend is on HTTPS, otherwise HTTP port (5025)
+  const port = protocol === 'https:' ? 7136 : 5025;
+  
+  // If accessing via localhost, use localhost for SignalR hub
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    return `${protocol}//localhost:${port}/chathub`;
+  }
+  
+  // If accessing via IP address or domain, use same hostname for SignalR hub
+  return `${protocol}//${hostname}:${port}/chathub`;
+};
 
 /**
  * Core WebSocket connection management
@@ -10,7 +28,7 @@ class WebSocketConnection {
     this.isConnected = false;
     this.currentUserId = null;
     this.isConnecting = false; // Prevent concurrent connection attempts
-    this.hubUrl = 'http://localhost:5025/chathub';
+    this.hubUrl = getHubUrl();
   }
 
   async connect(userId) {
@@ -41,9 +59,28 @@ class WebSocketConnection {
         await new Promise(resolve => setTimeout(resolve, 500));
       }
 
-      // Create connection to SignalR hub
+      // Get JWT token for authentication
+      const token = authService.getToken();
+      console.log('🔑 JWT TOKEN DEBUG:', {
+        hasToken: !!token,
+        tokenLength: token?.length || 0,
+        tokenPreview: token ? token.substring(0, 50) + '...' : 'null'
+      });
+      
+      if (!token) {
+        throw new Error('No authentication token available');
+      }
+
+      console.log('🌐 SignalR Connection URL:', this.hubUrl);
+
+      // Create connection to SignalR hub with JWT token
       this.connection = new HubConnectionBuilder()
-        .withUrl(this.hubUrl)
+        .withUrl(this.hubUrl, {
+          accessTokenFactory: () => {
+            console.log('🔐 AccessTokenFactory called, returning token:', !!token);
+            return token;
+          }
+        })
         .withAutomaticReconnect([0, 2000, 10000, 30000]) // Progressive backoff
         .build();
 

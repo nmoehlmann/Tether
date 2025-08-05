@@ -149,6 +149,8 @@ namespace Tether2._0.Hubs
         // Join a voice channel
         public async Task JoinVoiceChannel(int voiceChannelId, int userId)
         {
+            Console.WriteLine($"🎤 [SIGNALR] JoinVoiceChannel called: User {userId} -> Channel {voiceChannelId}");
+            
             // Leave current voice channel if already in one
             if (_userCurrentVoiceChannel.TryGetValue(userId, out int currentChannelId))
             {

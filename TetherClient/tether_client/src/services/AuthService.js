@@ -1,9 +1,9 @@
-import { jwtDecode } from 'jwt-decode';
+import { jwtDecode } from 'jwt-decode'
 
 class AuthService {
     constructor() {
-        this.TOKEN_KEY = 'tether_jwt_token';
-        this.USER_KEY = 'tether_user_data';
+        this.TOKEN_KEY = 'tether_jwt_token'
+        this.USER_KEY = 'tether_user_data'
     }
 
     // Store token and user data
@@ -20,7 +20,10 @@ class AuthService {
     // Get stored user data
     getUser() {
         const userData = localStorage.getItem(this.USER_KEY);
-        return userData ? JSON.parse(userData) : null;
+        console.log('🔐 [AUTH-SERVICE] Getting user data from localStorage:', userData)
+        const user = userData ? JSON.parse(userData) : null;
+        console.log('🔐 [AUTH-SERVICE] Parsed user:', user)
+        return user;
     }
 
     // Remove token and user data
@@ -32,21 +35,27 @@ class AuthService {
     // Check if user is authenticated
     isAuthenticated() {
         const token = this.getToken();
+        console.log('🔐 [AUTH-SERVICE] Checking authentication, token exists:', !!token)
+        
         if (!token) return false;
 
         try {
             const decoded = jwtDecode(token);
             const currentTime = Date.now() / 1000;
             
+            console.log('🔐 [AUTH-SERVICE] Token decoded, expires at:', decoded.exp, 'current time:', currentTime)
+            
             // Check if token is expired
             if (decoded.exp < currentTime) {
+                console.log('🔐 [AUTH-SERVICE] Token is expired, clearing auth data')
                 this.clearAuthData();
                 return false;
             }
             
+            console.log('🔐 [AUTH-SERVICE] Token is valid')
             return true;
         } catch (error) {
-            console.error('Error decoding token:', error);
+            console.error('🔐 [AUTH-SERVICE] Error decoding token:', error);
             this.clearAuthData();
             return false;
         }
@@ -93,9 +102,19 @@ class AuthService {
 
     // Get authorization header
     getAuthHeader() {
-        const token = this.getToken();
-        return token ? `Bearer ${token}` : null;
+        const token = this.getToken()
+        return token ? `Bearer ${token}` : null
+    }
+
+    // Update stored user data (for profile updates)
+    updateUserData(user) {
+        localStorage.setItem(this.USER_KEY, JSON.stringify(user))
+    }
+
+    // Alias for getUser() for consistency
+    getCurrentUser() {
+        return this.getUser()
     }
 }
 
-export const authService = new AuthService();
+export const authService = new AuthService()

@@ -6,8 +6,7 @@ using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Npgsql;
-using Microsoft.AspNetCore.Http.HttpResults;
+using System.Net.Http.Headers;
 
 namespace TetherServerTests
 {
@@ -20,8 +19,42 @@ namespace TetherServerTests
             _client = factory.CreateClient();
         }
 
-        private async Task<int> CreateServerAsync(string name = null, bool inviteOnly = false)
+        private async Task<(int userId, string token)> CreateAuthenticatedUserAsync()
         {
+            var unique = Guid.NewGuid();
+            var username = $"user_{unique}";
+            var password = "password";
+
+            // Create account
+            var account = new Account
+            {
+                Name = "Test User",
+                Username = username,
+                Email = $"user_{unique}@test.com",
+                Birthday = "1990-01-01",
+                Password = password
+            };
+            var accountResponse = await _client.PostAsJsonAsync("api/account", account);
+            accountResponse.EnsureSuccessStatusCode();
+            var createdAccount = await accountResponse.Content.ReadFromJsonAsync<Account>();
+
+            // Authenticate
+            var loginRequest = new Tether2._0.Models.LoginRequest 
+            { 
+                Username = username, 
+                Password = password 
+            };
+            var authResponse = await _client.PostAsJsonAsync("api/account/authenticate", loginRequest);
+            authResponse.EnsureSuccessStatusCode();
+            var authResult = await authResponse.Content.ReadFromJsonAsync<AuthenticationResponse>();
+
+            return (createdAccount.Id, authResult.Token);
+        }
+
+        private async Task<int> CreateServerAsync(string token, string name = null, bool inviteOnly = false)
+        {
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            
             var server = new Server
             {
                 Name = name ?? "Test Server " + Guid.NewGuid(),
@@ -36,13 +69,16 @@ namespace TetherServerTests
         [Fact]
         public async Task CreateServer_ValidData_ReturnsOk()
         {
-            int serverId = 0;
+            int serverId = 0, userId = 0;
             try
             {
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
                 var server = new Server { Name = "Integration Server", InviteOnly = false };
                 var response = await _client.PostAsJsonAsync("api/servers", server);
-                var content = await response.Content.ReadAsStringAsync();
-                Console.WriteLine(content);
                 response.EnsureSuccessStatusCode();
 
                 var created = await response.Content.ReadFromJsonAsync<Server>();
@@ -52,24 +88,28 @@ namespace TetherServerTests
 
                 serverId = created.Id;
             }
-            catch (NpgsqlException ex)
-            {
-                Console.WriteLine("Exception: " + ex);
-            }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (serverId != 0)
                     await _client.DeleteAsync($"api/servers/{serverId}");
+                if (userId != 0)
+                    await _client.DeleteAsync($"api/account/{userId}");
             }
         }
 
         [Fact]
         public async Task GetServerById_ValidId_ReturnsOk()
         {
-            int serverId = 0;
+            int serverId = 0, userId = 0;
             try
             {
-                serverId = await CreateServerAsync();
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+
+                serverId = await CreateServerAsync(token);
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 var response = await _client.GetAsync($"api/servers/{serverId}");
                 response.EnsureSuccessStatusCode();
 
@@ -79,47 +119,46 @@ namespace TetherServerTests
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (serverId != 0)
                     await _client.DeleteAsync($"api/servers/{serverId}");
+                if (userId != 0)
+                    await _client.DeleteAsync($"api/account/{userId}");
             }
         }
 
         [Fact]
         public async Task GetServersForUser_ValidUserId_ReturnsOk()
         {
-            int serverId = 0;
-            int userId = 0;
-            int memberId = 0;
+            int serverId = 0, userId = 0, memberId = 0;
             try
             {
-                // 1. Create a user
-                var user = new Account { Username = "testuser_" + Guid.NewGuid(), Password = "Test123!" };
-                var userResponse = await _client.PostAsJsonAsync("api/account", user);
-                userResponse.EnsureSuccessStatusCode();
-                var createdUser = await userResponse.Content.ReadFromJsonAsync<Account>();
-                userId = createdUser.Id;
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
 
-                // 2. Create a server
-                serverId = await CreateServerAsync();
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-                // 3. Add the user to the server
+                // Create a server
+                serverId = await CreateServerAsync(token);
+
+                // Add the user to the server
                 var serverMember = new ServerMember { ServerId = serverId, UserId = userId };
                 var memberResponse = await _client.PostAsJsonAsync("api/servermembers", serverMember);
                 memberResponse.EnsureSuccessStatusCode();
                 var createdMember = await memberResponse.Content.ReadFromJsonAsync<ServerMember>();
                 memberId = createdMember.Id;
 
-                // 4. Get servers for the user
+                // Get servers for the user (user can only get their own servers)
                 var response = await _client.GetAsync($"api/servers/user/{userId}");
                 response.EnsureSuccessStatusCode();
 
-                // 5. Assert the server is in the returned list
                 var servers = await response.Content.ReadFromJsonAsync<IEnumerable<Server>>();
                 servers.Should().NotBeNull();
                 servers.Should().Contain(s => s.Id == serverId);
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (memberId != 0)
                     await _client.DeleteAsync($"api/servermembers/{memberId}");
                 if (serverId != 0)
@@ -132,10 +171,15 @@ namespace TetherServerTests
         [Fact]
         public async Task GetAllServers_ReturnsOk()
         {
-            int serverId = 0;
+            int serverId = 0, userId = 0;
             try
             {
-                serverId = await CreateServerAsync();
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+
+                serverId = await CreateServerAsync(token);
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 var response = await _client.GetAsync("api/servers");
                 response.EnsureSuccessStatusCode();
 
@@ -145,18 +189,26 @@ namespace TetherServerTests
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (serverId != 0)
                     await _client.DeleteAsync($"api/servers/{serverId}");
+                if (userId != 0)
+                    await _client.DeleteAsync($"api/account/{userId}");
             }
         }
 
         [Fact]
         public async Task UpdateServer_ValidData_ReturnsOk()
         {
-            int serverId = 0;
+            int serverId = 0, userId = 0;
             try
             {
-                serverId = await CreateServerAsync();
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+
+                serverId = await CreateServerAsync(token);
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 var update = new Server { Id = serverId, Name = "Updated Server", InviteOnly = true };
                 var response = await _client.PutAsJsonAsync($"api/servers/{serverId}", update);
                 response.EnsureSuccessStatusCode();
@@ -168,17 +220,65 @@ namespace TetherServerTests
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (serverId != 0)
                     await _client.DeleteAsync($"api/servers/{serverId}");
+                if (userId != 0)
+                    await _client.DeleteAsync($"api/account/{userId}");
             }
         }
 
         [Fact]
         public async Task DeleteServer_ValidId_ReturnsOk()
         {
-            int serverId = await CreateServerAsync();
-            var response = await _client.DeleteAsync($"api/servers/{serverId}");
-            response.EnsureSuccessStatusCode();
+            int userId = 0;
+            try
+            {
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+
+                int serverId = await CreateServerAsync(token);
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var response = await _client.DeleteAsync($"api/servers/{serverId}");
+                response.EnsureSuccessStatusCode();
+            }
+            finally
+            {
+                _client.DefaultRequestHeaders.Authorization = null;
+                if (userId != 0)
+                    await _client.DeleteAsync($"api/account/{userId}");
+            }
+        }
+
+        [Fact]
+        public async Task SearchServersByName_ValidQuery_ReturnsOk()
+        {
+            int serverId = 0, userId = 0;
+            try
+            {
+                var (userIdCreated, token) = await CreateAuthenticatedUserAsync();
+                userId = userIdCreated;
+
+                var uniqueName = "SearchableServer" + Guid.NewGuid();
+                serverId = await CreateServerAsync(token, uniqueName);
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var response = await _client.GetAsync($"api/servers/search/{uniqueName}");
+                response.EnsureSuccessStatusCode();
+
+                var servers = await response.Content.ReadFromJsonAsync<IEnumerable<Server>>();
+                servers.Should().NotBeNull();
+                servers.Should().Contain(s => s.Name == uniqueName);
+            }
+            finally
+            {
+                _client.DefaultRequestHeaders.Authorization = null;
+                if (serverId != 0)
+                    await _client.DeleteAsync($"api/servers/{serverId}");
+                if (userId != 0)
+                    await _client.DeleteAsync($"api/account/{userId}");
+            }
         }
     }
 }

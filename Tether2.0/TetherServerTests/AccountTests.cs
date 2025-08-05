@@ -1,37 +1,18 @@
 ﻿using FluentAssertions;
-using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Json;
 using Tether2._0.Models;
 using Xunit;
 using System;
+using System.Net.Http.Headers;
+using System.Threading.Tasks;
 
 namespace TetherServerTests
 {
-    public class AccountTests : IClassFixture<WebApplicationFactory<Tether2._0.Program>>
+    public class AccountTests : BaseTestClass
     {
-        private readonly HttpClient _client;
-
-        public AccountTests(WebApplicationFactory<Tether2._0.Program> factory)
+        public AccountTests(WebApplicationFactory<Tether2._0.Program> factory) : base(factory)
         {
-            _client = factory.CreateClient();
-        }
-
-        private async Task<int> CreateAccountAsync(string username = null, string password = "password")
-        {
-            var unique = Guid.NewGuid();
-            var accountData = new Account
-            {
-                Name = "Test User",
-                Username = username ?? $"user_{unique}",
-                Email = $"user_{unique}@test.com",
-                Birthday = "1990-01-01",
-                Password = password
-            };
-            var response = await _client.PostAsJsonAsync("api/account", accountData);
-            response.EnsureSuccessStatusCode();
-            var created = await response.Content.ReadFromJsonAsync<Account>();
-            return created.Id;
         }
 
         [Fact]
@@ -40,14 +21,23 @@ namespace TetherServerTests
             int createdId = 0;
             try
             {
-                createdId = await CreateAccountAsync();
+                var (userId, token) = await CreateAuthenticatedUserAsync();
+                createdId = userId;
+
+                // Set authorization header
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                
                 var response = await _client.GetAsync($"api/account/{createdId}");
                 response.EnsureSuccessStatusCode();
+
+                var account = await response.Content.ReadFromJsonAsync<Account>();
+                account.Should().NotBeNull();
+                account.Id.Should().Be(createdId);
             }
             finally
             {
-                if (createdId != 0)
-                    await _client.DeleteAsync($"api/account/{createdId}");
+                _client.DefaultRequestHeaders.Authorization = null;
+                await CleanupAsync(userId: createdId);
             }
         }
 
@@ -65,14 +55,18 @@ namespace TetherServerTests
                 var response = await _client.PostAsJsonAsync("api/account/authenticate", loginRequest);
 
                 response.EnsureSuccessStatusCode();
-                var account = await response.Content.ReadFromJsonAsync<Account>();
-                account.Should().NotBeNull();
-                account.Username.Should().Be(username);
+                
+                // Updated to expect AuthenticationResponse instead of just Account
+                var authResponse = await response.Content.ReadFromJsonAsync<AuthenticationResponse>();
+                authResponse.Should().NotBeNull();
+                authResponse.Account.Should().NotBeNull();
+                authResponse.Account.Username.Should().Be(username);
+                authResponse.Token.Should().NotBeNull();
+                authResponse.ExpiresAt.Should().BeAfter(DateTime.UtcNow);
             }
             finally
             {
-                if (createdId != 0)
-                    await _client.DeleteAsync($"api/account/{createdId}");
+                await CleanupAsync(userId: createdId);
             }
         }
 
@@ -96,12 +90,15 @@ namespace TetherServerTests
                 response.EnsureSuccessStatusCode();
 
                 var created = await response.Content.ReadFromJsonAsync<Account>();
+                created.Should().NotBeNull();
+                created.Name.Should().Be("Nathan Moehlmann");
+                created.Username.Should().Be($"grumpycookie_{unique}");
+                
                 createdId = created.Id;
             }
             finally
             {
-                if (createdId != 0)
-                    await _client.DeleteAsync($"api/account/{createdId}");
+                await CleanupAsync(userId: createdId);
             }
         }
 
@@ -111,16 +108,23 @@ namespace TetherServerTests
             int createdId = 0;
             try
             {
-                createdId = await CreateAccountAsync();
+                var (userId, token) = await CreateAuthenticatedUserAsync();
+                createdId = userId;
+
+                // Set authorization header for deletion
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                
                 var response = await _client.DeleteAsync($"api/account/{createdId}");
                 response.EnsureSuccessStatusCode();
+                
                 // No further cleanup needed, account is deleted
                 createdId = 0;
             }
             finally
             {
+                _client.DefaultRequestHeaders.Authorization = null;
                 if (createdId != 0)
-                    await _client.DeleteAsync($"api/account/{createdId}");
+                    await CleanupAsync(userId: createdId);
             }
         }
 
@@ -132,7 +136,11 @@ namespace TetherServerTests
             {
                 var unique = Guid.NewGuid();
                 var username = $"updateuser_{unique}";
-                createdId = await CreateAccountAsync(username);
+                var (userId, token) = await CreateAuthenticatedUserAsync(username);
+                createdId = userId;
+
+                // Set authorization header for update
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
                 var updateData = new Account
                 {
@@ -156,9 +164,49 @@ namespace TetherServerTests
             }
             finally
             {
-                if (createdId != 0)
-                    await _client.DeleteAsync($"api/account/{createdId}");
+                _client.DefaultRequestHeaders.Authorization = null;
+                await CleanupAsync(userId: createdId);
             }
+        }
+
+        [Fact]
+        public async Task GetCurrentUser_WithValidToken_ReturnsOk()
+        {
+            int createdId = 0;
+            try
+            {
+                var (userId, token) = await CreateAuthenticatedUserAsync();
+                createdId = userId;
+
+                _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                
+                var response = await _client.GetAsync("api/account/me");
+                response.EnsureSuccessStatusCode();
+
+                var account = await response.Content.ReadFromJsonAsync<Account>();
+                account.Should().NotBeNull();
+                account.Id.Should().Be(userId);
+            }
+            finally
+            {
+                _client.DefaultRequestHeaders.Authorization = null;
+                await CleanupAsync(userId: createdId);
+            }
+        }
+
+        [Fact]
+        public async Task TestConnection_ReturnsOk()
+        {
+            var response = await _client.GetAsync("api/account/test");
+            response.EnsureSuccessStatusCode();
+
+            // Read as string first to see the actual response structure
+            var responseContent = await response.Content.ReadAsStringAsync();
+            responseContent.Should().NotBeNullOrEmpty();
+            
+            // Verify the response contains expected content
+            responseContent.Should().Contain("Connection successful!");
+            responseContent.Should().Contain("timestamp");
         }
     }
 }

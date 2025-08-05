@@ -18,19 +18,20 @@
   border: 1px solid var(--border-primary);
   border-radius: 12px;
   width: 90%;
-  max-width: 600px;
+  max-width: 40vw;
   max-height: 80vh;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  margin: 0 auto;
+  position: relative;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-primary);
 }
@@ -61,7 +62,10 @@
 .modal-content {
   flex: 1;
   padding: 20px 24px;
+  min-width: 30vw;
   overflow-y: auto;
+  margin: auto;
+  margin-bottom: 20px;
 }
 
 .friends-tabs {
@@ -182,7 +186,7 @@
 
 .message-button:hover {
   background: var(--accent-primary);
-  color: var(--bg-primary);
+  color: var(--accent-secondary);
   border-color: var(--accent-primary);
 }
 

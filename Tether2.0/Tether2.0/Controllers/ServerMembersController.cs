@@ -125,5 +125,20 @@ namespace Tether2._0.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpGet("server/{serverId}/user/{userId}")]
+        public ActionResult<ServerMember> GetMember(int serverId, int userId)
+        {
+            try
+            {
+                ServerMember member = _service.GetMember(serverId, userId);
+                return Ok(member);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Exception: " + ex);
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

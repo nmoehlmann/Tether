@@ -1,6 +1,6 @@
 /* ServerSidebar Component Styles */
 .server-sidebar {
-  width: 72px;
+  width: 84px;
   background: var(--bg-tertiary);
   padding: 12px 0;
   display: flex;
@@ -9,11 +9,13 @@
   gap: 8px;
   overflow-y: auto;
   border-right: 1px solid var(--border-primary);
+  position: relative;
+  z-index: 1;
 }
 
 .home-img {
-  width: 45px;
-  height: 45px;
+  width: 52px;
+  height: 52px;
   object-fit: contain;
   transition: all 0.15s ease;
   filter: brightness(0.9);
@@ -46,9 +48,10 @@
   filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
 }
 
+/* Custom tooltip styling */
 .server-icon {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   background: var(--bg-modifier);
   border-radius: 50%;
   display: flex;
@@ -58,8 +61,27 @@
   transition: all 0.15s ease;
   font-weight: 600;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 20px;
   position: relative;
+  overflow: hidden;
+}
+
+.server-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.server-icon-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 18px;
 }
 
 .server-icon:hover {
@@ -118,23 +140,6 @@
 }
 
 /* Custom tooltip styling */
-.server-icon[title]:hover::after {
-  content: attr(title);
-  position: absolute;
-  left: 60px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: var(--bg-quaternary);
-  color: var(--text-white);
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  z-index: 1000;
-  pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
 
 .create-server-button {
   background: transparent;

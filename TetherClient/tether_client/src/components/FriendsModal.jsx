@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { HiCheck, HiXMark, HiMagnifyingGlass, HiArrowPath, HiPaperAirplane, HiInboxArrowDown, HiExclamationTriangle, HiUsers, HiTrash, HiChatBubbleLeft } from 'react-icons/hi2';
 import '../styles/FriendsModal.css';
 import { friendsService } from '../services/FriendsService';
 import ConfirmationDialog from './ConfirmationDialog';
 import OnlineIndicator from './OnlineIndicator';
 import { directMessageThreadsService } from '../services/DirectMessageThreadsService';
+import UserAvatar from './UserAvatar';
+import LogoLoadingSpinner from './LogoLoadingSpinner';
 
 const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectMessages, setSelectedServer, setSelectedChannel, onlineUsers = new Set() }) => {
   // State for friends data
@@ -85,12 +88,26 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
 
       // If dm doesn't exist, create new one and redirect
       const newThread = await directMessageThreadsService.createThread(currentUser.id, user.id);
+      
+      if (!newThread || !newThread.id) {
+        throw new Error('Failed to create thread - no ID returned');
+      }
+
       const updatedThreads = await directMessageThreadsService.getThreadsForUser(currentUser.id);
 
+      // Update the directMessages state and wait for it to propagate
       setDirectMessages(updatedThreads);
-      onClose(); // Close the modal
+      
+      // Close modal first
+      onClose();
+      
+      // Set server to home
       setSelectedServer('home');
-      setSelectedChannel(`dm-${newThread.id}`);
+      
+      // Use setTimeout to ensure state updates have been processed before selecting channel
+      setTimeout(() => {
+        setSelectedChannel(`dm-${newThread.id}`);
+      }, 100);
       
     } catch (error) {
       console.error('Failed to handle MessageFriend btn in FriendsModal:', error);
@@ -100,6 +117,10 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
 
   const handleRemoveFriend = async (friendshipId, friend) => {
     try {
+      // FIRST: Find the DM to remove BEFORE updating state
+      const dmToRemove = directMessages.find(dm => 
+        dm.otherParticipant.id === friend.id
+      );
 
       // Optimistically remove from UI first
       setFriends(prevFriends => 
@@ -108,23 +129,17 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
         )
       );
 
-      // update ui reflecting removed dm
+      // Update UI reflecting removed dm
       setDirectMessages(prev => 
         prev.filter(dm => dm.otherParticipant.id !== friend.id)
-      )
-
-      // get dm to remove by matching otherParticipant and friend
-      const dmToRemove = directMessages.find(dm => 
-        dm.otherParticipant.id === friend.id
-      )
+      );
       
-      // delete dm associated with removed friend
+      // Delete dm associated with removed friend (using the found DM)
       if (dmToRemove) {
-        await directMessageThreadsService.deleteThread(dmToRemove.id)
+        await directMessageThreadsService.deleteThread(dmToRemove.id);
       }
 
       await friendsService.removeFriend(friendshipId);
-      console.log('Friend removed successfully');
     } catch (error) {
       console.error('Failed to remove friend:', error);
       setError('Failed to remove friend. Please try again.');
@@ -183,7 +198,6 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
       setSentRequests(updatedSentRequests || []);
       
       setError(null);
-      console.log('Friend request sent successfully to:', user.username || user.name);
       
     } catch (error) {
       console.error('Failed to send friend request:', error);
@@ -203,29 +217,67 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
   };
 
   const handleAcceptRequest = async (requestId, user) => {
-    // optimistically add friend
-    setFriends(prev => [...prev, user])
+    try {
+      // optimistically add friend with proper structure
+      const optimisticFriendship = {
+        id: Date.now(), // Temporary ID
+        friendshipId: Date.now(),
+        friend: user
+      };
+      setFriends(prev => [...prev, optimisticFriendship]);
 
-    setReceivedRequests(prev => prev.filter(request => request.id !== requestId))
+      // optimistically remove from received requests
+      setReceivedRequests(prev => prev.filter(request => request.id !== requestId));
 
-    await friendsService.createFriend(currentUser.id, user.id, requestId)
+      await friendsService.createFriend(currentUser.id, user.id, requestId);
 
-    const updatedFriends = await friendsService.getFriendsForUser(currentUser.id)
-    const updatedReceivedRequests = await friendsService.getReceivedFriendRequestsForUser(currentUser.id)
+      // Refresh with real data from server
+      const updatedFriends = await friendsService.getFriendsForUser(currentUser.id);
+      const updatedReceivedRequests = await friendsService.getReceivedFriendRequestsForUser(currentUser.id);
 
-    setFriends(updatedFriends)
-    setReceivedRequests(updatedReceivedRequests)
-  }
+      setFriends(updatedFriends);
+      setReceivedRequests(updatedReceivedRequests);
+    } catch (error) {
+      console.error('Failed to accept friend request:', error);
+      setError('Failed to accept friend request. Please try again.');
+      
+      // Revert optimistic updates on error
+      try {
+        const [userFriends, receivedFriendRequests] = await Promise.all([
+          friendsService.getFriendsForUser(currentUser.id),
+          friendsService.getReceivedFriendRequestsForUser(currentUser.id)
+        ]);
+        setFriends(userFriends || []);
+        setReceivedRequests(receivedFriendRequests || []);
+      } catch (refreshError) {
+        console.error('Failed to refresh data after error:', refreshError);
+      }
+    }
+  };
 
   const handleCancelRequest = async (requestId) => {
-    // optimistically remove sent request
-    setSentRequests(prev => prev.filter(request => request.id !== requestId))
+    try {
+      // optimistically remove sent request
+      setSentRequests(prev => prev.filter(request => request.id !== requestId));
 
-    await friendsService.removeSentRequest(requestId)
+      await friendsService.removeSentRequest(requestId);
 
-    const updatedSentRequests = await friendsService.getSentFriendRequestsForUser(currentUser.id)
-    setSentRequests(updatedSentRequests || [])
-  }
+      // Refresh with real data from server
+      const updatedSentRequests = await friendsService.getSentFriendRequestsForUser(currentUser.id);
+      setSentRequests(updatedSentRequests || []);
+    } catch (error) {
+      console.error('Failed to cancel friend request:', error);
+      setError('Failed to cancel friend request. Please try again.');
+      
+      // Revert optimistic update on error
+      try {
+        const updatedSentRequests = await friendsService.getSentFriendRequestsForUser(currentUser.id);
+        setSentRequests(updatedSentRequests || []);
+      } catch (refreshError) {
+        console.error('Failed to refresh sent requests after error:', refreshError);
+      }
+    }
+  };
 
   const showRemoveFriendConfirmation = (friendshipId, friendName, friend) => {
     setConfirmDialog({
@@ -298,7 +350,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (loading) {
       return (
         <div className="loading-state">
-          <div className="loading-spinner">Loading friends...</div>
+          <LogoLoadingSpinner text="Loading friends..." className="minimal" />
         </div>
       );
     }
@@ -306,7 +358,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (error) {
       return (
         <div className="error-state">
-          <div className="error-icon">⚠️</div>
+          <div className="error-icon"><HiExclamationTriangle /></div>
           <p>{error}</p>
           <button onClick={() => window.location.reload()}>Try Again</button>
         </div>
@@ -316,7 +368,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (friends.length === 0) {
       return (
         <div className="empty-state">
-          <div className="empty-icon">👥</div>
+          <div className="empty-icon"><HiUsers /></div>
           <h3>No friends yet</h3>
           <p>Add friends to start chatting with them!</p>
         </div>
@@ -332,9 +384,11 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
           
           return (
             <div key={friendshipId} className="friend-item">
-              <div className="friend-avatar">
-                {(friend.displayName?.charAt(0) || friend.username?.charAt(0) || friend.name?.charAt(0) || '?').toUpperCase()}
-              </div>
+              <UserAvatar 
+                user={friend} 
+                size="medium" 
+                showStatus={false} 
+              />
               <div className="friend-info">
                 <div className="friend-name">
                   {friend.displayName || friend.username || friend.name || 'Unknown User'}
@@ -349,7 +403,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
                   title="Send Message"
                   onClick={() => {handleMessageFriend(friendship.friend)}}
                 >
-                  💬
+                  <HiChatBubbleLeft />
                 </button>
                 <button 
                   className="remove-button" 
@@ -360,7 +414,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
                     friend
                   )}
                 >
-                  🗑️
+                  <HiTrash />
                 </button>
               </div>
             </div>
@@ -374,7 +428,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (loading) {
       return (
         <div className="loading-state">
-          <div className="loading-spinner">Loading received requests...</div>
+          <LogoLoadingSpinner text="Loading received requests..." className="minimal" />
         </div>
       );
     }
@@ -382,7 +436,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (receivedRequests.length === 0) {
       return (
         <div className="empty-state">
-          <div className="empty-icon">📥</div>
+          <div className="empty-icon"><HiInboxArrowDown /></div>
           <h3>No incoming requests</h3>
           <p>Friend requests you receive will appear here.</p>
         </div>
@@ -396,9 +450,11 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
           
           return (
             <div key={request.id} className="friend-item">
-              <div className="friend-avatar">
-                {(sender.displayName?.charAt(0) || sender.username?.charAt(0) || sender.name?.charAt(0) || '?').toUpperCase()}
-              </div>
+              <UserAvatar 
+                user={sender} 
+                size="medium" 
+                showStatus={false} 
+              />
               <div className="friend-info">
                 <div className="friend-name">
                   {sender.displayName || sender.username || sender.name || 'Unknown User'}
@@ -411,14 +467,14 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
                   title="Accept Request"
                   onClick={() => {handleAcceptRequest(request.id, sender)}}
                 >
-                  ✅
+                  <HiCheck />
                 </button>
                 <button 
                   className="decline-button" 
                   title="Decline Request"
                   onClick={() => {handleCancelRequest(request.id)}}
                 >
-                  ❌
+                  <HiXMark />
                 </button>
               </div>
             </div>
@@ -432,7 +488,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (loading) {
       return (
         <div className="loading-state">
-          <div className="loading-spinner">Loading sent requests...</div>
+          <LogoLoadingSpinner text="Loading sent requests..." className="minimal" />
         </div>
       );
     }
@@ -440,7 +496,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (sentRequests.length === 0) {
       return (
         <div className="empty-state">
-          <div className="empty-icon">📤</div>
+          <div className="empty-icon"><HiPaperAirplane /></div>
           <h3>No outgoing requests</h3>
           <p>Friend requests you send will appear here.</p>
         </div>
@@ -454,9 +510,11 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
           
           return (
             <div key={request.id} className="friend-item">
-              <div className="friend-avatar">
-                {(receiver.displayName?.charAt(0) || receiver.username?.charAt(0) || receiver.name?.charAt(0) || '?').toUpperCase()}
-              </div>
+              <UserAvatar 
+                user={receiver} 
+                size="medium" 
+                showStatus={false} 
+              />
               <div className="friend-info">
                 <div className="friend-name">
                   {receiver.displayName || receiver.username || receiver.name || 'Unknown User'}
@@ -469,7 +527,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
                   title="Cancel Request"
                   onClick={() => {handleCancelRequest(request.id)}}
                 >
-                  🚫 Cancel
+                  <HiXMark /> Cancel
                 </button>
               </div>
             </div>
@@ -483,7 +541,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     if (isSearching) {
       return (
         <div className="loading-state">
-          <div className="loading-spinner">Searching...</div>
+          <LogoLoadingSpinner text="Searching..." className="minimal" />
         </div>
       );
     }
@@ -519,9 +577,11 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
 
           return (
             <div key={user.id} className="friend-item">
-              <div className="friend-avatar">
-                {(user.displayName?.charAt(0) || user.username?.charAt(0) || '?').toUpperCase()}
-              </div>
+              <UserAvatar 
+                user={user} 
+                size="medium" 
+                showStatus={false} 
+              />
               <div className="friend-info">
                 <div className="friend-name">
                   {user.displayName || user.username || 'Unknown User'}
@@ -543,8 +603,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
                     className="remove-button" 
                     title="Remove Friend"
                     onClick={() => {
-                      // TODO: Implement remove friend functionality
-                      console.log('Remove friend:', user);
+                      // Remove friend functionality handled in All Friends tab
                     }}
                   >
                     Remove Friend
@@ -588,8 +647,8 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
     <div className="modal-overlay" onClick={onClose}>
       <div className="friends-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>👥 Friends</h2>
-          <button className="close-button" onClick={onClose}>×</button>
+          <h2><HiUsers /> Friends</h2>
+          <button className="close-button" onClick={onClose}><HiXMark /></button>
         </div>
         
         <div className="modal-content">
@@ -643,7 +702,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
                       className="search-button"
                       disabled={!searchQuery.trim() || isSearching}
                     >
-                      {isSearching ? '🔄 Searching...' : '🔍 Search'}
+                      {isSearching ? <><HiArrowPath /> Searching...</> : <><HiMagnifyingGlass /> Search</>}
                     </button>
                 </form>
                 

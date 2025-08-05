@@ -1,13 +1,14 @@
-import React, { useEffect } from 'react';
-import Login from './components/Login.jsx';
-import Register from './components/Register.jsx';
-import Layout from './pages/Layout';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import './styles/Colors.css';
+import React, { useEffect } from 'react'
+import Login from './components/Login.jsx'
+import Register from './components/Register.jsx'
+import Layout from './pages/Layout'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
+import LogoLoadingSpinner from './components/LogoLoadingSpinner'
+import './styles/Colors.css'
 
 const AppContent = () => {
-  const { isAuthenticated, currentUser, isLoading, logout } = useAuth();
-  const [showRegister, setShowRegister] = React.useState(false);
+  const { isAuthenticated, currentUser, isLoading, logout, updateUser } = useAuth()
+  const [showRegister, setShowRegister] = React.useState(false)
 
   // Listen for global logout events (e.g., from token expiration)
   useEffect(() => {
@@ -31,9 +32,9 @@ const AppContent = () => {
         justifyContent: 'center', 
         alignItems: 'center', 
         height: '100vh',
-        fontSize: '18px'
+        backgroundColor: '#2c2f33'
       }}>
-        Loading...
+        <LogoLoadingSpinner text="Authenticating..." size="80px" />
       </div>
     );
   }
@@ -53,7 +54,7 @@ const AppContent = () => {
 
   // If authenticated, show the main layout
   return (
-    <Layout currentUser={currentUser} onLogout={logout} />
+    <Layout currentUser={currentUser} onLogout={logout} onUserUpdate={updateUser} />
   );
 };
 
@@ -62,7 +63,7 @@ const App = () => {
     <AuthProvider>
       <AppContent />
     </AuthProvider>
-  );
-};
+  )
+}
 
-export default App;
+export default App

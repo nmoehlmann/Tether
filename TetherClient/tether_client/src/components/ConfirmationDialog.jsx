@@ -1,4 +1,5 @@
 import React from 'react';
+import { HiExclamationTriangle, HiBell, HiInformationCircle } from 'react-icons/hi2';
 import '../styles/ConfirmationDialog.css';
 
 const ConfirmationDialog = ({ 
@@ -26,9 +27,9 @@ const ConfirmationDialog = ({
       <div className="confirmation-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="confirmation-header">
           <div className={`confirmation-icon ${variant}`}>
-            {variant === 'danger' && '⚠️'}
-            {variant === 'warning' && '🔔'}
-            {variant === 'info' && 'ℹ️'}
+            {variant === 'danger' && <HiExclamationTriangle />}
+            {variant === 'warning' && <HiBell />}
+            {variant === 'info' && <HiInformationCircle />}
           </div>
           <h3 className="confirmation-title">{title}</h3>
         </div>

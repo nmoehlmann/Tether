@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { HiPlus, HiMagnifyingGlass } from 'react-icons/hi2';
 import '../styles/ServerSidebar.css'
 import Logo from '../assets/Logo.svg';
 import CreateServerModal from '../components/CreateServerModal';
 import ServerBrowserModal from '../components/ServerBrowserModal';
+import { fileUploadService } from '../services/FileUploadService';
 
 const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, onRefreshServers }) => {
   const [isCreateServerModalOpen, setIsCreateServerModalOpen] = useState(false);
@@ -35,7 +37,26 @@ const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, o
           onClick={() => onServerSelect(server.id)}
           title={server.name}
         >
-          {server.icon || server.name.charAt(0).toUpperCase()}
+          {fileUploadService.getServerIconImageUrl(server) ? (
+            <img 
+              src={fileUploadService.getServerIconImageUrl(server)} 
+              alt={server.name} 
+              className="server-icon-img"
+              onError={(e) => {
+                // If image fails to load, hide it and show fallback
+                e.target.style.display = 'none'
+                if (e.target.nextSibling) {
+                  e.target.nextSibling.style.display = 'flex'
+                }
+              }}
+            />
+          ) : null}
+          <div 
+            className="server-icon-fallback"
+            style={{ display: fileUploadService.getServerIconImageUrl(server) ? 'none' : 'flex' }}
+          >
+            {server.name.charAt(0).toUpperCase()}
+          </div>
         </div>
       ))}
       
@@ -46,7 +67,7 @@ const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, o
         onClick={() => setIsCreateServerModalOpen(true)}
         title="Create Server"
       >
-        <span className="plus-icon">+</span>
+        <span className="plus-icon"><HiPlus /></span>
       </div>
       
       {/* Browse Servers Button */}
@@ -55,7 +76,7 @@ const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, o
         onClick={() => setIsServerBrowserModalOpen(true)}
         title="Browse Servers"
       >
-        <span className="search-icon">🔍</span>
+        <span className="search-icon"><HiMagnifyingGlass /></span>
       </div>
       
       <CreateServerModal

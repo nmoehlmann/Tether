@@ -1,0 +1,62 @@
+/* VoiceControls.css */
+.voice-controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.control-btn {
+  background: #4a5568;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.control-btn:hover {
+  background: #2d3748;
+  transform: scale(1.05);
+}
+
+.control-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.control-btn.muted {
+  background: #e53e3e;
+}
+
+.control-btn.video-on {
+  background: #38a169;
+}
+
+.control-btn.video-off {
+  background: #4a5568;
+}
+
+.leave-channel-btn {
+  background: #e53e3e;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.leave-channel-btn:hover {
+  background: #c53030;
+  transform: scale(1.05);
+}

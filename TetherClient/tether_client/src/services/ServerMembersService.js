@@ -1,4 +1,5 @@
 import {api} from './AxiosService'
+import ServerMember from '../models/ServerMember'
 
 class ServerMembersService {
     async joinServer(serverId, userId) {
@@ -23,6 +24,16 @@ class ServerMembersService {
             return memberRemoved
         } catch (err) {
             console.error('Failed to remove member', err)
+            throw err
+        }
+    }
+
+    async getServerMember(serverId, userId) {
+        try {
+            const res = await api.get(`/api/servermembers/server/${serverId}/user/${userId}`)
+            return new ServerMember(res.data)
+        } catch (err) {
+            console.error('Failed to get server member', err)
             throw err
         }
     }

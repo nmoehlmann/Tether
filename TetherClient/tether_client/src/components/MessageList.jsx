@@ -1,5 +1,8 @@
 import React from 'react';
+import { HiTrash } from 'react-icons/hi2';
 import OnlineIndicator from './OnlineIndicator';
+import UserAvatar from './UserAvatar';
+import LogoLoadingSpinner from './LogoLoadingSpinner';
 import '../styles/MessageList.css';
 
 /**
@@ -41,6 +44,25 @@ const MessageList = ({ messages = [], currentUser, loading, error, onDeleteMessa
   };
 
   /**
+   * Gets the sender user object for avatar display
+   * Returns the sender object if available, otherwise creates a minimal user object
+   */
+  const getSenderUser = (message) => {
+    // If we have a full sender object, use it
+    if (message.sender) {
+      return message.sender;
+    }
+    
+    // Otherwise create a minimal user object for UserAvatar component
+    return {
+      id: message.senderId,
+      displayName: message.senderName,
+      username: message.createdBy,
+      profilePictureUrl: null // Will fallback to initials
+    };
+  };
+
+  /**
    * Formats timestamp for display
    * Today's messages will be shown as just the time (2:30 PM)
    * Older message will display both date and time (Jul 15, 2:30 PM)
@@ -75,7 +97,7 @@ const MessageList = ({ messages = [], currentUser, loading, error, onDeleteMessa
   if (loading) {
     return (
       <div className="message-list loading">
-        <div className="loading-spinner">Loading messages...</div>
+        <LogoLoadingSpinner text="Loading messages..." />
       </div>
     );
   }
@@ -107,6 +129,17 @@ const MessageList = ({ messages = [], currentUser, loading, error, onDeleteMessa
             key={message.id || index}
             className={`message ${isOwnMessage(message) ? 'own-message' : 'other-message'}`}
           >
+            {/* Avatar for other users' messages (left side) */}
+            {!isOwnMessage(message) && (
+              <div className="message-avatar">
+                <UserAvatar 
+                  user={getSenderUser(message)}
+                  size="medium"
+                  showStatus={false}
+                />
+              </div>
+            )}
+            
             <div className="message-wrapper">
               {/* Message sender info (only show for other people's messages) */}
               {!isOwnMessage(message) && (
@@ -131,6 +164,17 @@ const MessageList = ({ messages = [], currentUser, loading, error, onDeleteMessa
               </div>
             </div>
 
+            {/* Avatar for own messages (right side) */}
+            {isOwnMessage(message) && (
+              <div className="message-avatar">
+                <UserAvatar 
+                  user={currentUser}
+                  size="medium"
+                  showStatus={false}
+                />
+              </div>
+            )}
+
             {/* Delete button - only show for user's own messages */}
             {isOwnMessage(message) && onDeleteMessage && (
               <button 
@@ -139,7 +183,7 @@ const MessageList = ({ messages = [], currentUser, loading, error, onDeleteMessa
                 title="Delete message"
                 aria-label="Delete message"
               >
-                🗑️
+                <HiTrash />
               </button>
             )}
           </div>

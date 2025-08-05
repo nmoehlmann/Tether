@@ -47,7 +47,7 @@
 
 /* Friends button styling */
 .friends-button {
-  background: transparent;
+  background: var(--bg-tertiary);
   border: 2px solid var(--accent-primary);
   color: var(--text-primary);
   padding: 8px 16px;
@@ -59,52 +59,17 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .friends-button:hover {
-  background: var(--accent-primary);
-  color: var(--bg-primary);
+  color: white;
   transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .friends-button:active {
   transform: translateY(0);
-}
-
-/* Voice Channel Disconnect button styling */
-.disconnect-voice-button {
-  background: transparent;
-  border: 2px solid #ff4757;
-  color: var(--text-primary);
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.disconnect-voice-button:hover {
-  background: #ff4757;
-  color: white;
-  transform: translateY(-1px);
-}
-
-.disconnect-voice-button:active {
-  transform: translateY(0);
-  background: #ff3838;
-}
-
-/* Text display control for disconnect button */
-.disconnect-text-compact {
-  display: none;
-}
-
-.disconnect-text-full {
-  display: inline;
 }
 
 /* Mobile responsiveness */
@@ -137,26 +102,9 @@
     gap: 8px;
   }
   
-  .friends-button,
-  .disconnect-voice-button {
+  .friends-button {
     font-size: 12px;
     padding: 6px 12px;
-  }
-  
-  /* Shorten disconnect button text on very small screens */
-  @media (max-width: 480px) {
-    .disconnect-voice-button {
-      font-size: 11px;
-      padding: 6px 10px;
-    }
-    
-    .disconnect-text-full {
-      display: none;
-    }
-    
-    .disconnect-text-compact {
-      display: inline;
-    }
   }
 }
 

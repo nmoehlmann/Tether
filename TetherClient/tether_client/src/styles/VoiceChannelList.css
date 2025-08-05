@@ -41,6 +41,10 @@
   padding: 0 8px;
 }
 
+.voice-channel-container {
+  margin-bottom: 4px;
+}
+
 .voice-channel-item {
   display: flex;
   flex-direction: column;
@@ -112,6 +116,94 @@
   color: white;
 }
 
+/* Discord-style participant list */
+.voice-channel-participants {
+  margin-top: 4px;
+  padding-left: 8px;
+  border-left: 2px solid transparent;
+  margin-left: 12px;
+}
+
+.voice-channel-item.joined .voice-channel-participants {
+  border-left-color: rgba(255, 255, 255, 0.1);
+}
+
+.voice-participant-item {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  margin: 2px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.voice-participant-item:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.voice-participant-item.current-user {
+  background-color: rgba(88, 101, 242, 0.15);
+}
+
+.voice-participant-item.current-user:hover {
+  background-color: rgba(88, 101, 242, 0.25);
+}
+
+.participant-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #5865f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: bold;
+  color: white;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.participant-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+}
+
+.participant-name {
+  font-size: 12px;
+  color: #dcddde;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current-user-indicator {
+  color: #72767d;
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.voice-channel-item.joined .participant-name {
+  color: #ffffff;
+}
+
+.participant-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.voice-indicator {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* Old participant preview styles - keeping for backward compatibility */
 .voice-channel-participants-preview {
   font-size: 11px;
   color: #72767d;

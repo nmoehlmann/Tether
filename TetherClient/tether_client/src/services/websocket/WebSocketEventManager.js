@@ -16,7 +16,8 @@ class WebSocketEventManager {
       voiceChannelDeleted: [],
       receiveOffer: [],
       receiveAnswer: [],
-      receiveIceCandidate: []
+      receiveIceCandidate: [],
+      receiveWebRTCSignal: [] // Unified WebRTC signaling for simple-peer
     };
   }
 
@@ -39,6 +40,28 @@ class WebSocketEventManager {
       // Trigger all user status changed handlers
       this.eventHandlers.userStatusChanged.forEach(handler => {
         if (handler) handler(userId, status);
+      });
+    });
+
+    // Handle UserOnline events from server
+    connection.on('UserOnline', (userId) => {
+      console.log(`User ${userId} came online`);
+      onlineUsers.add(userId);
+      
+      // Trigger all user status changed handlers with 'online' status
+      this.eventHandlers.userStatusChanged.forEach(handler => {
+        if (handler) handler(userId, 'online');
+      });
+    });
+
+    // Handle UserOffline events from server
+    connection.on('UserOffline', (userId) => {
+      console.log(`User ${userId} went offline`);
+      onlineUsers.delete(userId);
+      
+      // Trigger all user status changed handlers with 'offline' status
+      this.eventHandlers.userStatusChanged.forEach(handler => {
+        if (handler) handler(userId, 'offline');
       });
     });
 
@@ -149,6 +172,14 @@ class WebSocketEventManager {
         if (handler) handler(data);
       });
     });
+
+    // Unified WebRTC signaling (for simple-peer library)
+    connection.on('ReceiveWebRTCSignal', (data) => {
+      console.log('Received WebRTC signal:', data);
+      this.eventHandlers.receiveWebRTCSignal.forEach(handler => {
+        if (handler) handler(data);
+      });
+    });
   }
 
   clearConnectionEventListeners(connection) {
@@ -159,6 +190,10 @@ class WebSocketEventManager {
       connection.off('ReceiveChannelMessage');
       connection.off('ReceiveGroupMessage');
       connection.off('ReceiveDirectMessage');
+      connection.off('ReceiveOffer');
+      connection.off('ReceiveAnswer');
+      connection.off('ReceiveIceCandidate');
+      connection.off('ReceiveWebRTCSignal');
     } catch (error) {
       console.warn('Error clearing connection listeners:', error);
     }
@@ -240,6 +275,12 @@ class WebSocketEventManager {
   setReceiveIceCandidateHandler(handler) {
     if (handler) {
       this.eventHandlers.receiveIceCandidate.push(handler);
+    }
+  }
+
+  setReceiveWebRTCSignalHandler(handler) {
+    if (handler) {
+      this.eventHandlers.receiveWebRTCSignal.push(handler);
     }
   }
 

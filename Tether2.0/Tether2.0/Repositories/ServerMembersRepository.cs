@@ -144,12 +144,12 @@ namespace Tether2._0.Repositories
 
         private bool ServerStillActive(int serverId)
         {
-            string sql = "SELECT * FROM server_members WHERE server_id = @serverId";
+            string sql = "SELECT COUNT(*) FROM server_members WHERE server_id = @serverId";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("@serverId", serverId);
-            int affected = cmd.ExecuteNonQuery();
-            return affected > 0;
+            var count = cmd.ExecuteScalar();
+            return Convert.ToInt32(count) > 0;
         }
 
         public bool RemoveMember(int id)
@@ -179,6 +179,34 @@ namespace Tether2._0.Repositories
             }
 
             return affected > 0;
+        }
+
+        internal ServerMember GetMember(int serverId, int userId)
+        {
+            string sql = @"
+                SELECT id, account_id, server_id, is_admin, is_moderator 
+                FROM server_members 
+                WHERE server_id = @server_id AND account_id = @user_id";
+
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@server_id", serverId);
+            cmd.Parameters.AddWithValue("@user_id", userId);
+
+            using var reader = cmd.ExecuteReader();
+
+            if (reader.Read())
+            {
+                return new ServerMember
+                {
+                    Id = reader.GetInt32(reader.GetOrdinal("id")),
+                    UserId = reader.GetInt32(reader.GetOrdinal("account_id")),
+                    ServerId = reader.GetInt32(reader.GetOrdinal("server_id")),
+                    IsAdmin = reader.GetBoolean(reader.GetOrdinal("is_admin")),
+                    IsModerator = reader.GetBoolean(reader.GetOrdinal("is_moderator"))
+                };
+            }
+            return null;
         }
     }
 }

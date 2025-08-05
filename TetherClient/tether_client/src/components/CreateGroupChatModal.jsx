@@ -44,7 +44,7 @@ const CreateGroupChatModal = ({ isOpen, onClose, currentUser, onGroupChatCreated
 
   return (
     <div className="modal-overlay" onClick={handleClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div className="create-group-chat-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Create New Group Chat</h2>
           <button className="modal-close-button" onClick={handleClose}>×</button>

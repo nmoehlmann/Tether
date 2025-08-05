@@ -18,16 +18,23 @@
 /* Individual message styling */
 .message {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   max-width: 70%;
   word-wrap: break-word;
   position: relative;
+  gap: 8px;
 }
 
 .message-wrapper {
   display: flex;
   flex-direction: column;
   flex: 1;
+}
+
+/* Message avatar */
+.message-avatar {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Own messages (right-aligned) */
@@ -44,6 +51,15 @@
   background: var(--brand-primary);
   color: var(--text-white);
   border-radius: 18px 18px 4px 18px;
+}
+
+.message.own-message .message-avatar {
+  order: 1;
+}
+
+.message.own-message .delete-message-btn {
+  order: 2;
+  margin-right: 4px;
 }
 
 /* Other messages (left-aligned) */
@@ -72,12 +88,13 @@
   font-size: 14px;
   opacity: 0;
   transition: all 0.2s ease;
-  margin-left: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 24px;
   height: 24px;
+  margin-top: 2px;
+  flex-shrink: 0;
 }
 
 .message:hover .delete-message-btn {
@@ -100,7 +117,6 @@
   font-weight: 600;
   color: var(--text-secondary);
   margin-bottom: 4px;
-  margin-left: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -124,19 +140,13 @@
   font-size: 11px;
   color: var(--text-muted);
   margin-top: 4px;
-  margin-left: 12px;
-  margin-right: 12px;
 }
 
 /* Loading state */
 .message-list.loading {
   justify-content: center;
   align-items: center;
-}
-
-.loading-spinner {
-  color: var(--text-secondary);
-  font-size: 14px;
+  overflow: hidden;
 }
 
 /* Error state */

@@ -139,7 +139,8 @@ namespace Tether2._0.Repositories
                     a.name as friend_name,
                     a.username as friend_username,
                     a.email as friend_email,
-                    a.birthday as friend_birthday
+                    a.birthday as friend_birthday,
+                    a.profile_picture_url as friend_profile_picture_url
                 FROM friendships f
                 JOIN accounts a ON f.user_two_id = a.id
                 WHERE f.user_one_id = @userId
@@ -154,7 +155,8 @@ namespace Tether2._0.Repositories
                     a.name as friend_name,
                     a.username as friend_username,
                     a.email as friend_email,
-                    a.birthday as friend_birthday
+                    a.birthday as friend_birthday,
+                    a.profile_picture_url as friend_profile_picture_url
                 FROM friendships f
                 JOIN accounts a ON f.user_one_id = a.id
                 WHERE f.user_two_id = @userId
@@ -179,6 +181,7 @@ namespace Tether2._0.Repositories
                         Username = reader.IsDBNull(reader.GetOrdinal("friend_username")) ? null : reader.GetString(reader.GetOrdinal("friend_username")),
                         Email = reader.IsDBNull(reader.GetOrdinal("friend_email")) ? null : reader.GetString(reader.GetOrdinal("friend_email")),
                         Birthday = reader.IsDBNull(reader.GetOrdinal("friend_birthday")) ? null : reader.GetString(reader.GetOrdinal("friend_birthday")),
+                        ProfilePictureUrl = reader.IsDBNull(reader.GetOrdinal("friend_profile_picture_url")) ? null : reader.GetString(reader.GetOrdinal("friend_profile_picture_url")),
                         // Don't include password for security
                         Password = null
                     }

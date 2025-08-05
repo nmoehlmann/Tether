@@ -23,7 +23,7 @@ const CreateServerModal = ({ isOpen, onClose, currentUser, onServerCreated }) =>
       const newServer = await serversService.createServer(
         {
           name: serverName.trim(),
-          isInviteOnly: isInviteOnly
+          inviteOnly: isInviteOnly
         },
         currentUser.id
       );
@@ -49,7 +49,7 @@ const CreateServerModal = ({ isOpen, onClose, currentUser, onServerCreated }) =>
 
   return (
     <div className="modal-overlay" onClick={handleClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div className="create-server-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Create New Server</h2>
           <button className="modal-close-button" onClick={handleClose}>×</button>

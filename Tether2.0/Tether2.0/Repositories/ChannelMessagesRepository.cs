@@ -48,6 +48,7 @@ namespace Tether2._0.Repositories
                     Username = reader.IsDBNull(reader.GetOrdinal("sender_username")) ? null : reader.GetString(reader.GetOrdinal("sender_username")),
                     Email = reader.IsDBNull(reader.GetOrdinal("sender_email")) ? null : reader.GetString(reader.GetOrdinal("sender_email")),
                     Birthday = reader.IsDBNull(reader.GetOrdinal("sender_birthday")) ? null : reader.GetString(reader.GetOrdinal("sender_birthday")),
+                    ProfilePictureUrl = reader.IsDBNull(reader.GetOrdinal("sender_profile_picture_url")) ? null : reader.GetString(reader.GetOrdinal("sender_profile_picture_url")),
                     // Don't include password for security
                     Password = null
                 }
@@ -100,7 +101,8 @@ namespace Tether2._0.Repositories
                     a.name as sender_name,
                     a.username as sender_username,
                     a.email as sender_email,
-                    a.birthday as sender_birthday
+                    a.birthday as sender_birthday,
+                    a.profile_picture_url as sender_profile_picture_url
                 FROM inserted_message cm
                 JOIN accounts a ON cm.sender_id = a.id
             ";
@@ -157,7 +159,8 @@ namespace Tether2._0.Repositories
 	                a.name as sender_name,
 	                a.username as sender_username,
 	                a.email as sender_email,
-	                a.birthday as sender_birthday
+	                a.birthday as sender_birthday,
+	                a.profile_picture_url as sender_profile_picture_url
                 FROM channel_messages cm
                 JOIN accounts a ON cm.sender_id = a.id
                 WHERE cm.channel_id = @channelId

@@ -13,7 +13,7 @@ class ServersService {
                 isadmin: true,
                 ismoderator: true
             })
-            // makes a general channel for new server
+            // makes a general text channel for new server
             await api.post(`/api/channels`, {
                 server_id: newServer.id,
                 name: "general",

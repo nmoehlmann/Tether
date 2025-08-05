@@ -15,13 +15,13 @@ namespace Tether2._0.Repositories
         public IEnumerable<Account> SearchAccountsByName(string searchQuery)
         {
             var accounts = new List<Account>();
-            string sql = @"SELECT * FROM accounts WHERE name ILIKE @searchQuery";
+            string sql = @"SELECT id, name, email, username, birthday, profile_picture_url FROM accounts WHERE name ILIKE @searchQuery";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("@searchQuery", $"%{searchQuery}%");
 
             using var reader = cmd.ExecuteReader();
-            while (reader.Read()) // Changed from 'if' to 'while' to get all results
+            while (reader.Read())
             {
                 accounts.Add(new Account
                 {
@@ -30,8 +30,8 @@ namespace Tether2._0.Repositories
                     Email = reader["email"] as string ?? string.Empty,
                     Username = reader["username"] as string ?? string.Empty,
                     Birthday = reader["birthday"] as string ?? string.Empty,
-                    // Don't include password in search results for security
-                    Password = null
+                    ProfilePictureUrl = reader["profile_picture_url"] as string,
+                    Password = null // Don't include password in search results for security
                 });
             }
             return accounts;
@@ -53,7 +53,6 @@ namespace Tether2._0.Repositories
                 int count = reader.GetInt32(0);
                 if (count > 0)
                 {
-                    // Username already exists if count is greater than 0
                     return true;
                 }
             }
@@ -69,9 +68,9 @@ namespace Tether2._0.Repositories
             }
 
             string create_account_sql = @"
-            INSERT INTO accounts (name, email, username, password, birthday)
-            VALUES (@name, @email, @username, @password, @birthday)
-            RETURNING id, name, email, username, password, birthday
+            INSERT INTO accounts (name, email, username, password, birthday, profile_picture_url)
+            VALUES (@name, @email, @username, @password, @birthday, @profilePictureUrl)
+            RETURNING id, name, email, username, birthday, profile_picture_url
             ";
 
             using var dataSource = NpgsqlDataSource.Create(_connStr);
@@ -81,6 +80,7 @@ namespace Tether2._0.Repositories
             cmd.Parameters.AddWithValue("@username", accountData.Username ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@password", accountData.Password ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("birthday", accountData.Birthday ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@profilePictureUrl", accountData.ProfilePictureUrl ?? (object)DBNull.Value);
 
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -91,7 +91,8 @@ namespace Tether2._0.Repositories
                     Name = reader["name"] as string ?? string.Empty,
                     Email = reader["email"] as string ?? string.Empty,
                     Username = reader["username"] as string ?? string.Empty,
-                    Birthday = reader["birthday"] as string ?? string.Empty
+                    Birthday = reader["birthday"] as string ?? string.Empty,
+                    ProfilePictureUrl = reader["profile_picture_url"] as string
                 };
             }
             else
@@ -103,7 +104,7 @@ namespace Tether2._0.Repositories
         public Account GetAccountById(int accountId)
         {
             string sql = @"
-            SELECT name, email, username, birthday, password
+            SELECT id, name, email, username, birthday, password, profile_picture_url
             FROM accounts
             WHERE id = @accountId
             ";
@@ -122,7 +123,8 @@ namespace Tether2._0.Repositories
                     Email = reader["email"] as string ?? string.Empty,
                     Username = reader["username"] as string ?? string.Empty,
                     Birthday = reader["birthday"] as string ?? string.Empty,
-                    Password = reader["password"] as string ?? string.Empty
+                    Password = reader["password"] as string ?? string.Empty,
+                    ProfilePictureUrl = reader["profile_picture_url"] as string
                 };
             }
             else
@@ -134,7 +136,7 @@ namespace Tether2._0.Repositories
         public Account AuthenticateAccount(string username, string password)
         {
             string sql = @"
-            SELECT id, name, email, username, birthday
+            SELECT id, name, email, username, birthday, profile_picture_url
             FROM accounts
             WHERE username = @username AND password = @password
             ";
@@ -153,13 +155,31 @@ namespace Tether2._0.Repositories
                     Name = reader["name"] as string ?? string.Empty,
                     Email = reader["email"] as string ?? string.Empty,
                     Username = username,
-                    Birthday = reader["birthday"] as string ?? string.Empty
+                    Birthday = reader["birthday"] as string ?? string.Empty,
+                    ProfilePictureUrl = reader["profile_picture_url"] as string
                 };
             }
             else
             {
                 throw new InvalidOperationException($"account not found with provided credentials");
             }
+        }
+
+        public async Task<bool> UpdateProfilePictureAsync(int userId, string profilePictureUrl)
+        {
+            string sql = @"
+            UPDATE accounts 
+            SET profile_picture_url = @profilePictureUrl 
+            WHERE id = @userId
+            ";
+
+            using var dataSource = NpgsqlDataSource.Create(_connStr);
+            using var cmd = dataSource.CreateCommand(sql);
+            cmd.Parameters.AddWithValue("@userId", userId);
+            cmd.Parameters.AddWithValue("@profilePictureUrl", profilePictureUrl ?? (object)DBNull.Value);
+
+            int affectedRows = await cmd.ExecuteNonQueryAsync();
+            return affectedRows > 0;
         }
 
         internal bool DeleteAccount(int accountId)
@@ -185,9 +205,10 @@ namespace Tether2._0.Repositories
                 email = @email,
                 username = @username,
                 password = @password,
-                birthday = @birthday
+                birthday = @birthday,
+                profile_picture_url = @profilePictureUrl
             WHERE id = @id
-            RETURNING id, name, email, username, password, birthday
+            RETURNING id, name, email, username, password, birthday, profile_picture_url
             ";
 
             using var dataSource = NpgsqlDataSource.Create(_connStr);
@@ -198,6 +219,7 @@ namespace Tether2._0.Repositories
             cmd.Parameters.AddWithValue("@username", updated.Username ?? string.Empty);
             cmd.Parameters.AddWithValue("@password", updated.Password ?? string.Empty);
             cmd.Parameters.AddWithValue("@birthday", updated.Birthday ?? string.Empty);
+            cmd.Parameters.AddWithValue("@profilePictureUrl", updated.ProfilePictureUrl ?? (object)DBNull.Value);
 
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -209,7 +231,8 @@ namespace Tether2._0.Repositories
                     Email = reader["email"] as string ?? string.Empty,
                     Username = reader["username"] as string ?? string.Empty,
                     Password = reader["password"] as string ?? string.Empty,
-                    Birthday = reader["birthday"] as string ?? string.Empty
+                    Birthday = reader["birthday"] as string ?? string.Empty,
+                    ProfilePictureUrl = reader["profile_picture_url"] as string
                 };
             }
             else
@@ -218,27 +241,20 @@ namespace Tether2._0.Repositories
             }
         }
 
-        // Overloaded method for ChatHub (takes List<int> directly)
         internal IEnumerable<Account> GetUsersByIds(List<int> userIds)
         {
-            // first check if list is empty
             if (!userIds.Any())
             {
                 return new List<Account>();
             }
 
             var accounts = new List<Account>();
-
-            // Create parameter placeholders (@id0, @id1, @id2, etc.)
             var parameters = string.Join(",", userIds.Select((_, index) => $"@id{index}"));
-
-            // Build SQL with parameter placeholders
-            string sql = $@"SELECT id, name, email, username, birthday FROM accounts WHERE id IN ({parameters})";
+            string sql = $@"SELECT id, name, email, username, birthday, profile_picture_url FROM accounts WHERE id IN ({parameters})";
 
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
 
-            // Bind actual IDs to parameters
             for (int i = 0; i < userIds.Count; i++)
             {
                 cmd.Parameters.AddWithValue($"@id{i}", userIds[i]);
@@ -254,6 +270,7 @@ namespace Tether2._0.Repositories
                     Email = reader["email"] as string ?? string.Empty,
                     Username = reader["username"] as string ?? string.Empty,
                     Birthday = reader["birthday"] as string ?? string.Empty,
+                    ProfilePictureUrl = reader["profile_picture_url"] as string,
                     Password = null // Don't include password for security
                 });
             }
@@ -261,7 +278,6 @@ namespace Tether2._0.Repositories
             return accounts;
         }
 
-        // Original method for controller (takes UserIdsRequest)
         internal IEnumerable<Account> GetUsersByIds(UserIdsRequest userIdRequest)
         {
             return GetUsersByIds(userIdRequest.UserIds);

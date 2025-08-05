@@ -16,15 +16,16 @@ namespace Tether2._0.Repositories
         public FriendRequest CreateFriendRequest(FriendRequest request)
         {
             string sql = @"
-                INSERT INTO friend_requests (sender_id, receiver_id)
-                VALUES (@sender_id, @receiver_id)
-                RETURNING id, sender_id, receiver_id
+                INSERT INTO friend_requests (sender_id, receiver_id, status)
+                VALUES (@sender_id, @receiver_id, @status)
+                RETURNING id, sender_id, receiver_id, status
             ";
 
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("@sender_id", request.Sender_id);
             cmd.Parameters.AddWithValue("@receiver_id", request.Receiver_id);
+            cmd.Parameters.AddWithValue("@status", request.Status ?? "pending");
 
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
@@ -33,7 +34,8 @@ namespace Tether2._0.Repositories
                 {
                     Id = reader.GetInt32(reader.GetOrdinal("id")),
                     Sender_id = reader.GetInt32(reader.GetOrdinal("sender_id")),
-                    Receiver_id = reader.GetInt32(reader.GetOrdinal("receiver_id"))
+                    Receiver_id = reader.GetInt32(reader.GetOrdinal("receiver_id")),
+                    Status = reader.IsDBNull(reader.GetOrdinal("status")) ? null : reader.GetString(reader.GetOrdinal("status"))
                 };
             }
             return null;
@@ -51,7 +53,7 @@ namespace Tether2._0.Repositories
 
         public FriendRequest GetFriendRequestById(int id)
         {
-            string sql = "SELECT id, sender_id, receiver_id FROM friend_requests WHERE id = @id";
+            string sql = "SELECT id, sender_id, receiver_id, status FROM friend_requests WHERE id = @id";
             using var dataSource = NpgsqlDataSource.Create(_connStr);
             using var cmd = dataSource.CreateCommand(sql);
             cmd.Parameters.AddWithValue("@id", id);
@@ -62,7 +64,8 @@ namespace Tether2._0.Repositories
                 {
                     Id = reader.GetInt32(reader.GetOrdinal("id")),
                     Sender_id = reader.GetInt32(reader.GetOrdinal("sender_id")),
-                    Receiver_id = reader.GetInt32(reader.GetOrdinal("receiver_id"))
+                    Receiver_id = reader.GetInt32(reader.GetOrdinal("receiver_id")),
+                    Status = reader.IsDBNull(reader.GetOrdinal("status")) ? null : reader.GetString(reader.GetOrdinal("status"))
                 };
             }
             return null;
@@ -81,7 +84,8 @@ namespace Tether2._0.Repositories
 	                a.name as sender_name,
 	                a.username as sender_username,
 	                a.email as sender_email,
-	                a.birthday as sender_birthday
+	                a.birthday as sender_birthday,
+	                a.profile_picture_url as sender_profile_picture_url
                 FROM friend_requests r
                 JOIN accounts a ON r.sender_id = a.id
                 WHERE r.receiver_id = @userId
@@ -105,6 +109,7 @@ namespace Tether2._0.Repositories
                         Username = reader.IsDBNull(reader.GetOrdinal("sender_username")) ? null : reader.GetString(reader.GetOrdinal("sender_username")),
                         Email = reader.IsDBNull(reader.GetOrdinal("sender_email")) ? null : reader.GetString(reader.GetOrdinal("sender_email")),
                         Birthday = reader.IsDBNull(reader.GetOrdinal("sender_birthday")) ? null : reader.GetString(reader.GetOrdinal("sender_birthday")),
+                        ProfilePictureUrl = reader.IsDBNull(reader.GetOrdinal("sender_profile_picture_url")) ? null : reader.GetString(reader.GetOrdinal("sender_profile_picture_url")),
                         // Don't include password for security
                         Password = null
                     }
@@ -125,7 +130,8 @@ namespace Tether2._0.Repositories
 	                a.name as receiver_name,
 	                a.username as receiver_username,
 	                a.email as receiver_email,
-	                a.birthday as receiver_birthday
+	                a.birthday as receiver_birthday,
+	                a.profile_picture_url as receiver_profile_picture_url
                 FROM friend_requests r
                 JOIN accounts a ON r.receiver_id = a.id
                 WHERE r.sender_id = @userId
@@ -149,6 +155,7 @@ namespace Tether2._0.Repositories
                         Username = reader.IsDBNull(reader.GetOrdinal("receiver_username")) ? null : reader.GetString(reader.GetOrdinal("receiver_username")),
                         Email = reader.IsDBNull(reader.GetOrdinal("receiver_email")) ? null : reader.GetString(reader.GetOrdinal("receiver_email")),
                         Birthday = reader.IsDBNull(reader.GetOrdinal("receiver_birthday")) ? null : reader.GetString(reader.GetOrdinal("receiver_birthday")),
+                        ProfilePictureUrl = reader.IsDBNull(reader.GetOrdinal("receiver_profile_picture_url")) ? null : reader.GetString(reader.GetOrdinal("receiver_profile_picture_url")),
                         // Don't include password for security
                         Password = null
                     }
@@ -161,7 +168,7 @@ namespace Tether2._0.Repositories
         {
             var list = new List<FriendRequest>();
             string sql = @"
-                SELECT id, sender_id, receiver_id
+                SELECT id, sender_id, receiver_id, status
                 FROM friend_requests
                 WHERE sender_id = @userId OR receiver_id = @userId
             ";
@@ -175,7 +182,8 @@ namespace Tether2._0.Repositories
                 {
                     Id = reader.GetInt32(reader.GetOrdinal("id")),
                     Sender_id = reader.GetInt32(reader.GetOrdinal("sender_id")),
-                    Receiver_id = reader.GetInt32(reader.GetOrdinal("receiver_id"))
+                    Receiver_id = reader.GetInt32(reader.GetOrdinal("receiver_id")),
+                    Status = reader.IsDBNull(reader.GetOrdinal("status")) ? null : reader.GetString(reader.GetOrdinal("status"))
                 });
             }
             return list;

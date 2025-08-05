@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { HiSpeakerWave, HiMicrophone, HiPlus } from 'react-icons/hi2';
 import { voiceChannelsService } from '../services/VoiceChannelsService';
 import VoiceChannel from './VoiceChannel';
 import '../styles/VoiceChannelList.css';
+import UserAvatar from './UserAvatar';
+import LogoLoadingSpinner from './LogoLoadingSpinner';
 
 const VoiceChannelList = ({ 
   serverId, 
@@ -147,7 +150,7 @@ const VoiceChannelList = ({
   };
 
   if (loading) {
-    return <div className="voice-channels-loading">Loading voice channels...</div>;
+    return <LogoLoadingSpinner text="Loading voice channels..." className="minimal" />;
   }
 
   if (error) {
@@ -162,7 +165,7 @@ const VoiceChannelList = ({
   return (
     <div className="voice-channels-container">
       <div className="voice-channels-header">
-        <h3>🔊 Voice Channels</h3>
+        <h3><HiSpeakerWave /> Voice Channels</h3>
         <button 
           className="create-voice-channel-btn"
           onClick={() => {
@@ -171,7 +174,7 @@ const VoiceChannelList = ({
           }}
           title="Create Voice Channel"
         >
-          +
+          <HiPlus />
         </button>
       </div>
       
@@ -188,34 +191,51 @@ const VoiceChannelList = ({
             const isCurrentUserInChannel = participants.includes(currentUser?.id);
             
             return (
-              <div 
-                key={channel.id} 
-                className={`voice-channel-item ${isActive ? 'active' : ''} ${isCurrentUserInChannel ? 'joined' : ''}`}
-                onClick={() => handleJoinVoiceChannel(channel)}
-              >
-                <div className="voice-channel-info">
-                  <span className="voice-channel-name">
-                    🔊 {channel.name}
-                  </span>
-                  {isActive && (
-                    <span className="voice-channel-count">
-                      {participants.length} user{participants.length !== 1 ? 's' : ''}
+              <div key={channel.id} className="voice-channel-container">
+                <div 
+                  className={`voice-channel-item ${isActive ? 'active' : ''} ${isCurrentUserInChannel ? 'joined' : ''}`}
+                  onClick={() => handleJoinVoiceChannel(channel)}
+                >
+                  <div className="voice-channel-info">
+                    <span className="voice-channel-name">
+                      <HiSpeakerWave /> {channel.name}
                     </span>
-                  )}
+                    {isActive && (
+                      <span className="voice-channel-count">
+                        {participants.length} user{participants.length !== 1 ? 's' : ''}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 
+                {/* Discord-style participant list */}
                 {isActive && userDetails.length > 0 && (
-                  <div className="voice-channel-participants-preview">
-                    {userDetails.slice(0, 3).map(user => (
-                      <div key={user.Id} className="participant-preview">
-                        {user.Name || user.Username || `User ${user.Id}`}
-                      </div>
-                    ))}
-                    {userDetails.length > 3 && (
-                      <div className="participant-preview more">
-                        +{userDetails.length - 3} more
-                      </div>
-                    )}
+                  <div className="voice-channel-participants">
+                    {userDetails.map(user => {
+                      const isCurrentUser = user.Id === currentUser?.id;
+                      return (
+                        <div 
+                          key={user.Id} 
+                          className={`voice-participant-item ${isCurrentUser ? 'current-user' : ''}`}
+                          title={`${user.Name || user.Username || `User ${user.Id}`}${isCurrentUser ? ' (you)' : ''}`}
+                        >
+                          <UserAvatar 
+                            user={user} 
+                            size="small" 
+                            showStatus={false} 
+                          />
+                          <div className="participant-info">
+                            <span className="participant-name">
+                              {user.Name || user.Username || `User ${user.Id}`}
+                              {isCurrentUser && <span className="current-user-indicator"> (you)</span>}
+                            </span>
+                            <div className="participant-status">
+                              <span className="voice-indicator" title="In voice channel"><HiMicrophone /></span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

@@ -1,0 +1,106 @@
+/* VideoGrid.css - Clean Simple Layout */
+.video-grid {
+  display: grid;
+  gap: 15px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  background: #1e1e1e;
+  border-radius: 8px;
+}
+
+.video-grid-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  background: #2a2a2a;
+  border-radius: 8px;
+  color: #999;
+}
+
+/* Grid layouts */
+.video-grid.participants-1 {
+  grid-template-columns: 1fr;
+}
+
+.video-grid.participants-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.video-grid.participants-3,
+.video-grid.participants-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.video-grid.participants-5,
+.video-grid.participants-6 {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* Video participant styles */
+.video-participant {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #2a2a2a;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.no-video-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #3a3a3a;
+}
+
+.no-video-placeholder .avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #5865f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: bold;
+  color: white;
+}
+
+/* Only apply to participant names within video grid */
+.video-grid .video-participant .participant-name {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  /* Ensure it stays within the video participant container */
+  max-width: calc(100% - 16px);
+  z-index: 2;
+}
+
+.local-video {
+  border: 2px solid #5865f2;
+}
+
+.remote-video {
+  border: 2px solid #43b581;
+}

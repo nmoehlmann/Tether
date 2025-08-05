@@ -1,0 +1,66 @@
+/* Shared Logo Loading Spinner Component */
+.logo-loading-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  gap: 10px;
+}
+
+.logo-loading-spinner {
+  border-radius: 50%;
+  animation: rollLeftRight 2s ease-in-out infinite;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.logo-loading-text {
+  color: #99aab5;
+  font-size: 14px;
+  font-style: italic;
+  text-align: center;
+}
+
+@keyframes rollLeftRight {
+  0% {
+    transform: translateX(-20px) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-20px) rotate(-90deg);
+  }
+  50% {
+    transform: translateX(20px) rotate(-180deg);
+  }
+  75% {
+    transform: translateX(20px) rotate(-270deg);
+  }
+  100% {
+    transform: translateX(-20px) rotate(-360deg);
+  }
+}
+
+/* Size variants */
+.logo-loading-container.small .logo-loading-spinner {
+  width: 40px;
+  height: 40px;
+}
+
+.logo-loading-container.large .logo-loading-spinner {
+  width: 80px;
+  height: 80px;
+}
+
+.logo-loading-container.inline {
+  flex-direction: row;
+  padding: 10px;
+  gap: 10px;
+}
+
+.logo-loading-container.minimal {
+  padding: 10px;
+  gap: 5px;
+}
+
+.logo-loading-container.minimal .logo-loading-text {
+  font-size: 12px;
+}

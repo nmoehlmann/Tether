@@ -9,13 +9,10 @@ using System.Threading.Tasks;
 
 namespace TetherServerTests
 {
-    public class FriendRequestTests : IClassFixture<WebApplicationFactory<Tether2._0.Program>>
+    public class FriendRequestTests : BaseTestClass
     {
-        private readonly HttpClient _client;
-
-        public FriendRequestTests(WebApplicationFactory<Tether2._0.Program> factory)
+        public FriendRequestTests(WebApplicationFactory<Tether2._0.Program> factory) : base(factory)
         {
-            _client = factory.CreateClient();
         }
 
         private async Task<(int, int)> CreateTwoAccountsAsync()
@@ -62,7 +59,7 @@ namespace TetherServerTests
                     Receiver_id = id2
                 };
 
-                var response = await _client.PostAsJsonAsync("api/friendrequest", request);
+                var response = await _client.PostAsJsonAsync("api/friendrequests", request);
                 response.EnsureSuccessStatusCode();
 
                 var created = await response.Content.ReadFromJsonAsync<FriendRequest>();
@@ -75,11 +72,10 @@ namespace TetherServerTests
             finally
             {
                 if (requestId != 0)
-                    await _client.DeleteAsync($"api/friendrequest/{requestId}");
-                if (id1 != 0)
-                    await _client.DeleteAsync($"api/account/{id1}");
-                if (id2 != 0)
-                    await _client.DeleteAsync($"api/account/{id2}");
+                    await _client.DeleteAsync($"api/friendrequests/{requestId}");
+                await CleanupAsync(userId: id1);
+                if (id2 != 0 && id2 != id1)
+                    await CleanupAsync(userId: id2);
             }
         }
 
@@ -92,12 +88,12 @@ namespace TetherServerTests
                 (id1, id2) = await CreateTwoAccountsAsync();
 
                 var request = new FriendRequest { Sender_id = id1, Receiver_id = id2 };
-                var createResponse = await _client.PostAsJsonAsync("api/friendrequest", request);
+                var createResponse = await _client.PostAsJsonAsync("api/friendrequests", request);
                 createResponse.EnsureSuccessStatusCode();
                 var created = await createResponse.Content.ReadFromJsonAsync<FriendRequest>();
                 requestId = created.Id;
 
-                var response = await _client.GetAsync($"api/friendrequest/{requestId}");
+                var response = await _client.GetAsync($"api/friendrequests/{requestId}");
                 response.EnsureSuccessStatusCode();
 
                 var fetched = await response.Content.ReadFromJsonAsync<FriendRequest>();
@@ -107,11 +103,10 @@ namespace TetherServerTests
             finally
             {
                 if (requestId != 0)
-                    await _client.DeleteAsync($"api/friendrequest/{requestId}");
-                if (id1 != 0)
-                    await _client.DeleteAsync($"api/account/{id1}");
-                if (id2 != 0)
-                    await _client.DeleteAsync($"api/account/{id2}");
+                    await _client.DeleteAsync($"api/friendrequests/{requestId}");
+                await CleanupAsync(userId: id1);
+                if (id2 != 0 && id2 != id1)
+                    await CleanupAsync(userId: id2);
             }
         }
 
@@ -124,12 +119,12 @@ namespace TetherServerTests
                 (id1, id2) = await CreateTwoAccountsAsync();
 
                 var request = new FriendRequest { Sender_id = id1, Receiver_id = id2 };
-                var createResponse = await _client.PostAsJsonAsync("api/friendrequest", request);
+                var createResponse = await _client.PostAsJsonAsync("api/friendrequests", request);
                 createResponse.EnsureSuccessStatusCode();
                 var created = await createResponse.Content.ReadFromJsonAsync<FriendRequest>();
                 requestId = created.Id;
 
-                var response = await _client.GetAsync($"api/friendrequest/user/{id1}");
+                var response = await _client.GetAsync($"api/friendrequests/user/{id1}");
                 response.EnsureSuccessStatusCode();
 
                 var result = await response.Content.ReadFromJsonAsync<FriendRequestsForUserResult>();
@@ -140,11 +135,10 @@ namespace TetherServerTests
             finally
             {
                 if (requestId != 0)
-                    await _client.DeleteAsync($"api/friendrequest/{requestId}");
-                if (id1 != 0)
-                    await _client.DeleteAsync($"api/account/{id1}");
-                if (id2 != 0)
-                    await _client.DeleteAsync($"api/account/{id2}");
+                    await _client.DeleteAsync($"api/friendrequests/{requestId}");
+                await CleanupAsync(userId: id1);
+                if (id2 != 0 && id2 != id1)
+                    await CleanupAsync(userId: id2);
             }
         }
 
@@ -157,20 +151,24 @@ namespace TetherServerTests
                 (id1, id2) = await CreateTwoAccountsAsync();
 
                 var request = new FriendRequest { Sender_id = id1, Receiver_id = id2 };
-                var createResponse = await _client.PostAsJsonAsync("api/friendrequest", request);
+                var createResponse = await _client.PostAsJsonAsync("api/friendrequests", request);
                 createResponse.EnsureSuccessStatusCode();
                 var created = await createResponse.Content.ReadFromJsonAsync<FriendRequest>();
                 requestId = created.Id;
 
-                var deleteResponse = await _client.DeleteAsync($"api/friendrequest/{requestId}");
+                var deleteResponse = await _client.DeleteAsync($"api/friendrequests/{requestId}");
                 deleteResponse.EnsureSuccessStatusCode();
+                
+                // Request deleted successfully, don't try to delete it in cleanup
+                requestId = 0;
             }
             finally
             {
-                if (id1 != 0)
-                    await _client.DeleteAsync($"api/account/{id1}");
-                if (id2 != 0)
-                    await _client.DeleteAsync($"api/account/{id2}");
+                if (requestId != 0)
+                    await _client.DeleteAsync($"api/friendrequests/{requestId}");
+                await CleanupAsync(userId: id1);
+                if (id2 != 0 && id2 != id1)
+                    await CleanupAsync(userId: id2);
             }
         }
     }

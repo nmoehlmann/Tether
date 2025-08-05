@@ -7,10 +7,11 @@ import DirectMessageManager from './websocket/DirectMessageManager';
 import VoiceChannelManager from './websocket/VoiceChannelManager';
 
 /**
- * Main WebSocket service that orchestrates all messaging functionality
+ * SignalR Service - Main service for SignalR connections
+ * Orchestrates messaging, presence, channels, and voice channel management via SignalR
  * This is a clean, modular approach that separates concerns
  */
-class WebSocketService {
+class SignalRService {
   constructor() {
     // Initialize all managers
     this.connection = new WebSocketConnection();
@@ -164,6 +165,10 @@ class WebSocketService {
     return this.voiceChannelManager.sendIceCandidate(this.connection.getConnection(), voiceChannelId, fromUserId, toUserId, candidate);
   }
 
+  async sendWebRTCSignal(voiceChannelId, fromUserId, toUserId, signalData) {
+    return this.voiceChannelManager.sendWebRTCSignal(this.connection.getConnection(), voiceChannelId, fromUserId, toUserId, signalData);
+  }
+
   // Voice channel state methods
   isInVoiceChannel() {
     return this.voiceChannelManager.isInVoiceChannel();
@@ -230,10 +235,100 @@ class WebSocketService {
     this.eventManager.setReceiveIceCandidateHandler(handler);
   }
 
+  setReceiveWebRTCSignalHandler(handler) {
+    this.eventManager.setReceiveWebRTCSignalHandler(handler);
+  }
+
   clearEventHandlers() {
     this.eventManager.clearAllEventHandlers();
+  }
+
+  // ============================================
+  // SIMPLE EVENT API (Socket.IO-like)
+  // ============================================
+  
+  /**
+   * Socket.IO-like event listener registration
+   * Much simpler than individual setter methods!
+   */
+  on(eventName, handler) {
+    switch(eventName) {
+      case 'UserJoinedVoiceChannel':
+        this.setUserJoinedVoiceChannelHandler(handler);
+        break;
+      case 'UserLeftVoiceChannel':
+        this.setUserLeftVoiceChannelHandler(handler);
+        break;
+      case 'ReceiveOffer':
+        this.setReceiveOfferHandler(handler);
+        break;
+      case 'ReceiveAnswer':
+        this.setReceiveAnswerHandler(handler);
+        break;
+      case 'ReceiveIceCandidate':
+        this.setReceiveIceCandidateHandler(handler);
+        break;
+      case 'WebRTCSignal':
+        this.setReceiveWebRTCSignalHandler(handler);
+        break;
+      case 'ConnectionStateChanged':
+        this.setConnectionStateChangedHandler(handler);
+        break;
+      case 'VoiceChannelStateChanged':
+        this.setVoiceChannelStateChangedHandler(handler);
+        break;
+      case 'VoiceChannelParticipants':
+        this.setVoiceChannelParticipantsHandler(handler);
+        break;
+      case 'VoiceChannelDeleted':
+        this.setVoiceChannelDeletedHandler(handler);
+        break;
+      default:
+        console.warn(`Unknown event: ${eventName}`);
+    }
+  }
+
+  /**
+   * Socket.IO-like event listener removal
+   */
+  off(eventName, handler) {
+    // For simplicity, just clear the handler (could be enhanced to store multiple handlers)
+    switch(eventName) {
+      case 'UserJoinedVoiceChannel':
+        this.setUserJoinedVoiceChannelHandler(null);
+        break;
+      case 'UserLeftVoiceChannel':
+        this.setUserLeftVoiceChannelHandler(null);
+        break;
+      case 'ReceiveOffer':
+        this.setReceiveOfferHandler(null);
+        break;
+      case 'ReceiveAnswer':
+        this.setReceiveAnswerHandler(null);
+        break;
+      case 'ReceiveIceCandidate':
+        this.setReceiveIceCandidateHandler(null);
+        break;
+      case 'WebRTCSignal':
+        this.setReceiveWebRTCSignalHandler(null);
+        break;
+      case 'ConnectionStateChanged':
+        this.setConnectionStateChangedHandler(null);
+        break;
+      case 'VoiceChannelStateChanged':
+        this.setVoiceChannelStateChangedHandler(null);
+        break;
+      case 'VoiceChannelParticipants':
+        this.setVoiceChannelParticipantsHandler(null);
+        break;
+      case 'VoiceChannelDeleted':
+        this.setVoiceChannelDeletedHandler(null);
+        break;
+      default:
+        console.warn(`Unknown event: ${eventName}`);
+    }
   }
 }
 
 // Export singleton instance
-export const webSocketService = new WebSocketService();
+export const signalRService = new SignalRService();

@@ -1,0 +1,43 @@
+/* AudioParticipantsList.css */
+.audio-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.audio-participant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(74, 85, 104, 0.3);
+  border-radius: 12px;
+  min-width: 120px;
+}
+
+.participant-avatar {
+  width: 60px;
+  height: 60px;
+  background: #4a5568;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: white;
+}
+
+.participant-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  text-align: center;
+}
+
+.participant-status {
+  font-size: 16px;
+}
