@@ -4,7 +4,7 @@ EXPOSE 7136
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-# Fix: Since build context is ./Tether2.0, copy to current directory
+# Since build context is ./Tether2.0, the .csproj is in the root of context
 COPY ["Tether2.0.csproj", "./"]
 RUN dotnet restore "Tether2.0.csproj"
 COPY . .
