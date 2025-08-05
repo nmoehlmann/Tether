@@ -8,7 +8,7 @@ WORKDIR /src
 COPY ["./Tether2.0/Tether2.0.csproj", "./"]
 RUN dotnet restore "Tether2.0.csproj"
 COPY . .
-RUN dotnet build "Tether2.0.csproj" -c Release -o /app/build
+RUN dotnet build "Tether2.0.csproj" -c Release -o /app/build /p:UseAppHost=false
 
 FROM build AS publish
 RUN dotnet publish "Tether2.0.csproj" -c Release -o /app/publish /p:UseAppHost=false
