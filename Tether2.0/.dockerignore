@@ -13,3 +13,6 @@ README.md
 Dockerfile
 .dockerignore
 *.md
+
+# Exclude test projects from Docker build
+TetherServerTests/
