@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - tether-network
+
+  tether-api:
+    build:
+      context: ./Tether2.0
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: https://+:7136
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /app/ssl-certs/cert.pem
+      ASPNETCORE_Kestrel__Certificates__Default__KeyPath: /app/ssl-certs/key.pem
+      ConnectionStrings__DefaultConnection: "Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Jwt__Key: ${JWT_SECRET}
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+    ports:
+      - "7136:7136"
+    depends_on:
+      - postgres
+    volumes:
+      - ./ssl-certs:/app/ssl-certs:ro
+    restart: unless-stopped
+    networks:
+      - tether-network
+
+  webrtc-server:
+    build:
+      context: ./simple-peer-webrtc-server
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./ssl-certs:/etc/ssl/certs:ro
+      - ./ssl-certs:/etc/ssl/private:ro
+    restart: unless-stopped
+    networks:
+      - tether-network
+
+  tether-client:
+    build:
+      context: ./TetherClient/tether_client
+      dockerfile: Dockerfile
+    environment:
+      REACT_APP_API_BASE_URL: ${API_BASE_URL}
+      REACT_APP_WEBRTC_SERVER_URL: ${WEBRTC_SERVER_URL}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - tether-api
+    restart: unless-stopped
+    networks:
+      - tether-network
+
+volumes:
+  postgres_data:
+
+networks:
+  tether-network:
+    driver: bridge

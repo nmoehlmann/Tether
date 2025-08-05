@@ -1,0 +1,24 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 7136
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["Tether2.0.csproj", "Tether2.0/"]
+RUN dotnet restore "Tether2.0/Tether2.0.csproj"
+COPY . Tether2.0/
+WORKDIR "/src/Tether2.0"
+RUN dotnet build "Tether2.0.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "Tether2.0.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Create directories for uploads and SSL
+RUN mkdir -p /app/wwwroot/uploads
+RUN mkdir -p /app/ssl-certs
+
+ENTRYPOINT ["dotnet", "Tether2.0.dll"]

@@ -120,16 +120,34 @@ builder.Services.AddSignalR();
 // Add HttpClient for WebRTC server communication
 builder.Services.AddHttpClient();
 
-// Enhanced CORS Configuration for HTTPS WebRTC Support
-if (builder.Environment.IsDevelopment())
+// Environment-specific CORS Configuration
+if (builder.Environment.IsProduction())
+{
+    Console.WriteLine("[PROD] Configuring CORS for production deployment");
+    
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("ProductionCors", policy =>
+        {
+            policy.WithOrigins(
+                    "https://your-ec2-domain.com:3000",
+                    "https://your-ec2-domain.com"
+                  )
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        });
+    });
+}
+else if (builder.Environment.IsDevelopment())
 {
     Console.WriteLine("[DEV] Configuring CORS for HTTPS WebRTC development (voice chat support)");
-    
+
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("LocalNetworkCors", policy =>
         {
-            policy.SetIsOriginAllowed(origin => 
+            policy.SetIsOriginAllowed(origin =>
             {
                 if (string.IsNullOrEmpty(origin))
                 {
@@ -140,21 +158,21 @@ if (builder.Environment.IsDevelopment())
                 if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
                 {
                     var host = uri.Host.ToLower();
-                    
+
                     // Allow localhost
                     if (host == "localhost" || host == "127.0.0.1" || host == "::1")
                     {
                         Console.WriteLine($"[CORS] ✅ Allowing localhost: {host}");
                         return true;
                     }
-                    
+
                     // Allow detected local IP
                     if (host == localIP.ToLower())
                     {
                         Console.WriteLine($"[CORS] ✅ Allowing detected IP: {host}");
                         return true;
                     }
-                    
+
                     // Allow any private IP
                     if (IPAddress.TryParse(host, out var ip))
                     {
@@ -164,7 +182,7 @@ if (builder.Environment.IsDevelopment())
                             bool isPrivate = (bytes[0] == 192 && bytes[1] == 168) ||
                                            (bytes[0] == 10) ||
                                            (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31);
-                            
+
                             if (isPrivate)
                             {
                                 Console.WriteLine($"[CORS] ✅ Allowing private IP: {host}");
@@ -173,7 +191,7 @@ if (builder.Environment.IsDevelopment())
                         }
                     }
                 }
-                
+
                 Console.WriteLine($"[CORS] ❌ Rejecting origin: {origin}");
                 return false;
             })

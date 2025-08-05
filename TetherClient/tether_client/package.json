@@ -21,8 +21,11 @@
   "scripts": {
     "start": "react-scripts start --host 0.0.0.0",
     "build": "react-scripts build",
+    "build:prod": "NODE_ENV=production npm run build",
+    "start:prod": "serve -s build -l 3000",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "deploy": "npm run build:prod && docker build -t tether-client ."
   },
   "eslintConfig": {
     "extends": [

@@ -16,15 +16,27 @@ class SimplePeerWebRTCServer {
   }
 
   setupHTTPSServer() {
-    // Use certificates from the same directory
-    const certPath = path.join(__dirname, 'certs', 'cert.pem');
-    const keyPath = path.join(__dirname, 'certs', 'key.pem');
+    let certPath, keyPath;
+    
+    if (process.env.NODE_ENV === 'production') {
+      // Production paths - use Let's Encrypt or custom certificates
+      certPath = '/etc/ssl/certs/tether-cert.pem';
+      keyPath = '/etc/ssl/private/tether-key.pem';
+    } else {
+      // Development paths
+      certPath = path.join(__dirname, 'certs', 'cert.pem');
+      keyPath = path.join(__dirname, 'certs', 'key.pem');
+    }
 
     if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) {
       console.error('❌ SSL certificates not found!');
       console.error('📁 Certificate path:', certPath);
       console.error('🔑 Key path:', keyPath);
-      console.error('Copy certificates from webrtc-signaling-server/certs/');
+      if (process.env.NODE_ENV === 'production') {
+        console.error('Make sure SSL certificates are mounted at /etc/ssl/');
+      } else {
+        console.error('Copy certificates from webrtc-signaling-server/certs/');
+      }
       process.exit(1);
     }
 

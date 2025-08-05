@@ -1,0 +1,15 @@
+# .NET specific dockerignore
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.git/
+.gitignore
+README.md
+Dockerfile
+.dockerignore
+*.md
