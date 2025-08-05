@@ -4,10 +4,10 @@ EXPOSE 7136
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Tether2.0.csproj", "Tether2.0/"]
-RUN dotnet restore "Tether2.0/Tether2.0.csproj"
-COPY . Tether2.0/
-WORKDIR "/src/Tether2.0"
+# Fix: Since build context is ./Tether2.0, copy to current directory
+COPY ["Tether2.0.csproj", "./"]
+RUN dotnet restore "Tether2.0.csproj"
+COPY . .
 RUN dotnet build "Tether2.0.csproj" -c Release -o /app/build
 
 FROM build AS publish
