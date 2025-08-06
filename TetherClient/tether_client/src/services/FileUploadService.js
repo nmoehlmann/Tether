@@ -98,7 +98,7 @@ class FileUploadService {
     getProfilePictureUrl(profilePictureUrl) {
         if (!profilePictureUrl) return null
         
-        const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://localhost:7136'
+        const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://tether-nm.com:7136'
         return `${baseUrl}${profilePictureUrl}`
     }
 
@@ -119,7 +119,7 @@ class FileUploadService {
     getServerIconUrl(iconImgUrl) {
         if (!iconImgUrl) return null
         
-        const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://localhost:7136'
+        const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://tether-nm.com:7136'
         return `${baseUrl}${iconImgUrl}`
     }
 
@@ -140,7 +140,7 @@ class FileUploadService {
     getServerHeroUrl(heroImgUrl) {
         if (!heroImgUrl) return null
         
-        const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://localhost:7136'
+        const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://tether-nm.com:7136'
         return `${baseUrl}${heroImgUrl}`
     }
 

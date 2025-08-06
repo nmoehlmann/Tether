@@ -277,16 +277,16 @@ class SimplePeerWebRTCServer {
 
   start() {
     this.server.listen(this.port, '0.0.0.0', () => {
-      console.log('🚀 Simple-peer WebRTC Server started successfully!');
-      console.log(`📡 Server running on port ${this.port} (HTTPS + WebSocket)`);
-      console.log('🌐 Available on:');
+      console.log('Simple-peer WebRTC Server started successfully!');
+      console.log(`Server running on port ${this.port} (HTTPS + WebSocket)`);
+      console.log('Available on:');
       console.log(`   - wss://localhost:${this.port}`);
       console.log(`   - wss://192.168.1.24:${this.port}`);
       console.log('');
-      console.log('✅ Ready for simple-peer WebRTC connections');
-      console.log('🔐 HTTPS enabled with existing certificates');
+      console.log('Ready for simple-peer WebRTC connections');
+      console.log('HTTPS enabled with existing certificates');
       console.log('');
-      console.log('🌐 To accept the certificate in browser:');
+      console.log('To accept the certificate in browser:');
       console.log(`   1. Visit https://192.168.1.24:${this.port} in your browser`);
       console.log(`   2. Click "Advanced" -> "Proceed to 192.168.1.24 (unsafe)"`);
       console.log(`   3. This will allow WebSocket connections to work`);
