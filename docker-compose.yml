@@ -33,6 +33,7 @@ services:
       - postgres
     volumes:
       - ./ssl-certs:/app/ssl-certs:ro
+      - uploads_data:/app/wwwroot/uploads
     restart: unless-stopped
     networks:
       - tether-network
@@ -72,6 +73,7 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:
 
 networks:
   tether-network:

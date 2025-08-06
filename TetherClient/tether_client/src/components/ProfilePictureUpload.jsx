@@ -118,7 +118,7 @@ const ProfilePictureUpload = ({ currentUser, onProfilePictureUpdate }) => {
   const getProfileImageUrl = () => {
     if (currentUser?.profilePictureUrl) {
       // Construct full URL - adjust this based on your API base URL
-      const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://localhost:7136'
+      const baseUrl = process.env.REACT_APP_API_BASE_URL || 'https://tether-nm.com:7136'
       const fullUrl = `${baseUrl}${currentUser.profilePictureUrl}`
       console.log('Profile image URL constructed:', fullUrl)
       console.log('currentUser.profilePictureUrl:', currentUser.profilePictureUrl)
