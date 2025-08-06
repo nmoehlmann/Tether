@@ -126,35 +126,36 @@ builder.Services.AddHttpClient();
 // Environment-specific CORS Configuration
 if (builder.Environment.IsProduction())
 {
-    // Console.WriteLine("[PROD] Configuring CORS for production deployment");
+    Console.WriteLine("[PROD] Configuring CORS for production deployment");
 
-    // builder.Services.AddCors(options =>
-    // {
-    //     options.AddPolicy("ProductionCors", policy =>
-    //     {
-    //         policy.WithOrigins(
-    //                 "https://tether-nm.com:3000",
-    //                 "https://tether-nm.com",
-    //                 "http://tether-nm.com:3000",
-    //                 "http://tether-nm.com"
-    //               )
-    //               .AllowAnyHeader()
-    //               .AllowAnyMethod()
-    //               .AllowCredentials();
-    //     });
-    // });
-    Console.WriteLine("[PROD] Configuring CORS for production deployment - ALLOWING ALL (TEMPORARY)");
-    
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("ProductionCors", policy =>
         {
-            policy.AllowAnyOrigin()      // ✅ Allow any origin
-                  .AllowAnyHeader()      // ✅ Allow any header
-                  .AllowAnyMethod();     // ✅ Allow any method
-                  // NOTE: Can't use .AllowCredentials() with .AllowAnyOrigin()
+            policy.WithOrigins(
+                    "https://tether-nm.com:3000",
+                    "https://tether-nm.com",
+                    "http://tether-nm.com:3000",
+                    "http://tether-nm.com",
+                    "https://tether-nm.com:3000/"
+                  )
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
         });
     });
+    // Console.WriteLine("[PROD] Configuring CORS for production deployment - ALLOWING ALL (TEMPORARY)");
+    
+    // builder.Services.AddCors(options =>
+    // {
+    //     options.AddPolicy("ProductionCors", policy =>
+    //     {
+    //         policy.AllowAnyOrigin()
+    //               .AllowAnyHeader()
+    //               .AllowAnyMethod();
+    //               // NOTE: Can't use .AllowCredentials() with .AllowAnyOrigin()
+    //     });
+    // });
 }
 else if (builder.Environment.IsDevelopment())
 {
