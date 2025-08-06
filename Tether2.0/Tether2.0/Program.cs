@@ -133,8 +133,10 @@ if (builder.Environment.IsProduction())
         options.AddPolicy("ProductionCors", policy =>
         {
             policy.WithOrigins(
-                    "https://your-ec2-domain.com:3000",
-                    "https://your-ec2-domain.com"
+                    "https://tether-nm.com:3000",
+                    "https://tether-nm.com",  
+                    "http://tether-nm.com:3000",
+                    "http://tether-nm.com"
                   )
                   .AllowAnyHeader()
                   .AllowAnyMethod()
