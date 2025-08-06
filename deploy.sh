@@ -17,7 +17,7 @@ echo "📋 Loading environment variables from .env..."
 export $(grep -v '^#' .env | xargs)
 
 # Validate required variables
-required_vars=("DOMAIN_NAME" "EMAIL_FOR_SSL" "POSTGRES_PASSWORD" "JWT_SECRET")
+required_vars=("DOMAIN_NAME" "EMAIL_FOR_SSL" "POSTGRES_PASSWORD" "JWT_KEY")
 for var in "${required_vars[@]}"; do
     if [ -z "${!var}" ]; then
         echo "❌ Required environment variable $var is not set in .env file!"
