@@ -1,11 +1,6 @@
 FROM node:18-alpine AS build
 WORKDIR /app
 
-# Try to prevent docker build from hanging
-ENV CI=true
-ENV NODE_OPTIONS="--max-old-space-size=4096"
-ENV GENERATE_SOURCEMAP=false
-
 # Copy package files first for better layer caching
 COPY package*.json ./
 RUN npm ci --silent
