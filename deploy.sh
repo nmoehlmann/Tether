@@ -16,6 +16,10 @@ fi
 echo "📋 Loading environment variables from .env..."
 export $(grep -v '^#' .env | xargs)
 
+# Clean domain name of any carriage returns (Windows line endings)
+DOMAIN_NAME=$(echo "$DOMAIN_NAME" | tr -d '\r')
+EMAIL_FOR_SSL=$(echo "$EMAIL_FOR_SSL" | tr -d '\r')
+
 # Validate required variables
 required_vars=("DOMAIN_NAME" "EMAIL_FOR_SSL" "POSTGRES_PASSWORD" "JWT_KEY")
 for var in "${required_vars[@]}"; do
@@ -57,19 +61,34 @@ sudo ln -sf /snap/bin/certbot /usr/bin/certbot
 
 # Setup SSL certificates (Let's Encrypt)
 echo "📜 Setting up SSL certificates..."
-if [ ! -f "/etc/letsencrypt/live/$DOMAIN_NAME/fullchain.pem" ]; then
+echo "Checking for domain: '$DOMAIN_NAME'"
+
+# Check if certificate already exists
+if [ -d "/etc/letsencrypt/live/$DOMAIN_NAME" ]; then
+    echo "SSL certificate already exists for $DOMAIN_NAME"
+else
     echo "Obtaining SSL certificate for $DOMAIN_NAME..."
-    sudo certbot certonly --standalone -d $DOMAIN_NAME --email $EMAIL_FOR_SSL --agree-tos --non-interactive
+    sudo certbot certonly --standalone -d "$DOMAIN_NAME" --email "$EMAIL_FOR_SSL" --agree-tos --non-interactive
 fi
 
 # Create ssl-certs directory and copy certificates
 echo "📂 Setting up SSL certificate directory..."
 sudo mkdir -p ssl-certs
-sudo cp /etc/letsencrypt/live/$DOMAIN_NAME/fullchain.pem ssl-certs/cert.pem
-sudo cp /etc/letsencrypt/live/$DOMAIN_NAME/privkey.pem ssl-certs/key.pem
-sudo chmod 644 ssl-certs/cert.pem
-sudo chmod 600 ssl-certs/key.pem
-sudo chown $USER:$USER ssl-certs/*.pem
+
+# Check if certificate files exist before copying
+if [ -f "/etc/letsencrypt/live/$DOMAIN_NAME/fullchain.pem" ] && [ -f "/etc/letsencrypt/live/$DOMAIN_NAME/privkey.pem" ]; then
+    sudo cp "/etc/letsencrypt/live/$DOMAIN_NAME/fullchain.pem" ssl-certs/cert.pem
+    sudo cp "/etc/letsencrypt/live/$DOMAIN_NAME/privkey.pem" ssl-certs/key.pem
+    sudo chmod 644 ssl-certs/cert.pem
+    sudo chmod 600 ssl-certs/key.pem
+    sudo chown $USER:$USER ssl-certs/*.pem
+    echo "✅ SSL certificates copied successfully"
+else
+    echo "❌ SSL certificate files not found for domain: $DOMAIN_NAME"
+    echo "Available certificates:"
+    sudo ls -la /etc/letsencrypt/live/ || echo "No certificates found"
+    exit 1
+fi
 
 # Build and start services (using .env automatically)
 echo "🏗️ Building and starting services..."
