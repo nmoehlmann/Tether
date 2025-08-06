@@ -63,6 +63,9 @@ services:
       - "3000:3000"
     depends_on:
       - tether-api
+    volumes:
+      - ./ssl-certs/cert.pem:/etc/ssl/certs/cert.pem:ro
+      - ./ssl-certs/key.pem:/etc/ssl/private/key.pem:ro
     restart: unless-stopped
     networks:
       - tether-network
