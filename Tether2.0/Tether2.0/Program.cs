@@ -212,7 +212,12 @@ else
     {
         options.AddPolicy("ProductionCors", policy =>
         {
-            policy.WithOrigins("https://yourdomain.com", "https://www.yourdomain.com")
+            policy.WithOrigins(
+                "https://tether-nm.com:3000",
+                "http://tether-nm.com",
+                "https://localhost:3000",
+                "http://localhost:3000"
+            )
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials()
