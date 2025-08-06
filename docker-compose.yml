@@ -46,8 +46,8 @@ services:
     ports:
       - "8090:8090"
     volumes:
-      - ./ssl-certs/cert.pem:/etc/ssl/certs/tether-cert.pem:ro
-      - ./ssl-certs/key.pem:/etc/ssl/private/tether-key.pem:ro
+      - ./ssl-certs:/etc/ssl/certs:ro
+      - ./ssl-certs:/etc/ssl/private:ro
     restart: unless-stopped
     networks:
       - tether-network

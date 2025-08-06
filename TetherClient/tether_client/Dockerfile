@@ -25,8 +25,5 @@ RUN chown -R nginx:nginx /usr/share/nginx/html && \
     chown -R nginx:nginx /var/log/nginx && \
     chown -R nginx:nginx /etc/nginx/conf.d
 
-# Switch to non-root user
-USER nginx
-
 EXPOSE 3000
 CMD ["nginx", "-g", "daemon off;"]
