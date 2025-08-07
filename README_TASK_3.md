@@ -14,3 +14,7 @@
 * This application provides global search functionality that allows users to search for servers, groupchats, and friends. A list of results is displayed, and each row result can be clicked on to navigate to the corresponding server, groupchat, or direct-message-thread for friends. This feature is provided through the [GlobalSearch.jsx](./TetherClient/tether_client/src/components/GlobalSearch.jsx) file rendered by the [Layout.jsx](./TetherClient/tether_client/src/pages/Layout.jsx) page.
 
 * Other search functions exist within the server, groupchat, and friends browser modals.
+
+3. a database component with the functionality to securely add, modify, and delete the data:
+
+* Numerous forms of secure CRUD operations are demonstrated in the .NET API. A single example is the [AccountsController](./Tether2.0/Tether2.0/Controllers/AccountsController.cs). This file includes endpoints for adding, modifying, getting, and deleting accounts. Flow for any CRUD operation is as follows: AccountsController -> AccountsService -> AccountsRepository -> PostgresDB.
