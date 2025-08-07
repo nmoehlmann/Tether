@@ -6,6 +6,7 @@ import MainContent from './MainContent'
 import ProfileIcon from '../components/ProfileIcon'
 import FriendsModal from '../components/FriendsModal'
 import VoiceChannelView from '../components/VoiceChannelView'
+import GlobalSearch from '../components/GlobalSearch'
 import { serversService } from '../services/ServersService'
 import { channelsService } from '../services/ChannelsService'
 import { directMessageThreadsService } from '../services/DirectMessageThreadsService'
@@ -288,7 +289,7 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
         setGroupChats={setGroupChats}
       />
       <div className="main-section">
-        {/* Header with Friends button, Voice Channel Disconnect button, and Profile */}
+        {/* Header with Friends button, Global Search, and Profile */}
         <div className="layout-header">
           <div className="header-buttons">
             <button 
@@ -298,6 +299,23 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
             >
               <HiUsers /> Friends
             </button>
+            <GlobalSearch 
+              servers={servers}
+              directMessages={directMessages}
+              groupChats={groupChats}
+              onNavigate={(type, id) => {
+                if (type === 'server') {
+                  setSelectedServer(id);
+                  setSelectedChannel(null);
+                } else if (type === 'dm') {
+                  setSelectedServer('home');
+                  setSelectedChannel(`dm-${id}`);
+                } else if (type === 'groupchat') {
+                  setSelectedServer('home');
+                  setSelectedChannel(`gc-${id}`);
+                }
+              }}
+            />
           </div>
           
           <ProfileIcon 

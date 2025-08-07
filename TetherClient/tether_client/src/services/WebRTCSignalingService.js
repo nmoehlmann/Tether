@@ -43,6 +43,12 @@ class WebRTCSignalingService {
    * Get WebRTC server URL
    */
   getWebRTCServerUrl() {
+    // If environment variable is set (for local development), use it
+    if (process.env.REACT_APP_WEBRTC_SERVER_URL) {
+      return process.env.REACT_APP_WEBRTC_SERVER_URL.replace('https:', 'wss:');
+    }
+    
+    // Otherwise, use dynamic detection for production
     const hostname = window.location.hostname;
     const protocol = 'wss:';
     const port = 8090;

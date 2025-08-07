@@ -3,6 +3,12 @@ import { authService } from './AuthService'
 
 // Dynamically determine the API base URL
 const getApiBaseUrl = () => {
+    // If environment variable is set (for local development), use it
+    if (process.env.REACT_APP_API_BASE_URL) {
+        return process.env.REACT_APP_API_BASE_URL;
+    }
+    
+    // Otherwise, use dynamic detection for production
     const hostname = window.location.hostname;
     const protocol = window.location.protocol; // 'https:' or 'http:'
     

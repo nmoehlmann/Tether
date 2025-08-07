@@ -29,9 +29,9 @@ class SimplePeerWebRTCServer {
     }
 
     if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) {
-      console.error('❌ SSL certificates not found!');
-      console.error('📁 Certificate path:', certPath);
-      console.error('🔑 Key path:', keyPath);
+      console.error('SSL certificates not found!');
+      console.error('Certificate path:', certPath);
+      console.error('Key path:', keyPath);
       if (process.env.NODE_ENV === 'production') {
         console.error('Make sure SSL certificates are mounted at /etc/ssl/');
       } else {
@@ -59,8 +59,8 @@ class SimplePeerWebRTCServer {
 
   setupWebSocketHandlers() {
     this.wss.on('connection', (ws, req) => {
-      console.log('🔗 New WebSocket connection from:', req.socket.remoteAddress);
-      console.log('🔗 Connection headers:', req.headers.origin);
+      console.log('New WebSocket connection from:', req.socket.remoteAddress);
+      console.log('Connection headers:', req.headers.origin);
       
       // Set up ping/pong for connection health
       ws.isAlive = true;
@@ -79,12 +79,12 @@ class SimplePeerWebRTCServer {
       });
 
       ws.on('close', () => {
-        console.log('👋 WebSocket disconnected');
+        console.log('WebSocket disconnected');
         this.handleDisconnection(ws);
       });
 
       ws.on('error', (error) => {
-        console.error('❌ WebSocket error:', error);
+        console.error('WebSocket error:', error);
         this.handleDisconnection(ws);
       });
 
@@ -99,7 +99,7 @@ class SimplePeerWebRTCServer {
     setInterval(() => {
       this.wss.clients.forEach((ws) => {
         if (!ws.isAlive) {
-          console.log('💀 Terminating dead connection');
+          console.log('Terminating dead connection');
           return ws.terminate();
         }
         ws.isAlive = false;
@@ -125,7 +125,7 @@ class SimplePeerWebRTCServer {
         break;
       
       default:
-        console.warn('⚠️ Unknown message type:', type);
+        console.warn('Unknown message type:', type);
         this.sendError(ws, `Unknown message type: ${type}`);
     }
   }
@@ -145,11 +145,11 @@ class SimplePeerWebRTCServer {
     }
     
     const room = this.rooms.get(roomId);
-    console.log(`🔍 [DEBUG] Room ${roomId} has ${room.size} users before adding new user`);
+    console.log(`[DEBUG] Room ${roomId} has ${room.size} users before adding new user`);
     
     const existingUsers = Array.from(room).map(client => {
       const info = this.clients.get(client);
-      console.log(`🔍 [DEBUG] Found existing user:`, info);
+      console.log(`[DEBUG] Found existing user:`, info);
       return {
         userId: info.userId,
         userName: info.userName,
@@ -157,7 +157,7 @@ class SimplePeerWebRTCServer {
       };
     });
     
-    console.log(`🔍 [DEBUG] Sending ${existingUsers.length} existing users to new user ${userName}:`, existingUsers);
+    console.log(`[DEBUG] Sending ${existingUsers.length} existing users to new user ${userName}:`, existingUsers);
     
     room.add(ws);
     
@@ -184,7 +184,7 @@ class SimplePeerWebRTCServer {
     if (!clientInfo) return;
     
     const { userId, userName, roomId } = clientInfo;
-    console.log(`🚪 User ${userName || userId} leaving room: ${roomId}`);
+    console.log(`User ${userName || userId} leaving room: ${roomId}`);
     
     const room = this.rooms.get(roomId);
     if (room) {
@@ -204,7 +204,7 @@ class SimplePeerWebRTCServer {
       // Clean up empty room
       if (room.size === 0) {
         this.rooms.delete(roomId);
-        console.log(`🗑️ Deleted empty room: ${roomId}`);
+        console.log(`Deleted empty room: ${roomId}`);
       }
     }
     
@@ -293,7 +293,7 @@ class SimplePeerWebRTCServer {
     });
 
     this.server.on('error', (error) => {
-      console.error('❌ Server error:', error);
+      console.error('Server error:', error);
     });
   }
 
@@ -316,17 +316,17 @@ server.start();
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
-  console.log('🛑 Received SIGTERM, shutting down gracefully');
+  console.log('Received SIGTERM, shutting down gracefully');
   server.wss.close(() => {
-    console.log('✅ WebSocket server closed');
+    console.log('WebSocket server closed');
     process.exit(0);
   });
 });
 
 process.on('SIGINT', () => {
-  console.log('🛑 Received SIGINT, shutting down gracefully');
+  console.log('Received SIGINT, shutting down gracefully');
   server.wss.close(() => {
-    console.log('✅ WebSocket server closed');
+    console.log('WebSocket server closed');
     process.exit(0);
   });
 });

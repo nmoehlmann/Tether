@@ -42,7 +42,9 @@
 .header-buttons {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  flex: 1;
+  max-width: 600px; /* Prevent header from taking too much space */
 }
 
 /* Friends button styling */
