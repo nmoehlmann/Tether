@@ -1,0 +1,10 @@
+# Task 3: Development and Testing
+
+## Section B
+1. code including inheritance, polymorphism, and encapsulation:
+
+* Inheritance can be seen throughout the .NET backend. All message class models such as the [ChannelMessage](./Tether2.0/Tether2.0/Models/ChannelMessage.cs), [DirectMessage](./Tether2.0/Tether2.0/Models/DirectMessage.cs), and [GroupMessage](./Tether2.0/Tether2.0/Models/GroupMessage.cs) have an extending subclass from their respective baseclass. Each one of these subclasses can be seen adding the Account class as the "Sender" object.
+
+* Polymorphism has been mostly avoided in this application in favor of verbose function and method names. However an example of polymorphism is within the [FriendshipsService.cs](./Tether2.0/Tether2.0/Services/FriendshipsService.cs#L15-L32) file in the .NET backend. The CreateFriendship method has two overloads - one that accepts a Friendship object, and another that accepts individual user IDs, demonstrating method overloading polymorphism.
+
+* Encapsulation can be seen in the .NET backend along with the React frontend. Every reusable object has its own class model within the [models folder](./Tether2.0/Tether2.0/Models/). Most of those class models have a respective service file for business logic in the [services folder](./Tether2.0/Tether2.0/Services/). You will notice also that in the .NET server, each service has its own repository file located in the [repositories folder](./Tether2.0/Tether2.0/Repositories/) because of postgres SQL logic. The entire backend also uses dependency injection through the [Program.cs](./Tether2.0/Tether2.0/Program.cs) file, which is another form of encapsulation in this application.

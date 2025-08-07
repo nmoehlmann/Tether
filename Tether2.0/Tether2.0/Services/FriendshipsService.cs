@@ -19,6 +19,17 @@ namespace Tether2._0.Services
                 throw new Exception("Failed to create friendship or friendship already exists.");
             return created;
         }
+        
+        // Overload for CreateFriendship in case userIds are passed in instead of Friendship object
+        public Friendship CreateFriendship(int userOneId, int userTwoId)
+        {
+            var friendship = new Friendship
+            {
+                User_one_id = userOneId,
+                User_two_id = userTwoId
+            };
+            return CreateFriendship(friendship); // Calls method with new Friendship object
+        }
 
         public IEnumerable<Friendship> GetAllFriendships()
         {

@@ -62,8 +62,6 @@ namespace Tether2._0.Controllers
         {
             try
             {
-                Console.WriteLine($"[DEBUG] Received server data: Name='{serverData.Name}', InviteOnly={serverData.InviteOnly}, HeroImgUrl='{serverData.HeroImgUrl}', IconImgUrl='{serverData.IconImgUrl}'");
-                
                 var created = _serversService.CreateServer(serverData);
                 return Ok(created);
             }
