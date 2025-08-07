@@ -48,7 +48,7 @@
 }
 
 /* Friends button styling */
-.friends-button {
+.friends-button, .reports-button {
   background: var(--bg-tertiary);
   border: 2px solid var(--accent-primary);
   color: var(--text-primary);
@@ -64,14 +64,22 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.friends-button:hover {
+.friends-button:hover, .reports-button:hover {
   color: white;
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.friends-button:active {
+.friends-button:active, .reports-button:active {
   transform: translateY(0);
+}
+
+.reports-button {
+  border-color: #00d26a;
+}
+
+.reports-button:hover {
+  background: #00d26a;
 }
 
 /* Mobile responsiveness */

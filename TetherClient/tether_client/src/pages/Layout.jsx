@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { HiUsers } from 'react-icons/hi2'
+import { HiUsers, HiDocumentChartBar } from 'react-icons/hi2'
 import ServerSidebar from './ServerSidebar'
 import ChannelSidebar from './ChannelSidebar'
 import MainContent from './MainContent'
@@ -7,6 +7,7 @@ import ProfileIcon from '../components/ProfileIcon'
 import FriendsModal from '../components/FriendsModal'
 import VoiceChannelView from '../components/VoiceChannelView'
 import GlobalSearch from '../components/GlobalSearch'
+import ReportsModal from '../components/ReportsModal'
 import { serversService } from '../services/ServersService'
 import { channelsService } from '../services/ChannelsService'
 import { directMessageThreadsService } from '../services/DirectMessageThreadsService'
@@ -14,6 +15,7 @@ import { groupChatsService } from '../services/GroupChatsService'
 import { useWebSocket } from '../utils/useWebSocket'
 import useSignalRVoiceState from '../hooks/useSignalRVoiceState'
 import webRTCSignalingService from '../services/WebRTCSignalingService'
+import {serverMembersService} from '../services/ServerMembersService'
 import '../styles/Layout.css'
 
 /**
@@ -26,6 +28,7 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
   const [selectedServer, setSelectedServer] = useState('home')    
   const [selectedChannel, setSelectedChannel] = useState(null)   
   const [showFriendsModal, setShowFriendsModal] = useState(false) 
+  const [showReportsModal, setShowReportsModal] = useState(false) 
   
   // Data state  
   const [servers, setServers] = useState([])          
@@ -33,6 +36,7 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
   const [directMessages, setDirectMessages] = useState([])  
   const [groupChats, setGroupChats] = useState([])    
   const [onlineUsers, setOnlineUsers] = useState(new Set())  
+  const [currentServerMember, setCurrentServerMember] = useState(null)
   
   // WebSocket for real-time messaging and voice channel state management
   const webSocket = useWebSocket(currentUser)
@@ -47,6 +51,26 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
   } = useSignalRVoiceState(currentUser, selectedServer, webSocket?.signalRService)
   
   const channelSidebarRef = React.useRef()
+
+  // Fetch current server member
+  useEffect(() => {
+    const fetchCurrentServerMember = async () => {
+      if (!selectedServer || selectedServer === 'home' || !currentUser?.id) {
+        setCurrentServerMember(null)
+        return
+      }
+
+      try {
+        const serverMember = await serverMembersService.getServerMember(selectedServer, currentUser.id)
+        setCurrentServerMember(serverMember)
+      } catch (error) {
+        console.error('Failed to fetch server member:', error)
+        setCurrentServerMember(null)
+      }
+    }
+
+    fetchCurrentServerMember()
+  }, [selectedServer, currentUser])
 
   // Fetch servers on component mount
   useEffect(() => {
@@ -203,6 +227,14 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
     setShowFriendsModal(false);
   };
 
+  const handleReportsToggle = () => {
+    setShowReportsModal(true);
+  };
+
+  const handleCloseReportsModal = () => {
+    setShowReportsModal(false);
+  };
+
   const handleVoiceChannelClick = async (channel) => {
     try {
       if (currentVoiceChannel?.id === channel.id) {
@@ -299,6 +331,15 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
             >
               <HiUsers /> Friends
             </button>
+            {selectedServer !== 'home' && (currentServerMember?.isAdmin == true || currentServerMember?.isModerator == true) && (
+              <button 
+                className="reports-button"
+                onClick={handleReportsToggle}
+                title="User Activity Report"
+              >
+                <HiDocumentChartBar /> Reports
+              </button>
+            )}
             <GlobalSearch 
               servers={servers}
               directMessages={directMessages}
@@ -363,6 +404,13 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
         setSelectedServer={setSelectedServer}
         setSelectedChannel={setSelectedChannel}
         onlineUsers={onlineUsers}
+      />
+
+      {/* Reports Modal */}
+      <ReportsModal 
+        isOpen={showReportsModal}
+        onClose={handleCloseReportsModal}
+        selectedServer={selectedServer !== 'home' ? servers.find(s => s.id === selectedServer) : null}
       />
     </div>
   )

@@ -5,5 +5,6 @@ export default class ServerMember {
         this.serverId = data.serverId
         this.isAdmin = data.isAdmin
         this.isModerator = data.isModerator
+        this.joinDate = data.joinDate
     }
 }

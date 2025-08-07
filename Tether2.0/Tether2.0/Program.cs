@@ -249,6 +249,7 @@ builder.Services.AddSingleton<GroupChatMembersController>();
 builder.Services.AddSingleton<GroupMessagesController>();
 builder.Services.AddSingleton<DirectMessageThreadsController>();
 builder.Services.AddSingleton<DirectMessagesController>();
+builder.Services.AddSingleton<ReportsController>();
 // Note: Voice channels are now handled by the WebRTC server, not here
 
 // Add services
@@ -264,6 +265,7 @@ builder.Services.AddSingleton<GroupChatMembersService>();
 builder.Services.AddSingleton<GroupMessagesService>();
 builder.Services.AddSingleton<DirectMessageThreadsService>();
 builder.Services.AddSingleton<DirectMessagesService>();
+builder.Services.AddSingleton<ReportsService>();
 
 // Add repos
 builder.Services.AddSingleton<AccountsRepository>();
@@ -278,6 +280,7 @@ builder.Services.AddSingleton<GroupChatMembersRepository>();
 builder.Services.AddSingleton<GroupMessagesRepository>();
 builder.Services.AddSingleton<DirectMessageThreadsRepository>();
 builder.Services.AddSingleton<DirectMessagesRepository>();
+builder.Services.AddSingleton<ReportsRepository>();
 
 // Configure file upload limits for profile pictures (10MB limit)
 builder.Services.Configure<IISServerOptions>(options =>
