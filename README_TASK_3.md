@@ -18,3 +18,13 @@
 3. a database component with the functionality to securely add, modify, and delete the data:
 
 * Numerous forms of secure CRUD operations are demonstrated in the .NET API. A single example is the [AccountsController](./Tether2.0/Tether2.0/Controllers/AccountsController.cs). This file includes endpoints for adding, modifying, getting, and deleting accounts. Flow for any CRUD operation is as follows: AccountsController -> AccountsService -> AccountsRepository -> PostgresDB.
+
+4. ability to generate reports with multiple columns, multiple rows, date-time stamps, and title
+
+* When a user visits a server the generate report button will be displayed if that user has either moderator or admin privileges. The report displays all server members, their date when joining the server, and a count of all messages they posted on the server. Above the individual user records is a general report on the server including a title, generated date, name of server, server id, and count of total server members. The [ReportsModal](./TetherClient/tether_client/src/components/ReportsModal.jsx) is here.
+
+5. validation functionality
+
+* Validation exists everywhere in this application. One of the many examples of this is in the [login component](./TetherClient/tether_client/src/components/Login.jsx) that validates a user's credentials.
+
+6. industry-appropriate security features
