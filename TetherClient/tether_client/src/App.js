@@ -6,6 +6,10 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import LogoLoadingSpinner from './components/LogoLoadingSpinner'
 import './styles/Colors.css'
 
+/**
+ * AppContent - Main application flow controller
+ * Determines what to show based on authentication state
+ */
 const AppContent = () => {
   const { isAuthenticated, currentUser, isLoading, logout, updateUser } = useAuth()
   const [showRegister, setShowRegister] = React.useState(false)
@@ -13,8 +17,8 @@ const AppContent = () => {
   // Listen for global logout events (e.g., from token expiration)
   useEffect(() => {
     const handleGlobalLogout = () => {
-      logout();
-      setShowRegister(false);
+      logout();                
+      setShowRegister(false);  
     };
 
     window.addEventListener('auth:logout', handleGlobalLogout);
@@ -31,15 +35,15 @@ const AppContent = () => {
         display: 'flex', 
         justifyContent: 'center', 
         alignItems: 'center', 
-        height: '100vh',
-        backgroundColor: '#2c2f33'
+        height: '100vh',                    
+        backgroundColor: '#2c2f33'          
       }}>
         <LogoLoadingSpinner text="Authenticating..." size="80px" />
       </div>
     );
   }
 
-  // If not authenticated, show login/register forms
+  // Show login or registration forms for unauthenticated users
   if (!isAuthenticated) {
     return showRegister ? (
       <Register 
@@ -52,12 +56,19 @@ const AppContent = () => {
     );
   }
 
-  // If authenticated, show the main layout
+  // Show main application layout for authenticated users
   return (
-    <Layout currentUser={currentUser} onLogout={logout} onUserUpdate={updateUser} />
+    <Layout 
+      currentUser={currentUser}      
+      onLogout={logout}             
+      onUserUpdate={updateUser}     
+    />
   );
 };
 
+/**
+ * App - Root component that provides authentication context to the entire app
+ */
 const App = () => {
   return (
     <AuthProvider>

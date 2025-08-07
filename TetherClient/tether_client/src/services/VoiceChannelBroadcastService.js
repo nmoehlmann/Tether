@@ -14,12 +14,12 @@ class VoiceChannelBroadcastService {
    */
   async initialize() {
     if (!this.signalRService) {
-      console.warn('⚠️ SignalR service not available for voice broadcasting')
+      console.warn('SignalR service not available for voice broadcasting')
       return
     }
     
     this.isConnected = true
-    console.log('📡 Voice channel broadcast service initialized')
+    console.log('Voice channel broadcast service initialized')
   }
 
   /**
@@ -28,12 +28,12 @@ class VoiceChannelBroadcastService {
    */
   async broadcastUserJoinedVoice(voiceChannelId, userId, serverId) {
     if (!this.isConnected || !this.signalRService) {
-      console.warn('⚠️ Cannot broadcast voice join - service not initialized')
+      console.warn('Cannot broadcast voice join - service not initialized')
       return
     }
 
     try {
-      console.log(`📡 Broadcasting voice join: User ${userId} joined channel ${voiceChannelId} in server ${serverId}`)
+      console.log(`Broadcasting voice join: User ${userId} joined channel ${voiceChannelId} in server ${serverId}`)
       
       // Call SignalR hub method to broadcast to all server members
       await this.signalRService.connection.getConnection().invoke(
@@ -43,9 +43,9 @@ class VoiceChannelBroadcastService {
         serverId
       )
       
-      console.log('✅ Voice join broadcast successful')
+      console.log('Voice join broadcast successful')
     } catch (error) {
-      console.error('❌ Failed to broadcast voice join:', error)
+      console.error('Failed to broadcast voice join:', error)
     }
   }
 
@@ -55,12 +55,12 @@ class VoiceChannelBroadcastService {
    */
   async broadcastUserLeftVoice(voiceChannelId, userId, serverId) {
     if (!this.isConnected || !this.signalRService) {
-      console.warn('⚠️ Cannot broadcast voice leave - service not initialized')
+      console.warn('Cannot broadcast voice leave - service not initialized')
       return
     }
 
     try {
-      console.log(`📡 Broadcasting voice leave: User ${userId} left channel ${voiceChannelId} in server ${serverId}`)
+      console.log(`Broadcasting voice leave: User ${userId} left channel ${voiceChannelId} in server ${serverId}`)
       
       // Call SignalR hub method to broadcast to all server members
       await this.signalRService.connection.getConnection().invoke(
@@ -70,9 +70,9 @@ class VoiceChannelBroadcastService {
         serverId
       )
       
-      console.log('✅ Voice leave broadcast successful')
+      console.log('Voice leave broadcast successful')
     } catch (error) {
-      console.error('❌ Failed to broadcast voice leave:', error)
+      console.error('Failed to broadcast voice leave:', error)
     }
   }
 
@@ -85,7 +85,7 @@ class VoiceChannelBroadcastService {
     // This could be enhanced to query the channel service
     // For the current implementation, we'll need to pass serverId explicitly
     
-    console.warn(`⚠️ Need to determine server ID for voice channel ${voiceChannelId}`)
+    console.warn(`Need to determine server ID for voice channel ${voiceChannelId}`)
     return null
   }
 
@@ -94,7 +94,7 @@ class VoiceChannelBroadcastService {
    */
   cleanup() {
     this.isConnected = false
-    console.log('🧹 Voice channel broadcast service cleaned up')
+    console.log('Voice channel broadcast service cleaned up')
   }
 }
 

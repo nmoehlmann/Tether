@@ -25,7 +25,7 @@ const VoiceChannelView = ({
   useEffect(() => {
     if (!voiceService) return;
     
-    console.log('🎵 Setting up Voice service event handlers...');
+    console.log('Setting up Voice service event handlers...');
 
     // Store the original callbacks from useVoiceState hook
     const originalOnUserJoined = voiceService.onUserJoined;
@@ -33,25 +33,25 @@ const VoiceChannelView = ({
 
     // Set up event handlers
     voiceService.onConnectionStateChanged = (state) => {
-      console.log('🔗 Connection state:', state);
+      console.log('Connection state:', state);
       // Connection state is now managed by Layout via useVoiceState
     };
 
     voiceService.onLocalStreamReady = (stream) => {
-      console.log('📹 Local stream ready');
+      console.log('Local stream ready');
       setLocalStream(stream);
       
       // Enable video if stream has video tracks
       const hasVideo = stream.getVideoTracks().length > 0;
       if (hasVideo) {
         setIsVideoEnabled(true);
-        console.log('📹 Video enabled automatically');
+        console.log('Video enabled automatically');
       }
     };
 
     voiceService.onRemoteStreamAdded = (socketId, stream) => {
-      console.log('🎵 Remote stream added from:', socketId);
-      console.log('🎯 Stream details:', {
+      console.log('Remote stream added from:', socketId);
+      console.log('Stream details:', {
         socketId,
         streamId: stream.id,
         tracks: stream.getTracks().length,
@@ -59,15 +59,15 @@ const VoiceChannelView = ({
         videoTracks: stream.getVideoTracks().length
       });
       setRemoteStreams(prev => {
-        console.log('📝 Updating remoteStreams map - before:', prev.size);
+        console.log('Updating remoteStreams map - before:', prev.size);
         const newMap = new Map(prev.set(socketId, stream));
-        console.log('📝 Updating remoteStreams map - after:', newMap.size);
+        console.log('Updating remoteStreams map - after:', newMap.size);
         return newMap;
       });
     };
 
     voiceService.onRemoteStreamRemoved = (socketId) => {
-      console.log('❌ Remote stream removed:', socketId);
+      console.log('Remote stream removed:', socketId);
       setRemoteStreams(prev => {
         const newMap = new Map(prev);
         newMap.delete(socketId);
@@ -76,30 +76,30 @@ const VoiceChannelView = ({
     };
 
     voiceService.onUserJoined = (user) => {
-      console.log('👤 User joined:', user);
+      console.log('User joined:', user);
       setRemoteUsers(prev => [...prev.filter(u => u.socketId !== user.socketId), user]);
       
       // Call the original useVoiceState callback to update sidebar
       if (originalOnUserJoined) {
-        console.log('🔄 Calling original useVoiceState onUserJoined callback');
+        console.log('Calling original useVoiceState onUserJoined callback');
         originalOnUserJoined(user);
       }
     };
 
     voiceService.onUserLeft = (user) => {
-      console.log('👋 User left:', user);
+      console.log('User left:', user);
       setRemoteUsers(prev => prev.filter(u => u.socketId !== user.socketId));
       
       // Call the original useVoiceState callback to update sidebar
       if (originalOnUserLeft) {
-        console.log('🔄 Calling original useVoiceState onUserLeft callback');
+        console.log('Calling original useVoiceState onUserLeft callback');
         originalOnUserLeft(user);
       }
     };
 
     return () => {
       // Clean up event handlers when component unmounts
-      console.log('🧹 Cleaning up VoiceChannelView event handlers');
+      console.log('Cleaning up VoiceChannelView event handlers');
     };
   }, [voiceService]);
 
@@ -108,7 +108,7 @@ const VoiceChannelView = ({
   const getMergedRemoteUsers = () => {
     const merged = [...remoteUsers];
     
-    console.log('🔄 Merging participants data:', {
+    console.log('Merging participants data:', {
       participantsFromProps: participants,
       remoteUsersFromEvents: remoteUsers,
       participantsCount: participants.length,
@@ -123,7 +123,7 @@ const VoiceChannelView = ({
       
       if (existingIndex === -1) {
         // Add missing participant (likely an existing user when we joined)
-        console.log('➕ Adding missing participant:', participant);
+        console.log('Adding missing participant:', participant);
         merged.push({
           userId: participant.userId,
           socketId: participant.socketId,
@@ -133,7 +133,7 @@ const VoiceChannelView = ({
         });
       } else {
         // Merge data to ensure we have the best user info
-        console.log('🔄 Merging participant data:', { existing: merged[existingIndex], incoming: participant });
+        console.log('Merging participant data:', { existing: merged[existingIndex], incoming: participant });
         merged[existingIndex] = {
           ...merged[existingIndex],
           userName: participant.userName || merged[existingIndex].userName,
@@ -143,7 +143,7 @@ const VoiceChannelView = ({
       }
     });
     
-    console.log('✅ Final merged users:', merged);
+    console.log('Final merged users:', merged);
     return merged;
   };
 
@@ -154,14 +154,14 @@ const VoiceChannelView = ({
 
   const handleLeaveVoice = async () => {
     try {
-      console.log('🚪 Leaving voice channel...');
+      console.log('Leaving voice channel...');
       await voiceService.leaveVoiceChannel();
       
       if (onLeaveChannel) {
         onLeaveChannel();
       }
     } catch (error) {
-      console.error('❌ Error leaving voice channel:', error);
+      console.error('Error leaving voice channel:', error);
     }
   };
 
@@ -169,7 +169,7 @@ const VoiceChannelView = ({
     if (voiceService) {
       const enabled = voiceService.toggleMute();
       setIsMuted(!enabled);
-      console.log(`🎤 Audio ${enabled ? 'enabled' : 'disabled'}`);
+      console.log(`Audio ${enabled ? 'enabled' : 'disabled'}`);
     }
   };
 
@@ -178,9 +178,9 @@ const VoiceChannelView = ({
       try {
         const enabled = await voiceService.toggleVideo();
         setIsVideoEnabled(enabled);
-        console.log(`📹 Video ${enabled ? 'enabled' : 'disabled'}`);
+        console.log(`Video ${enabled ? 'enabled' : 'disabled'}`);
       } catch (error) {
-        console.error('❌ Error toggling video:', error);
+        console.error('Error toggling video:', error);
       }
     }
   };

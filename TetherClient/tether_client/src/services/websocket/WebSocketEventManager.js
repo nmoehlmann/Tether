@@ -114,8 +114,8 @@ class WebSocketEventManager {
 
     // Voice channel events - Updated for new backend
     connection.on('VoiceChannelStateChanged', (data) => {
-      console.log('🎯 WebSocketEventManager: VoiceChannelStateChanged received:', data);
-      console.log('🎯 Handler count:', this.eventHandlers.voiceChannelStateChanged.length);
+      console.log('WebSocketEventManager: VoiceChannelStateChanged received:', data);
+      console.log('Handler count:', this.eventHandlers.voiceChannelStateChanged.length);
       this.eventHandlers.voiceChannelStateChanged.forEach(handler => {
         if (handler) handler(data);
       });
@@ -123,8 +123,8 @@ class WebSocketEventManager {
 
     // Legacy events - keeping for backward compatibility
     connection.on('UserJoinedVoiceChannel', (data) => {
-      console.log('🔵 WebSocketEventManager: UserJoinedVoiceChannel received:', data);
-      console.log('🔵 Handler count:', this.eventHandlers.userJoinedVoiceChannel.length);
+      console.log('WebSocketEventManager: UserJoinedVoiceChannel received:', data);
+      console.log('Handler count:', this.eventHandlers.userJoinedVoiceChannel.length);
       this.eventHandlers.userJoinedVoiceChannel.forEach(handler => {
         if (handler) handler(data);
       });
@@ -233,31 +233,31 @@ class WebSocketEventManager {
   setVoiceChannelStateChangedHandler(handler) {
     // Replace the entire array with the new handler (or empty array if null)
     this.eventHandlers.voiceChannelStateChanged = handler ? [handler] : [];
-    console.log('🔧 VoiceChannelStateChanged handler updated. Handler count:', this.eventHandlers.voiceChannelStateChanged.length);
+    console.log('VoiceChannelStateChanged handler updated. Handler count:', this.eventHandlers.voiceChannelStateChanged.length);
   }
 
   setUserJoinedVoiceChannelHandler(handler) {
     // Replace the entire array with the new handler (or empty array if null)
     this.eventHandlers.userJoinedVoiceChannel = handler ? [handler] : [];
-    console.log('🔧 UserJoinedVoiceChannel handler updated. Handler count:', this.eventHandlers.userJoinedVoiceChannel.length);
+    console.log('UserJoinedVoiceChannel handler updated. Handler count:', this.eventHandlers.userJoinedVoiceChannel.length);
   }
 
   setUserLeftVoiceChannelHandler(handler) {
     // Replace the entire array with the new handler (or empty array if null)
     this.eventHandlers.userLeftVoiceChannel = handler ? [handler] : [];
-    console.log('🔧 UserLeftVoiceChannel handler updated. Handler count:', this.eventHandlers.userLeftVoiceChannel.length);
+    console.log('UserLeftVoiceChannel handler updated. Handler count:', this.eventHandlers.userLeftVoiceChannel.length);
   }
 
   setVoiceChannelParticipantsHandler(handler) {
     // Replace the entire array with the new handler (or empty array if null)
     this.eventHandlers.voiceChannelParticipants = handler ? [handler] : [];
-    console.log('🔧 VoiceChannelParticipants handler updated. Handler count:', this.eventHandlers.voiceChannelParticipants.length);
+    console.log('VoiceChannelParticipants handler updated. Handler count:', this.eventHandlers.voiceChannelParticipants.length);
   }
 
   setVoiceChannelDeletedHandler(handler) {
     // Replace the entire array with the new handler (or empty array if null)
     this.eventHandlers.voiceChannelDeleted = handler ? [handler] : [];
-    console.log('🔧 VoiceChannelDeleted handler updated. Handler count:', this.eventHandlers.voiceChannelDeleted.length);
+    console.log('VoiceChannelDeleted handler updated. Handler count:', this.eventHandlers.voiceChannelDeleted.length);
   }
 
   setReceiveOfferHandler(handler) {

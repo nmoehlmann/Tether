@@ -21,25 +21,25 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const initializeAuth = () => {
             try {
-                console.log('🔐 [AUTH] Initializing authentication...')
+                console.log('[AUTH] Initializing authentication...')
                 
                 const isAuth = authService.isAuthenticated()
-                console.log('🔐 [AUTH] Is authenticated:', isAuth)
+                console.log('[AUTH] Is authenticated:', isAuth)
                 
                 if (isAuth) {
                     const user = authService.getUser();
-                    console.log('🔐 [AUTH] Retrieved user:', user)
+                    console.log('[AUTH] Retrieved user:', user)
                     setCurrentUser(user);
                     setIsAuthenticated(true);
                     
                     // Start token refresh service
                     tokenRefreshService.startTokenRefresh();
                 } else {
-                    console.log('🔐 [AUTH] Not authenticated, clearing auth data')
+                    console.log('[AUTH] Not authenticated, clearing auth data')
                     authService.clearAuthData();
                 }
             } catch (error) {
-                console.error('🔐 [AUTH] Error initializing auth:', error);
+                console.error('[AUTH] Error initializing auth:', error);
                 authService.clearAuthData();
             } finally {
                 setIsLoading(false);

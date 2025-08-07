@@ -130,20 +130,20 @@ class SignalRService {
   // Voice channel methods - SignalR-based voice channel state management
   async joinVoiceChannel(voiceChannelId, userId) {
     if (this.connection && this.connection.getConnection() && this.connection.getConnectionState()) {
-      console.log(`🎤 [SIGNALR] Invoking JoinVoiceChannel: Channel ${voiceChannelId}, User ${userId}`);
+      console.log(`[SIGNALR] Invoking JoinVoiceChannel: Channel ${voiceChannelId}, User ${userId}`);
       return await this.connection.getConnection().invoke('JoinVoiceChannel', voiceChannelId, userId);
     } else {
-      console.error('🚫 [SIGNALR] Cannot join voice channel - not connected');
+      console.error('[SIGNALR] Cannot join voice channel - not connected');
       throw new Error('SignalR not connected');
     }
   }
 
   async leaveVoiceChannel(userId) {
     if (this.connection && this.connection.getConnection() && this.connection.getConnectionState()) {
-      console.log(`🎤 [SIGNALR] Invoking LeaveVoiceChannel: User ${userId}`);
+      console.log(`[SIGNALR] Invoking LeaveVoiceChannel: User ${userId}`);
       return await this.connection.getConnection().invoke('LeaveVoiceChannel', userId);
     } else {
-      console.error('🚫 [SIGNALR] Cannot leave voice channel - not connected');
+      console.error('[SIGNALR] Cannot leave voice channel - not connected');
       throw new Error('SignalR not connected');
     }
   }
@@ -161,7 +161,7 @@ class SignalRService {
     
     try {
       await this.connection.getConnection().invoke('JoinServerForVoiceUpdates', serverId);
-      console.log(`📡 Subscribed to voice updates for server ${serverId}`);
+      console.log(`Subscribed to voice updates for server ${serverId}`);
     } catch (error) {
       console.error('Failed to join server for voice updates:', error);
     }
@@ -175,7 +175,7 @@ class SignalRService {
     
     try {
       await this.connection.getConnection().invoke('LeaveServerForVoiceUpdates', serverId);
-      console.log(`� Unsubscribed from voice updates for server ${serverId}`);
+      console.log(`Unsubscribed from voice updates for server ${serverId}`);
     } catch (error) {
       console.error('Failed to leave server for voice updates:', error);
     }
@@ -183,18 +183,18 @@ class SignalRService {
 
   async getServerVoiceChannelState(serverId) {
     try {
-      console.log(`� [SIGNALR] Getting voice channel state for server ${serverId}`);
+      console.log(`[SIGNALR] Getting voice channel state for server ${serverId}`);
       const connection = this.connection.getConnection();
       if (!connection || connection.state !== 'Connected') {
-        console.warn('⚠️ [SIGNALR] Connection not available for getServerVoiceChannelState');
+        console.warn('[SIGNALR] Connection not available for getServerVoiceChannelState');
         return {};
       }
       
       const result = await connection.invoke('GetServerVoiceChannelState', serverId);
-      console.log(`📊 [SIGNALR] Voice channel state received for server ${serverId}:`, result);
+      console.log(`[SIGNALR] Voice channel state received for server ${serverId}:`, result);
       return result;
     } catch (error) {
-      console.error(`❌ [SIGNALR] Failed to get voice channel state for server ${serverId}:`, error);
+      console.error(`[SIGNALR] Failed to get voice channel state for server ${serverId}:`, error);
       return {};
     }
   }
@@ -288,10 +288,6 @@ class SignalRService {
   clearEventHandlers() {
     this.eventManager.clearAllEventHandlers();
   }
-
-  // ============================================
-  // SIMPLE EVENT API (Socket.IO-like)
-  // ============================================
   
   /**
    * Socket.IO-like event listener registration

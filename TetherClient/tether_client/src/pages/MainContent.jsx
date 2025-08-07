@@ -7,13 +7,16 @@ import { directMessagesService } from '../services/DirectMessagesService';
 import { groupMessagesService } from '../services/GroupMessagesService';
 import { channelMessagesService } from '../services/ChannelMessagesService';
 
+/**
+ * MainContent - The central message display area
+ * Shows messages, message input, and handles real-time message updates
+ */
 const MainContent = ({ selectedServer, selectedChannel, children, servers = [], channels = [], directMessages = [], groupChats = [], currentUser, webSocket, onlineUsers = new Set() }) => {
-  // State for managing messages
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [messagesError, setMessagesError] = useState(null);
 
-  // Set up WebSocket event handlers for real-time message updates
+  // Set up WebSocket handlers for real-time messages
   useEffect(() => {
     if (!webSocket) return;
 
@@ -21,11 +24,10 @@ const MainContent = ({ selectedServer, selectedChannel, children, servers = [], 
     const handleGroupMessage = (message) => {
       console.log('Received group message in MainContent:', message);
       
-      // Only add the message if we're currently viewing this group chat
+      // Only add if we're viewing this group chat
       if (selectedServer === 'home' && 
           selectedChannel === `gc-${message.groupChatId}`) {
         setMessages(prev => {
-          // Check if message already exists to prevent duplicates
           const messageExists = prev.some(msg => msg.id === message.id);
           if (messageExists) return prev;
           

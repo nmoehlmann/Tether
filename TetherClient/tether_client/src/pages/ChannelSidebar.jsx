@@ -16,6 +16,10 @@ import OnlineIndicator from '../components/OnlineIndicator'
 import UserAvatar from '../components/UserAvatar'
 import LogoLoadingSpinner from '../components/LogoLoadingSpinner'
 
+/**
+ * ChannelSidebar - Shows channels, DMs, group chats, and voice channels
+ * Displays different content based on whether "home" or a server is selected
+ */
 const ChannelSidebar = forwardRef(({ 
   selectedServer, 
   selectedChannel, 
@@ -36,7 +40,6 @@ const ChannelSidebar = forwardRef(({
 }, ref) => {
   const [channels, setChannels] = useState([])
   const [voiceChannels, setVoiceChannels] = useState([])
-  // Remove local directMessages and groupChats state - now using props
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [isCreateGroupChatModalOpen, setIsCreateGroupChatModalOpen] = useState(false)
@@ -75,8 +78,8 @@ const ChannelSidebar = forwardRef(({
 
   // Helper function to get participants for a voice channel
   const getVoiceChannelParticipants = (channelId) => {
-    console.log(`🎤 [CHANNEL-SIDEBAR] Getting participants for channel ${channelId}`)
-    console.log(`🎤 [CHANNEL-SIDEBAR] - All voice channel users:`, Array.from(voiceChannelUsers.values()))
+    console.log(`[CHANNEL-SIDEBAR] Getting participants for channel ${channelId}`)
+    console.log(`[CHANNEL-SIDEBAR] - All voice channel users:`, Array.from(voiceChannelUsers.values()))
     
     // Get participants from voiceChannelUsers map
     const participants = Array.from(voiceChannelUsers.values()).filter(user => {
@@ -85,13 +88,13 @@ const ChannelSidebar = forwardRef(({
       const targetChannelId = parseInt(channelId)
       const matches = userChannelId === targetChannelId
       
-      console.log(`🎤 [CHANNEL-SIDEBAR] - User ${user.userId} (${user.userName}): userChannelId=${userChannelId}, targetChannelId=${targetChannelId}, matches=${matches}`)
+      console.log(`[CHANNEL-SIDEBAR] - User ${user.userId} (${user.userName}): userChannelId=${userChannelId}, targetChannelId=${targetChannelId}, matches=${matches}`)
       return matches
     })
     
-    console.log(`🎤 [CHANNEL-SIDEBAR] - Filtered participants:`, participants)
-    console.log(`🎤 [CHANNEL-SIDEBAR] - Current voice channel:`, currentVoiceChannel)
-    console.log(`🎤 [CHANNEL-SIDEBAR] - Current user:`, currentUser)
+    console.log(`[CHANNEL-SIDEBAR] - Filtered participants:`, participants)
+    console.log(`[CHANNEL-SIDEBAR] - Current voice channel:`, currentVoiceChannel)
+    console.log(`[CHANNEL-SIDEBAR] - Current user:`, currentUser)
     
     // Remove duplicates by userId (use Map to deduplicate)
     const uniqueParticipants = new Map()
@@ -111,7 +114,7 @@ const ChannelSidebar = forwardRef(({
         (currentVoiceChannel.id === channelId || currentVoiceChannel.id === parseInt(channelId))) {
       const currentUserExists = uniqueParticipantsArray.some(user => user.userId === currentUser?.id)
       if (!currentUserExists && currentUser) {
-        console.log(`🎤 [ChannelSidebar] Adding current user to participants for channel ${channelId}`)
+        console.log(`[ChannelSidebar] Adding current user to participants for channel ${channelId}`)
         uniqueParticipantsArray.push({
           userId: currentUser.id,
           socketId: 'local', // Use 'local' for current user
@@ -125,7 +128,7 @@ const ChannelSidebar = forwardRef(({
       }
     }
     
-    console.log(`🎤 [ChannelSidebar] Final participants for channel ${channelId}:`, uniqueParticipantsArray)
+    console.log(`[ChannelSidebar] Final participants for channel ${channelId}:`, uniqueParticipantsArray)
     return uniqueParticipantsArray
   }
 

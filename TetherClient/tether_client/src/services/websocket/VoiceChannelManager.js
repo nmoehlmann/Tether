@@ -13,30 +13,30 @@ class VoiceChannelManager {
    */
   async getVoiceChannelUsers(voiceChannelId) {
     try {
-      console.log(`🔍 VoiceChannelManager.getVoiceChannelUsers called with:`, voiceChannelId, typeof voiceChannelId);
+      console.log(`VoiceChannelManager.getVoiceChannelUsers called with:`, voiceChannelId, typeof voiceChannelId);
       
       // Ensure we have a valid channel ID
       if (!voiceChannelId && voiceChannelId !== 0) {
-        console.warn('⚠️ Invalid voiceChannelId provided:', voiceChannelId);
+        console.warn('Invalid voiceChannelId provided:', voiceChannelId);
         return [];
       }
       
       // Convert to string to ensure proper URL construction
       const channelIdStr = String(voiceChannelId);
       const url = `${this.webRTCServerUrl}/api/voice/channels/${channelIdStr}`;
-      console.log(`🌐 Fetching voice users from:`, url);
+      console.log(`Fetching voice users from:`, url);
       
       const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();
-        console.log(`📊 Voice channel ${channelIdStr} data:`, data);
+        console.log(`Voice channel ${channelIdStr} data:`, data);
         return data.users || [];
       } else {
-        console.warn(`⚠️ Failed to fetch voice channel users: ${response.status} ${response.statusText}`);
+        console.warn(`Failed to fetch voice channel users: ${response.status} ${response.statusText}`);
         return [];
       }
     } catch (error) {
-      console.error('❌ Error fetching voice channel users:', error);
+      console.error('Error fetching voice channel users:', error);
       return [];
     }
   }

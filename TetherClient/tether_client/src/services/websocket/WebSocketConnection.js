@@ -61,7 +61,7 @@ class WebSocketConnection {
 
       // Get JWT token for authentication
       const token = authService.getToken();
-      console.log('🔑 JWT TOKEN DEBUG:', {
+      console.log('JWT TOKEN DEBUG:', {
         hasToken: !!token,
         tokenLength: token?.length || 0,
         tokenPreview: token ? token.substring(0, 50) + '...' : 'null'
@@ -71,7 +71,7 @@ class WebSocketConnection {
         throw new Error('No authentication token available');
       }
 
-      console.log('🌐 SignalR Connection URL:', this.hubUrl);
+      console.log('SignalR Connection URL:', this.hubUrl);
 
       // Create connection to SignalR hub with JWT token
       this.connection = new HubConnectionBuilder()

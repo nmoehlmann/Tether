@@ -15,17 +15,25 @@ import useSignalRVoiceState from '../hooks/useSignalRVoiceState'
 import webRTCSignalingService from '../services/WebRTCSignalingService'
 import '../styles/Layout.css'
 
+/**
+ * Layout - Main application interface with three-panel layout
+ * Manages servers, channels/DMs, messaging, and voice chat coordination
+ */
 const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
-  const [selectedServer, setSelectedServer] = useState('home')
-  const [selectedChannel, setSelectedChannel] = useState(null)
-  const [showFriendsModal, setShowFriendsModal] = useState(false)
-  const [servers, setServers] = useState([])
-  const [channels, setChannels] = useState([])
-  const [directMessages, setDirectMessages] = useState([])
-  const [groupChats, setGroupChats] = useState([])
-  const [onlineUsers, setOnlineUsers] = useState(new Set())
   
-  // Separate connections: SignalR for text/presence, WebRTC for voice
+  // Navigation state
+  const [selectedServer, setSelectedServer] = useState('home')    
+  const [selectedChannel, setSelectedChannel] = useState(null)   
+  const [showFriendsModal, setShowFriendsModal] = useState(false) 
+  
+  // Data state  
+  const [servers, setServers] = useState([])          
+  const [channels, setChannels] = useState([])        
+  const [directMessages, setDirectMessages] = useState([])  
+  const [groupChats, setGroupChats] = useState([])    
+  const [onlineUsers, setOnlineUsers] = useState(new Set())  
+  
+  // WebSocket for real-time messaging and voice channel state management
   const webSocket = useWebSocket(currentUser)
   const {
     voiceChannelUsers,
@@ -37,7 +45,6 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
     isInVoiceChannel
   } = useSignalRVoiceState(currentUser, selectedServer, webSocket?.signalRService)
   
-  // Ref to access ChannelSidebar functions
   const channelSidebarRef = React.useRef()
 
   // Fetch servers on component mount
@@ -216,16 +223,16 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
           // Clear regular channel selection to show voice channel view
           setSelectedChannel(null);
         } catch (webrtcError) {
-          console.error('❌ WebRTC connection failed:', webrtcError);
+          console.error('WebRTC connection failed:', webrtcError);
           // Don't leave SignalR channel if WebRTC fails - user can still see others in voice
           alert('Voice communication failed, but you can still see who\'s in the channel. Check your microphone permissions.');
         }
       } else {
-        console.error('❌ SignalR voice channel join failed');
+        console.error('SignalR voice channel join failed');
         alert('Failed to join voice channel. Please try again.');
       }
     } catch (error) {
-      console.error('❌ Failed to join voice channel:', error);
+      console.error('Failed to join voice channel:', error);
       alert('Failed to join voice channel. Please try again.');
     }
   };
@@ -240,7 +247,7 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
         try {
           webRTCSignalingService.leaveVoiceChannel();
         } catch (webrtcError) {
-          console.warn('⚠️ WebRTC leave error (non-critical):', webrtcError);
+          console.warn('WebRTC leave error (non-critical):', webrtcError);
         }
         
         // 2. Leave SignalR for UI state updates
@@ -248,7 +255,7 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
         
       }
     } catch (error) {
-      console.error('❌ Failed to leave voice channel:', error);
+      console.error('Failed to leave voice channel:', error);
     }
   };
 

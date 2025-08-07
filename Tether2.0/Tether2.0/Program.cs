@@ -169,7 +169,7 @@ else if (builder.Environment.IsDevelopment())
             {
                 if (string.IsNullOrEmpty(origin))
                 {
-                    Console.WriteLine("[CORS] ✅ Allowing null origin");
+                    Console.WriteLine("[CORS] Allowing null origin");
                     return true;
                 }
 
@@ -180,14 +180,14 @@ else if (builder.Environment.IsDevelopment())
                     // Allow localhost
                     if (host == "localhost" || host == "127.0.0.1" || host == "::1")
                     {
-                        Console.WriteLine($"[CORS] ✅ Allowing localhost: {host}");
+                        Console.WriteLine($"[CORS] Allowing localhost: {host}");
                         return true;
                     }
 
                     // Allow detected local IP
                     if (host == localIP.ToLower())
                     {
-                        Console.WriteLine($"[CORS] ✅ Allowing detected IP: {host}");
+                        Console.WriteLine($"[CORS] Allowing detected IP: {host}");
                         return true;
                     }
 
@@ -203,14 +203,14 @@ else if (builder.Environment.IsDevelopment())
 
                             if (isPrivate)
                             {
-                                Console.WriteLine($"[CORS] ✅ Allowing private IP: {host}");
+                                Console.WriteLine($"[CORS] Allowing private IP: {host}");
                                 return true;
                             }
                         }
                     }
                 }
 
-                Console.WriteLine($"[CORS] ❌ Rejecting origin: {origin}");
+                Console.WriteLine($"[CORS] Rejecting origin: {origin}");
                 return false;
             })
             .AllowAnyMethod()

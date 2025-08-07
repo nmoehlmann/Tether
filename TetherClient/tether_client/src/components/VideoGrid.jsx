@@ -11,7 +11,7 @@ const VideoParticipant = ({ stream, user, isLocal, className }) => {
   React.useEffect(() => {
     if (videoRef.current && stream) {
       videoRef.current.srcObject = stream
-      console.log('🎥 Set video stream:', {
+      console.log('Set video stream:', {
         userId: user?.userId || 'local',
         hasVideo: stream.getVideoTracks().length > 0,
         hasAudio: stream.getAudioTracks().length > 0
@@ -57,7 +57,7 @@ const VideoGrid = ({
   currentUser,
   isVideoEnabled
 }) => {
-  console.log('🎬 VideoGrid render:', {
+  console.log('VideoGrid render:', {
     localVideo: isVideoEnabled,
     localTracks: localStream ? localStream.getTracks().length : 0,
     remoteStreams: remoteStreams.size,

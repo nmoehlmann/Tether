@@ -1,20 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
 
-/**
-           console.log(`📊 [SIGNALR-VOICE] After join update, voice users map has ${newMap.size} users`)
-          console.log(`📊 [SIGNALR-VOICE] Voice users in channel ${voiceChannelId}:`, Array.from(newMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
-          return newMap
-        })
-      } else if (action === 'leave') {re SignalR-based voice channel state management
- * This hook manages voice channel state through SignalR only - no WebRTC dependency
- */
+// This hook manages voice channel state through SignalR only - no WebRTC dependency
+
 const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
   const [voiceChannelUsers, setVoiceChannelUsers] = useState(new Map())
   const [currentVoiceChannel, setCurrentVoiceChannel] = useState(null)
   const [isConnecting, setIsConnecting] = useState(false)
   const [connectionError, setConnectionError] = useState(null)
 
-  console.log('🆕 [SIGNALR-VOICE] useSignalRVoiceState initialized with:', {
+  console.log('[SIGNALR-VOICE] useSignalRVoiceState initialized with:', {
     currentUser: currentUser?.username,
     selectedServer,
     hasSignalR: !!signalRService
@@ -23,18 +17,18 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
   // Setup SignalR event listeners
   useEffect(() => {
     if (!signalRService || !currentUser) {
-      console.log('⚠️ [SIGNALR-VOICE] Missing dependencies, skipping event setup')
+      console.log('[SIGNALR-VOICE] Missing dependencies, skipping event setup')
       return
     }
 
-    console.log('📡 [SIGNALR-VOICE] Setting up SignalR voice event listeners')
+    console.log('[SIGNALR-VOICE] Setting up SignalR voice event listeners')
 
     // Listen for voice channel state changes
     const handleVoiceChannelStateChanged = (data) => {
-      console.log('📢 [SIGNALR-VOICE] VoiceChannelStateChanged received:', data)
-      console.log('📢 [SIGNALR-VOICE] Data properties:', Object.keys(data))
-      console.log('📢 [SIGNALR-VOICE] VoiceChannelId:', data.VoiceChannelId, 'voiceChannelId:', data.voiceChannelId)
-      console.log('📢 [SIGNALR-VOICE] Action:', data.Action, 'action:', data.action)
+      console.log('[SIGNALR-VOICE] VoiceChannelStateChanged received:', data)
+      console.log('[SIGNALR-VOICE] Data properties:', Object.keys(data))
+      console.log('[SIGNALR-VOICE] VoiceChannelId:', data.VoiceChannelId, 'voiceChannelId:', data.voiceChannelId)
+      console.log('[SIGNALR-VOICE] Action:', data.Action, 'action:', data.action)
       
       // Handle case-insensitive properties since C# and JS may differ
       const voiceChannelId = data.VoiceChannelId || data.voiceChannelId
@@ -43,7 +37,7 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
       const userId = data.UserId || data.userId
       const timestamp = data.Timestamp || data.timestamp
       
-      console.log('📢 [SIGNALR-VOICE] Normalized - voiceChannelId:', voiceChannelId, 'action:', action)
+      console.log('[SIGNALR-VOICE] Normalized - voiceChannelId:', voiceChannelId, 'action:', action)
       
       // Update voice channel users based on the action
       if (action === 'join') {
@@ -64,35 +58,35 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
                 socketId: `signalr-${user.Id || user.id}`
               }
               newMap.set(normalizedUser.userId, normalizedUser)
-              console.log(`📥 [SIGNALR-VOICE] Added user ${normalizedUser.userId} (${normalizedUser.userName}) to voice channel ${voiceChannelId}`)
+              console.log(`[SIGNALR-VOICE] Added user ${normalizedUser.userId} (${normalizedUser.userName}) to voice channel ${voiceChannelId}`)
             })
           }
           
-          console.log(`📊 [SIGNALR-VOICE] After join update, voice users map has ${newMap.size} users`)
-          console.log(`📊 [SIGNALR-VOICE] Voice users in channel ${voiceChannelId}:`, Array.from(newMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
+          console.log(`[SIGNALR-VOICE] After join update, voice users map has ${newMap.size} users`)
+          console.log(`[SIGNALR-VOICE] Voice users in channel ${voiceChannelId}:`, Array.from(newMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
           return newMap
         })
       } else if (action === 'leave') {
         setVoiceChannelUsers(prev => {
           const newMap = new Map(prev)
           
-          console.log(`📤 [SIGNALR-VOICE] Processing leave event for user ${userId} from channel ${voiceChannelId}`)
-          console.log(`📤 [SIGNALR-VOICE] Users before leave:`, Array.from(newMap.values()).map(u => `${u.userId}(${u.userName})`))
+          console.log(`[SIGNALR-VOICE] Processing leave event for user ${userId} from channel ${voiceChannelId}`)
+          console.log(`[SIGNALR-VOICE] Users before leave:`, Array.from(newMap.values()).map(u => `${u.userId}(${u.userName})`))
           
           // Remove user who left
           if (userId) {
             const removedUser = newMap.get(userId)
             if (removedUser) {
               newMap.delete(userId)
-              console.log(`📤 [SIGNALR-VOICE] Successfully removed user ${userId} (${removedUser.userName}) from voice channel ${voiceChannelId}`)
+              console.log(`[SIGNALR-VOICE] Successfully removed user ${userId} (${removedUser.userName}) from voice channel ${voiceChannelId}`)
             } else {
-              console.log(`⚠️ [SIGNALR-VOICE] Tried to remove user ${userId} but they weren't in the map`)
+              console.log(`[SIGNALR-VOICE] Tried to remove user ${userId} but they weren't in the map`)
             }
           }
           
           // If we have updated user details, use them to completely refresh the channel state
           if (userDetails && Array.isArray(userDetails)) {
-            console.log(`📤 [SIGNALR-VOICE] Refreshing channel ${voiceChannelId} with ${userDetails.length} remaining users`)
+            console.log(`[SIGNALR-VOICE] Refreshing channel ${voiceChannelId} with ${userDetails.length} remaining users`)
             
             // Clear all users for this specific channel
             const filteredMap = new Map()
@@ -115,17 +109,17 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
                 socketId: `signalr-${user.Id || user.id}`
               }
               filteredMap.set(normalizedUser.userId, normalizedUser)
-              console.log(`📥 [SIGNALR-VOICE] Retained user ${normalizedUser.userId} (${normalizedUser.userName}) in voice channel ${voiceChannelId}`)
+              console.log(` [SIGNALR-VOICE] Retained user ${normalizedUser.userId} (${normalizedUser.userName}) in voice channel ${voiceChannelId}`)
             })
             
-            console.log(`📊 [SIGNALR-VOICE] After leave update, voice users map has ${filteredMap.size} users`)
-            console.log(`📊 [SIGNALR-VOICE] Voice users remaining in channel ${voiceChannelId}:`, Array.from(filteredMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
+            console.log(`[SIGNALR-VOICE] After leave update, voice users map has ${filteredMap.size} users`)
+            console.log(`[SIGNALR-VOICE] Voice users remaining in channel ${voiceChannelId}:`, Array.from(filteredMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
             return filteredMap
           }
           
-          console.log(`📊 [SIGNALR-VOICE] After simple leave update, voice users map has ${newMap.size} users`)
-          console.log(`📊 [SIGNALR-VOICE] Voice users remaining in channel ${voiceChannelId}:`, Array.from(newMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
-          console.log(`📤 [SIGNALR-VOICE] Users after leave:`, Array.from(newMap.values()).map(u => `${u.userId}(${u.userName})`))
+          console.log(`[SIGNALR-VOICE] After simple leave update, voice users map has ${newMap.size} users`)
+          console.log(`[SIGNALR-VOICE] Voice users remaining in channel ${voiceChannelId}:`, Array.from(newMap.values()).filter(u => u.voiceChannelId === voiceChannelId))
+          console.log(`[SIGNALR-VOICE] Users after leave:`, Array.from(newMap.values()).map(u => `${u.userId}(${u.userName})`))
           return newMap
         })
       }
@@ -136,27 +130,27 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
 
     // Subscribe to voice updates for the current server
     if (selectedServer && selectedServer !== 'home') {
-      console.log(`📡 [SIGNALR-VOICE] Subscribing to voice updates for server ${selectedServer}`)
+      console.log(`[SIGNALR-VOICE] Subscribing to voice updates for server ${selectedServer}`)
       
       // Clear existing voice users when switching servers
       setVoiceChannelUsers(new Map())
-      console.log(`🧹 [SIGNALR-VOICE] Cleared voice users when switching to server ${selectedServer}`)
+      console.log(`[SIGNALR-VOICE] Cleared voice users when switching to server ${selectedServer}`)
       
       signalRService.joinServerForVoiceUpdates(selectedServer)
         .then(() => {
-          console.log(`✅ [SIGNALR-VOICE] Successfully subscribed to voice updates for server ${selectedServer}`)
+          console.log(`[SIGNALR-VOICE] Successfully subscribed to voice updates for server ${selectedServer}`)
           
           // Fetch initial voice channel state for the server
           return signalRService.getServerVoiceChannelState(selectedServer)
         })
         .then(voiceState => {
-          console.log(`📊 [SIGNALR-VOICE] Processing initial voice state for server ${selectedServer}:`, voiceState)
+          console.log(`[SIGNALR-VOICE] Processing initial voice state for server ${selectedServer}:`, voiceState)
           
           // Handle case-insensitive property names
           const voiceChannels = voiceState?.VoiceChannels || voiceState?.voiceChannels || []
           
           if (voiceChannels && voiceChannels.length > 0) {
-            console.log(`📊 [SIGNALR-VOICE] Found ${voiceChannels.length} voice channels with users`)
+            console.log(`[SIGNALR-VOICE] Found ${voiceChannels.length} voice channels with users`)
             
             // Process each voice channel with users
             setVoiceChannelUsers(prev => {
@@ -174,7 +168,7 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
                 const voiceChannelId = channelState.VoiceChannelId || channelState.voiceChannelId
                 const userDetails = channelState.UserDetails || channelState.userDetails || []
                 
-                console.log(`📊 [SIGNALR-VOICE] Processing voice channel ${voiceChannelId} with ${userDetails.length} users`)
+                console.log(`[SIGNALR-VOICE] Processing voice channel ${voiceChannelId} with ${userDetails.length} users`)
                 
                 userDetails.forEach(user => {
                   const normalizedUser = {
@@ -188,31 +182,31 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
                     socketId: `signalr-${user.Id || user.id}`
                   }
                   newMap.set(normalizedUser.userId, normalizedUser)
-                  console.log(`📥 [SIGNALR-VOICE] Loaded initial user ${normalizedUser.userId} (${normalizedUser.userName}) in voice channel ${voiceChannelId}`)
+                  console.log(` [SIGNALR-VOICE] Loaded initial user ${normalizedUser.userId} (${normalizedUser.userName}) in voice channel ${voiceChannelId}`)
                 })
               })
               
-              console.log(`📊 [SIGNALR-VOICE] Initial state loaded - voice users map now has ${newMap.size} users`)
+              console.log(`[SIGNALR-VOICE] Initial state loaded - voice users map now has ${newMap.size} users`)
               return newMap
             })
           } else {
-            console.log(`📊 [SIGNALR-VOICE] No voice channels with users found for server ${selectedServer}`)
+            console.log(`[SIGNALR-VOICE] No voice channels with users found for server ${selectedServer}`)
           }
         })
         .catch(error => {
-          console.warn(`⚠️ [SIGNALR-VOICE] Failed to subscribe to voice updates or fetch initial state for server ${selectedServer}:`, error)
+          console.warn(`[SIGNALR-VOICE] Failed to subscribe to voice updates or fetch initial state for server ${selectedServer}:`, error)
         })
     }
 
     // Cleanup function
     return () => {
-      console.log('🧹 [SIGNALR-VOICE] Cleaning up SignalR voice event handlers')
+      console.log('[SIGNALR-VOICE] Cleaning up SignalR voice event handlers')
       signalRService.setVoiceChannelStateChangedHandler(null)
       
       if (selectedServer && selectedServer !== 'home') {
         signalRService.leaveServerForVoiceUpdates(selectedServer)
           .catch(error => {
-            console.warn(`⚠️ [SIGNALR-VOICE] Failed to unsubscribe from voice updates for server ${selectedServer}:`, error)
+            console.warn(`[SIGNALR-VOICE] Failed to unsubscribe from voice updates for server ${selectedServer}:`, error)
           })
       }
     }
@@ -221,7 +215,7 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
   // Join voice channel (SignalR only)
   const joinVoiceChannel = useCallback(async (channelId, channelName) => {
     if (!currentUser || !signalRService || isConnecting) {
-      console.log('⚠️ [SIGNALR-VOICE] Cannot join voice channel - missing dependencies or already connecting')
+      console.log('[SIGNALR-VOICE] Cannot join voice channel - missing dependencies or already connecting')
       return false
     }
 
@@ -229,7 +223,7 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
       setIsConnecting(true)
       setConnectionError(null)
       
-      console.log(`🎤 [SIGNALR-VOICE] Joining voice channel: ${channelName} (${channelId})`)
+      console.log(`[SIGNALR-VOICE] Joining voice channel: ${channelName} (${channelId})`)
       
       // Call SignalR JoinVoiceChannel method
       await signalRService.connection.getConnection().invoke('JoinVoiceChannel', channelId, currentUser.id)
@@ -249,15 +243,15 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
           joinedAt: new Date(),
           socketId: `local-${currentUser.id}`
         })
-        console.log(`📈 [SIGNALR-VOICE] Optimistically added current user to voice channel ${channelId}`)
+        console.log(`[SIGNALR-VOICE] Optimistically added current user to voice channel ${channelId}`)
         return newMap
       })
       
       setIsConnecting(false)
-      console.log(`✅ [SIGNALR-VOICE] Successfully joined voice channel ${channelId}`)
+      console.log(`[SIGNALR-VOICE] Successfully joined voice channel ${channelId}`)
       return true
     } catch (error) {
-      console.error('❌ [SIGNALR-VOICE] Failed to join voice channel:', error)
+      console.error('[SIGNALR-VOICE] Failed to join voice channel:', error)
       setConnectionError(error.message)
       setIsConnecting(false)
       return false
@@ -267,12 +261,12 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
   // Leave voice channel (SignalR only)
   const leaveVoiceChannel = useCallback(async () => {
     if (!currentVoiceChannel || !currentUser || !signalRService) {
-      console.log('⚠️ [SIGNALR-VOICE] Cannot leave voice channel - missing dependencies')
+      console.log('[SIGNALR-VOICE] Cannot leave voice channel - missing dependencies')
       return
     }
 
     try {
-      console.log(`🚪 [SIGNALR-VOICE] Leaving voice channel: ${currentVoiceChannel.name}`)
+      console.log(`[SIGNALR-VOICE] Leaving voice channel: ${currentVoiceChannel.name}`)
       
       // Call SignalR LeaveVoiceChannel method
       await signalRService.connection.getConnection().invoke('LeaveVoiceChannel', currentUser.id)
@@ -281,14 +275,14 @@ const useSignalRVoiceState = (currentUser, selectedServer, signalRService) => {
       setVoiceChannelUsers(prev => {
         const newMap = new Map(prev)
         newMap.delete(currentUser.id)
-        console.log(`📉 [SIGNALR-VOICE] Optimistically removed current user from voice channel`)
+        console.log(`[SIGNALR-VOICE] Optimistically removed current user from voice channel`)
         return newMap
       })
       
       setCurrentVoiceChannel(null)
-      console.log(`✅ [SIGNALR-VOICE] Successfully left voice channel`)
+      console.log(`[SIGNALR-VOICE] Successfully left voice channel`)
     } catch (error) {
-      console.error('❌ [SIGNALR-VOICE] Failed to leave voice channel:', error)
+      console.error('[SIGNALR-VOICE] Failed to leave voice channel:', error)
     }
   }, [currentVoiceChannel, currentUser, signalRService])
 

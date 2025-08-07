@@ -105,6 +105,7 @@ const FriendsModal = ({ isOpen, onClose, currentUser, directMessages, setDirectM
       setSelectedServer('home');
       
       // Use setTimeout to ensure state updates have been processed before selecting channel
+      // Bandaid fix that I may fix later
       setTimeout(() => {
         setSelectedChannel(`dm-${newThread.id}`);
       }, 100);

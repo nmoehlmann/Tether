@@ -20,9 +20,9 @@ class AuthService {
     // Get stored user data
     getUser() {
         const userData = localStorage.getItem(this.USER_KEY);
-        console.log('🔐 [AUTH-SERVICE] Getting user data from localStorage:', userData)
+        console.log('[AUTH-SERVICE] Getting user data from localStorage:', userData)
         const user = userData ? JSON.parse(userData) : null;
-        console.log('🔐 [AUTH-SERVICE] Parsed user:', user)
+        console.log('[AUTH-SERVICE] Parsed user:', user)
         return user;
     }
 
@@ -35,7 +35,7 @@ class AuthService {
     // Check if user is authenticated
     isAuthenticated() {
         const token = this.getToken();
-        console.log('🔐 [AUTH-SERVICE] Checking authentication, token exists:', !!token)
+        console.log('[AUTH-SERVICE] Checking authentication, token exists:', !!token)
         
         if (!token) return false;
 
@@ -43,19 +43,19 @@ class AuthService {
             const decoded = jwtDecode(token);
             const currentTime = Date.now() / 1000;
             
-            console.log('🔐 [AUTH-SERVICE] Token decoded, expires at:', decoded.exp, 'current time:', currentTime)
+            console.log('[AUTH-SERVICE] Token decoded, expires at:', decoded.exp, 'current time:', currentTime)
             
             // Check if token is expired
             if (decoded.exp < currentTime) {
-                console.log('🔐 [AUTH-SERVICE] Token is expired, clearing auth data')
+                console.log('[AUTH-SERVICE] Token is expired, clearing auth data')
                 this.clearAuthData();
                 return false;
             }
             
-            console.log('🔐 [AUTH-SERVICE] Token is valid')
+            console.log('[AUTH-SERVICE] Token is valid')
             return true;
         } catch (error) {
-            console.error('🔐 [AUTH-SERVICE] Error decoding token:', error);
+            console.error('[AUTH-SERVICE] Error decoding token:', error);
             this.clearAuthData();
             return false;
         }

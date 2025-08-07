@@ -2,7 +2,15 @@ import Account from '../models/Account'
 import {api} from './AxiosService'
 import { authService } from './AuthService'
 
+/**
+ * AccountService - Handles all user account operations (auth, registration, profile updates)
+ */
 class AccountService {
+    
+    /**
+     * Authenticate user with username/password
+     * Returns auth response with user data and JWT token
+     */
     async authenticateAccount(username, password) {
         try {
             const body = {
@@ -10,20 +18,22 @@ class AccountService {
                 password: password
             }
             const res = await api.post(`/api/account/authenticate`, body)
-            
-            // The response should contain { account, token, expiresAt }
             const authResponse = res.data;
             
-            // Store the token and user data
+            // Store token and user data locally for future requests
             authService.setAuthData(authResponse.token, authResponse.account);
             
-            return authResponse; // Return the full auth response for the context
+            return authResponse;
+            
         } catch (error) {
             console.error('Authentication failed:', error.response?.data || error.message)
             throw error
         }
     }
 
+    /**
+     * Validate JWT token with server
+     */
     async validateToken(token) {
         try {
             const body = { token: token }
@@ -35,6 +45,9 @@ class AccountService {
         }
     }
 
+    /**
+     * Register new user account
+     */
     async registerAccount(name, email, username, password, birthday) {
         try {
             const body = {
@@ -47,12 +60,16 @@ class AccountService {
             const res = await api.post(`/api/account`, body)
             const account = new Account(res.data)
             return account
+            
         } catch (error) {
             console.error('Registration failed:', error.response?.data || error.message)
             throw error
         }
     }
 
+    /**
+     * Get current authenticated user's account data
+     */
     async getCurrentAccount() {
         try {
             const res = await api.get(`/api/account/current`)
@@ -64,6 +81,9 @@ class AccountService {
         }
     }
 
+    /**
+     * Update user account data
+     */
     async updateAccount(accountData) {
         try {
             const res = await api.put(`/api/account/${accountData.id}`, accountData)
@@ -75,6 +95,9 @@ class AccountService {
         }
     }
 
+    /**
+     * Update user profile and sync with local auth data if it's the current user
+     */
     async updateUserProfile(userId, profileData) {
         try {
             const body = {
@@ -86,7 +109,7 @@ class AccountService {
             const res = await api.put(`/api/account/${userId}`, body)
             const account = new Account(res.data)
             
-            // Update stored auth data if this is the current user
+            // Update local auth data if this is the current user
             const currentUser = authService.getCurrentUser()
             if (currentUser && currentUser.id === userId) {
                 authService.updateUserData(account)
@@ -99,6 +122,9 @@ class AccountService {
         }
     }
 
+    /**
+     * Batch fetch multiple users by their IDs
+     */
     async getUsersByIds(userIds) {
         try {
             console.log('AccountService: Fetching users for IDs:', userIds);
@@ -113,9 +139,11 @@ class AccountService {
         }
     }
 
+    /**
+     * Logout user by clearing local auth data
+     */
     logout() {
         try {
-            // Clear JWT token and user data
             authService.clearAuthData();
             console.log('User logged out successfully');
         } catch (error) {
@@ -125,5 +153,8 @@ class AccountService {
     }
 }
 
+// Export singleton instance of AccountService for use throughout the app
 export const accountService = new AccountService()
-export const accountsService = accountService // Alias for consistency
+
+// Export alias for consistency with other service naming patterns
+export const accountsService = accountService

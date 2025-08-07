@@ -4,20 +4,20 @@ import UserAvatar from './UserAvatar'
 import '../styles/AudioParticipantsList.css'
 
 /**
- * AudioParticipantsList - Focused component for audio-only participant display
- * Single responsibility: Showing participants when there's no video
+ * AudioParticipantsList - Shows participants in audio-only voice channels
  */
 const AudioParticipantsList = ({ 
-  currentUser, 
-  remoteUsers, 
-  isMuted 
+  currentUser,    
+  remoteUsers,    
+  isMuted        
 }) => {
+  
   // Filter out current user from remoteUsers to prevent duplicates
   const filteredRemoteUsers = remoteUsers.filter(user => 
     user.userId !== currentUser?.id
   );
 
-  console.log('🎤 [AudioParticipantsList] Filtering duplicates:', {
+  console.log('[AudioParticipantsList] Filtering duplicates:', {
     currentUserId: currentUser?.id,
     originalRemoteUsers: remoteUsers.length,
     filteredRemoteUsers: filteredRemoteUsers.length,
@@ -26,12 +26,13 @@ const AudioParticipantsList = ({
 
   return (
     <div className="audio-participants">
-      {/* Local user */}
+      
+      {/* Local user section */}
       <div className="audio-participant">
         <UserAvatar 
           user={currentUser} 
-          size="small" 
-          showStatus={false} 
+          size="small"           
+          showStatus={false}     
         />
         <span className="participant-name">
           {currentUser?.displayName || currentUser?.username || 'You'}
@@ -46,10 +47,13 @@ const AudioParticipantsList = ({
         <div key={user.socketId} className="audio-participant">
           <UserAvatar 
             user={user} 
-            size="small" 
-            showStatus={false} 
+            size="small"           
+            showStatus={false}     
           />
-          <span className="participant-name">{user.userName || user.userId}</span>
+          <span className="participant-name">
+            {user.userName || user.userId}
+          </span>
+          {/* TODO: Connect to real mute status from WebRTC */}
           <div className="participant-status">
             <span><HiMicrophone /></span>
           </div>

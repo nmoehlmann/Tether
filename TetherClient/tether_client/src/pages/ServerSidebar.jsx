@@ -6,20 +6,22 @@ import CreateServerModal from '../components/CreateServerModal';
 import ServerBrowserModal from '../components/ServerBrowserModal';
 import { fileUploadService } from '../services/FileUploadService';
 
+/**
+ * ServerSidebar - Vertical list of servers and navigation controls
+ * Shows home button, user's servers, and create/browse server options
+ */
 const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, onRefreshServers }) => {
   const [isCreateServerModalOpen, setIsCreateServerModalOpen] = useState(false);
   const [isServerBrowserModalOpen, setIsServerBrowserModalOpen] = useState(false);
 
   const handleServerCreated = async (newServer) => {
-    // Refresh the servers list from the parent
-    await onRefreshServers();
-    // Automatically select the new server
-    onServerSelect(newServer.id);
+    await onRefreshServers(); // Refresh servers list
+    onServerSelect(newServer.id); // Auto-select new server
   };
 
   return (
     <div className="server-sidebar">
-      {/* Home button for direct messages and group chats */}
+      {/* Home button - shows DMs and group chats */}
       <div
         className={`server-icon home-button ${selectedServer === 'home' ? 'selected' : ''}`}
         onClick={() => onServerSelect('home')}
