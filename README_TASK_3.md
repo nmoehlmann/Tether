@@ -28,3 +28,19 @@
 * Validation exists everywhere in this application. One of the many examples of this is in the [login component](./TetherClient/tether_client/src/components/Login.jsx) that validates a user's credentials.
 
 6. industry-appropriate security features
+
+* JWT tokens are used to authenticate and authorize users [here](./Tether2.0/Tether2.0/Services/JwtService.cs). CORS is configured appropriately to only allow trusted domains [here](./Tether2.0/Tether2.0/Program.cs#L127-L146). SQL injection is prevented by using injected parameters instead of using raw query in every repository file in the .NET backend. HTTPS and SSL is enforced using Let's Encrypt and Certbot. HTTP is redirected to HTTPS [here](./Tether2.0/Tether2.0/Program.cs#L324)
+
+7. design elements that make the application scalable
+
+* The best examples of scalability in this application is the overall design pattern and dependency injection in the backend. The design pattern includes separating responsibilities into folders such as services and repositories that can be seen in both the frontend and backend. Dependency injection allows new services to be easily implemented and used in the .NET backend.
+
+8. a user-friendly, functional GUI
+
+* The best demonstration for having a user-friendly and functional GUI is the fact that this application is a SPA that conditionally renders most of its content.
+
+* The navigation is easily seen and interactable from anywhere in the app. [See navigation](./TetherClient/tether_client/src/pages/Layout.jsx)
+
+* Most functions in the frontend feature state management such as error and loading states. [See an example of state management](./TetherClient/tether_client/src/components/Login.jsx)
+
+* Before content is loaded, a loading spinner is visible indicating that content is being loaded. [See loading spinner component](./TetherClient/tether_client/src/components/LogoLoadingSpinner.jsx)
