@@ -44,3 +44,31 @@
 * Most functions in the frontend feature state management such as error and loading states. [See an example of state management](./TetherClient/tether_client/src/components/Login.jsx)
 
 * Before content is loaded, a loading spinner is visible indicating that content is being loaded. [See loading spinner component](./TetherClient/tether_client/src/components/LogoLoadingSpinner.jsx)
+
+## Section C
+
+1. a design document including a class diagram and design diagram
+
+* The class diagram was created using plantUML. The [TetherModelsClassDiagram.puml](./TetherModelsClassDiagram.puml) file uses simple UML class diagram syntax to map the relationships and properties of each core class used in Tether. It was exported to generate an svg image as shown below.
+
+![Class Diagram](./diagrams/TetherModelsClassDiagram.svg)
+
+* The design diagrams were created using Figma because creating a design document is a lot more challenging than a class document. Multiple Figma diagrams illustrate Tether's complex design.
+
+* A high-level design diagram illustrating the general flow of Tether's technology stack.
+
+![High-Level Diagram](./diagrams/High_Level.png)
+
+* A diagram showing the way Tether authenticates users.
+
+![Auth-Flow Diagram](./diagrams/Auth_Flow.png)
+
+* A diagram showing the way Tether's .NET server uses SignalR to handle real-time chat messaging and state.
+
+![SignalR Diagram](./diagrams/SignalR_Messaging.png)
+
+* A diagram showing how the simple-peer WebRTC server allows users to engage in real-time voice and video chat.
+
+![WebRTC simple-peer diagram](./diagrams/Video.png)
+
+2. a link to where the web app is hosted with HTML code (if applicable)

@@ -1,0 +1,203 @@
+@startuml TetherModelsClassDiagram
+
+!define LIGHTBLUE #a2e8dd
+!define LIGHTGREEN #4a6b5a
+!define EMERALD #32de8a
+!define MEDIUMBLUE #779cab
+!define SLATEGRAY #627c85
+
+skinparam class {
+    BackgroundColor LIGHTBLUE
+    BorderColor LIGHTGREEN
+    ArrowColor EMERALD
+    FontSize 9
+    FontColor black
+}
+
+skinparam package {
+    BackgroundColor LIGHTGREEN
+    BorderColor EMERALD
+    FontStyle bold
+    FontColor white
+}
+
+skinparam note {
+    BackgroundColor MEDIUMBLUE
+    BorderColor LIGHTGREEN
+    FontColor white
+}
+
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+
+title Tether Application - Model Classes Diagram
+
+class Account {
+    +int Id
+    +string Name
+    +string Email
+    +string Username
+    +string Birthday
+    +string Password
+    +string ProfilePictureUrl
+}
+
+together {
+    class Friendship {
+        +int Id
+        +int User_one_id
+        +int User_two_id
+    }
+
+    class FriendRequest {
+        +int Id
+        +int Sender_id
+        +int Receiver_id
+        +string Status
+    }
+}
+
+together {
+    class ServerMember {
+        +int Id
+        +int UserId
+        +int ServerId
+        +bool IsAdmin
+        +bool IsModerator
+        +DateTime JoinDate
+    }
+
+    class Server {
+        +int Id
+        +string Name
+        +bool InviteOnly
+        +string HeroImgUrl
+        +string IconImgUrl
+    }
+
+    class GroupChatMember {
+        +int Id
+        +int User_id
+        +int Group_chat_id
+    }
+}
+
+package "Communication Channels" {
+    class DirectMessageThread {
+        +int Id
+        +int UserOneId
+        +int UserTwoId
+    }
+
+    class GroupChat {
+        +int Id
+        +string Name
+    }
+
+    class Channel {
+        +int Id
+        +int Server_id
+        +string Name
+        +bool IsPrivate
+        +string Type
+    }
+}
+
+package "Messages" {
+    class DirectMessage {
+        +int Id
+        +int ThreadId
+        +int SenderId
+        +string Content
+        +string EmbedUrl
+        +string EmbedType
+        +string EmbedTitle
+        +DateTime SentAt
+    }
+
+    class GroupMessage {
+        +int Id
+        +int SenderId
+        +int GroupChatId
+        +string Content
+        +string EmbedUrl
+        +string EmbedType
+        +string EmbedTitle
+        +DateTime SentAt
+    }
+
+    class ChannelMessage {
+        +int Id
+        +int ChannelId
+        +int SenderId
+        +string Content
+        +string EmbedUrl
+        +string EmbedType
+        +string EmbedTitle
+        +DateTime SentAt
+    }
+}
+
+package "Authentication & Requests" {
+    class LoginRequest {
+        +string Username
+        +string Password
+    }
+
+    class AuthenticationResponse {
+        +Account Account
+        +string Token
+        +DateTime ExpiresAt
+    }
+}
+
+package "Reporting System" {
+    class UserActivityReport {
+        +string Title
+        +DateTime GeneratedAt
+        +string ServerName
+        +int ServerId
+        +int TotalUsers
+        +List<UserActivityRow> Data
+    }
+
+    class UserActivityRow {
+        +string Username
+        +int MessagesSent
+        +DateTime JoinDate
+    }
+}
+
+Account -[hidden]down-> "Communication Channels"
+"Communication Channels" -[hidden]right-> "Messages"
+Account -[hidden]down-> "Authentication & Requests"
+"Authentication & Requests" -[hidden]right-> "Reporting System"
+
+Account ||--o{ Friendship : "user has friendships"
+Account ||--o{ FriendRequest : "user sends/receives requests"
+
+Account ||--o{ ServerMember : "user belongs to servers"
+Server ||--o{ ServerMember : "server has members"
+Account ||--o{ GroupChatMember : "user joins groups"
+
+Server ||--o{ Channel : "server contains channels"
+Channel ||--o{ ChannelMessage : "channel contains messages"
+
+DirectMessageThread ||--o{ DirectMessage : "thread contains messages"
+Account ||--o{ DirectMessageThread : "user in DM threads"
+
+GroupChat ||--o{ GroupChatMember : "group has members"
+GroupChat ||--o{ GroupMessage : "group contains messages"
+
+Account ||--o{ DirectMessage : "user sends direct messages"
+Account ||--o{ GroupMessage : "user sends group messages"
+Account ||--o{ ChannelMessage : "user sends channel messages"
+
+UserActivityReport ||--o{ UserActivityRow : "report contains user data"
+Server ||--o{ UserActivityReport : "server generates reports"
+
+LoginRequest ..> Account : "authenticates"
+AuthenticationResponse ..> Account : "returns"
+
+@enduml

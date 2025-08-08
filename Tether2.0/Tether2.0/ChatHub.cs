@@ -175,13 +175,13 @@ namespace Tether2._0.Hubs
             // Get all users currently in the voice channel
             var usersInChannel = _voiceChannelUsers[voiceChannelId].ToList();
 
-            // Get user account information for richer frontend display
+            // Get user account information for frontend display
             var userAccounts = _accountsService.GetUsersByIds(usersInChannel);
 
             // Get server ID for this voice channel
             var serverId = _channelsService.GetServerIdFromChannelId(voiceChannelId);
 
-            // Create enriched voice channel update data
+            // Create voice channel update data
             var voiceChannelUpdate = new
             {
                 VoiceChannelId = voiceChannelId,

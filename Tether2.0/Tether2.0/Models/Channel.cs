@@ -8,6 +8,4 @@
         public bool IsPrivate { get; set; }
         public string Type { get; set; } = "text"; // Default to text, can be "text" or "voice"
     }
-
-    // Note: Voice channel state and user models are now managed by the WebRTC server
 }
