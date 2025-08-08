@@ -78,3 +78,7 @@
 3. link to the GitLab repository of the code including the version included in this submission
 
 * A link to the repository [here](https://gitlab.com/wgu-gitlab-environment/student-repos/nathan.moehlmann/d424-software-engineering-capstone/-/tree/working?ref_type=heads)
+
+4. user guide for setting up and running the application for maintenance purposes
+
+* The guide for setup and maintenance of the Tether application can be found [here](./SETUP&MAINTENANCE.md) or within the same directory as this file.
