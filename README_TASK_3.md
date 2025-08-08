@@ -82,3 +82,6 @@
 4. user guide for setting up and running the application for maintenance purposes
 
 * The guide for setup and maintenance of the Tether application can be found [here](./SETUP&MAINTENANCE.md) or within the same directory as this file.
+
+5. user guide for running the application from a user perspective
+
