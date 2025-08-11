@@ -100,17 +100,17 @@ The tests I made are a combination of unit and integration tests. The unit tests
 
 * The following are screenshots of the AccountTests unit tests functions.
 
-![get_account](image-1.png)
+![get_account](./screenshots/image-1.png)
 
-![authenticate_account](image-2.png)
+![authenticate_account](./screenshots/image-2.png)
 
-![create_account](image-3.png)
+![create_account](./screenshots/image-3.png)
 
-![delete_account](image-4.png)
+![delete_account](./screenshots/image-4.png)
 
-![update_account](image-5.png)
+![update_account](./screenshots/image-5.png)
 
-![get_current_user](image-6.png)
+![get_current_user](./screenshots/image-6.png)
 
 2. unit test scripts.
 
@@ -122,7 +122,7 @@ The tests I made are a combination of unit and integration tests. The unit tests
 
 * Below is a screenshot of the results ran through the Visual Studio Test Explorer.
 
-![test_results](image-7.png)
+![test_results](./screenshots/image-7.png)
 
 4. summaries of changes resulting from completed tests
 
@@ -130,18 +130,18 @@ The tests I made are a combination of unit and integration tests. The unit tests
 
 * One of the problems I came across when testing was the lack of clean up after completion. When testing repeatedly, many test accounts, servers, and the like would be left cluttering up the database. I fixed this by adding a "finally" function block at the end of the "try, catch" statement that cleans up all the tests. Below is a screenshot of the CleanupAsync function reused in most the tests within the finally code block.
 
-![cleanup_function](image-8.png)
+![cleanup_function](./screenshots/image-8.png)
 
 * Another issue I noticed when testing was authorization not being provided properly, or not being required when appropriate. Every test extends from the [BaseTestClass](./Tether2.0/TetherServerTests/BaseTestClass.cs) which provides reusable methods. A few of these methods provide authenticated accounts which can be seen in the following screenshots.
 
 <b>CreateAuthenticatedUser:</b> This method uses helper functions to return an authenticated users id and bearer token.
 
-![create_auth_user](image-9.png)
+![create_auth_user](./screenshots/image-9.png)
 
 <b>CreateAccount:</b> This method is a helper method that creates an account.
 
-![create_account](image-10.png)
+![create_account](./screenshots/image-10.png)
 
 <b>Authenticate:</b> This method is a helper method that returns the bearer token for a user. This is necessary for making protected requests like creating a server.
 
-![auth](image-11.png)
+![auth](./screenshots/image-11.png)
