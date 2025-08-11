@@ -1,4 +1,3 @@
-/* Shared Logo Loading Spinner Component */
 .logo-loading-container {
   display: flex;
   flex-direction: column;
@@ -15,12 +14,13 @@
 }
 
 .logo-loading-text {
-  color: #99aab5;
+  color: var(--text-secondary);
   font-size: 14px;
   font-style: italic;
   text-align: center;
 }
 
+/* Enhanced rolling animation */
 @keyframes rollLeftRight {
   0% {
     transform: translateX(-20px) rotate(0deg);
@@ -50,6 +50,7 @@
   height: 80px;
 }
 
+/* Layout variants */
 .logo-loading-container.inline {
   flex-direction: row;
   padding: 10px;

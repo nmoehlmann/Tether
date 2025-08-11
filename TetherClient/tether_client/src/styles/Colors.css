@@ -1,59 +1,63 @@
 :root {
-  /* Discord-like Dark Theme Colors */
-  
   /* Primary Background Colors */
-  --bg-primary: #36393f;           /* Main content background */
-  --bg-secondary: #2f3136;        /* Channel sidebar background */
-  --bg-tertiary: #202225;         /* Server sidebar background */
-  --bg-quaternary: #18191c;       /* Darker elements */
+  --bg-primary: #36393f;
+  --bg-secondary: #2f3136;
+  --bg-tertiary: #202225;
+  --bg-quaternary: #18191c;
   
-  /* Interactive Colors */
-  --bg-hover: #393c43;            /* Hover state */
-  --bg-active: #404249;           /* Active/selected state */
-  --bg-modifier: #4f545c;         /* Modifiers, dividers */
+  /* Interactive States */
+  --bg-hover: #393c43;
+  --bg-active: #404249;
+  --bg-modifier: #4f545c;
   
   /* Text Colors */
-  --text-primary: #dcddde;         /* Primary text */
-  --text-secondary: #96989d;       /* Secondary text */
-  --text-muted: #72767d;           /* Muted text */
-  --text-white: #ffffff;           /* Pure white text */
+  --text-primary: #dcddde;
+  --text-secondary: #96989d;
+  --text-muted: #72767d;
+  --text-white: #ffffff;
   
   /* Brand Colors */
-  --brand-primary: #5865f2;        /* Discord blue */
-  --brand-primary-hover: #4752c4;  /* Discord blue hover */
-  --brand-success: #57f287;        /* Green */
-  --brand-warning: #fee75c;        /* Yellow */
-  --brand-danger: #ed4245;         /* Red */
+  --brand-primary: #5865f2;
+  --brand-primary-hover: #4752c4;
+  --brand-success: #57f287;
+  --brand-warning: #fee75c;
+  --brand-danger: #ed4245;
   
   /* Border Colors */
-  --border-primary: #202225;       /* Main borders */
-  --border-secondary: #36393f;     /* Secondary borders */
+  --border-primary: #202225;
+  --border-secondary: #36393f;
   
-  /* Status Colors */
-  --status-online: #23a559;        /* Online green */
-  --status-idle: #f0b232;          /* Idle yellow */
-  --status-dnd: #f23f43;           /* Do not disturb red */
-  --status-offline: #80848e;       /* Offline gray */
+  /* Status Indicators */
+  --status-online: #23a559;
+  --status-idle: #f0b232;
+  --status-dnd: #f23f43;
+  --status-offline: #80848e;
   
-  /* Scrollbar Colors */
+  /* Scrollbar */
   --scrollbar-track: #2e3338;
   --scrollbar-thumb: #202225;
   --scrollbar-thumb-hover: #1a1b1e;
   
-  /* Additional UI Colors */
-  --primary-color: #5865f2;
-  --primary-color-hover: #4752c4;
-  --primary-color-light: #7983f5;
-  --secondary-color: #4f545c;
-  --accent-color: #00d4aa;
-  --danger-color: #ed4245;
+  /* Legacy Support - Consolidated aliases */
+  --accent-color: var(--brand-primary);
+  --accent-primary: var(--brand-primary);
+  --danger-color: var(--brand-danger);
   --danger-color-hover: #c53030;
-  --warning-color: #fee75c;
-  --text-color: #dcddde;
-  --text-color-muted: #96989d;
-  --border-color: #202225;
-  --input-background: #36393f;
-  --card-background: #2f3136;
+  --warning-color: var(--brand-warning);
+  --primary-color: var(--brand-primary);
+  --primary-color-hover: var(--brand-primary-hover);
+  --secondary-color: var(--bg-modifier);
+  --text-color: var(--text-primary);
+  --text-color-muted: var(--text-secondary);
+  --border-color: var(--border-primary);
+  --input-background: var(--bg-primary);
+  --card-background: var(--bg-secondary);
+  --background-primary: var(--bg-primary);
+  --background-secondary: var(--bg-secondary);
+  --background-tertiary: var(--bg-tertiary);
+  --background-modifier-accent: var(--bg-modifier);
+  --hover-color: var(--bg-hover);
+  --error-bg: rgba(237, 66, 69, 0.1);
 }
 
 /* Light theme alternative (optional) */

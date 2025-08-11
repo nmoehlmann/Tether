@@ -285,11 +285,25 @@
   color: var(--danger-color);
 }
 
-/* Responsive design */
+/* Responsive design - Mobile-first approach */
 @media (max-width: 768px) {
   .server-browser-modal {
-    width: 95vw;
-    height: 90vh;
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    max-width: none;
+    max-height: none;
+  }
+  
+  .modal-header {
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  
+  .modal-header h2 {
+    font-size: 20px;
   }
   
   .servers-grid {
@@ -299,11 +313,48 @@
   }
 
   .server-card {
-    height: 240px;
+    height: 200px;
+  }
+  
+  .server-card-content {
+    padding: 14px;
+  }
+  
+  .server-avatar {
+    width: 45px;
+    height: 45px;
+    font-size: 18px;
+  }
+  
+  .server-name {
+    font-size: 15px;
+  }
+  
+  .server-description {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  
+  .join-button {
+    padding: 8px 16px;
+    font-size: 13px;
   }
 }
 
 @media (max-width: 480px) {
+  .modal-header {
+    padding: 12px 16px;
+  }
+  
+  .modal-header h2 {
+    font-size: 18px;
+  }
+  
+  .close-button {
+    font-size: 20px;
+    padding: 8px;
+  }
+  
   .servers-grid {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -311,7 +362,8 @@
   }
   
   .server-card {
-    height: 220px;
+    height: auto;
+    min-height: 180px;
   }
 
   .server-card-content {
@@ -321,10 +373,62 @@
   .server-avatar {
     width: 40px;
     height: 40px;
-    font-size: 20px;
+    font-size: 16px;
   }
 
   .server-name {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  
+  .server-description {
+    font-size: 11px;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  
+  .server-stats {
+    font-size: 10px;
+    margin-bottom: 10px;
+  }
+  
+  .join-button {
+    padding: 10px 16px;
+    font-size: 12px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .modal-header {
+    padding: 10px 12px;
+  }
+  
+  .modal-header h2 {
     font-size: 16px;
+  }
+  
+  .servers-grid {
+    gap: 10px;
+    padding: 10px;
+  }
+  
+  .server-card-content {
+    padding: 10px;
+  }
+  
+  .server-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  
+  .server-name {
+    font-size: 13px;
+  }
+  
+  .join-button {
+    padding: 8px 12px;
+    font-size: 11px;
   }
 }

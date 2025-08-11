@@ -31,7 +31,7 @@ const AudioParticipantsList = ({
       <div className="audio-participant">
         <UserAvatar 
           user={currentUser} 
-          size="small"           
+          size="large"           
           showStatus={false}     
         />
         <span className="participant-name">

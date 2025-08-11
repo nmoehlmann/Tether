@@ -1,4 +1,3 @@
-/* User Avatar Component Styles */
 .user-avatar {
   position: relative;
   border-radius: 50%;
@@ -6,9 +5,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--background-tertiary);
-  border: 2px solid var(--border-color);
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-primary);
   flex-shrink: 0;
+  transition: all 0.2s ease;
 }
 
 /* Size variants */
@@ -36,7 +36,6 @@
   font-size: 2rem;
 }
 
-/* Image styles */
 .user-avatar-image {
   width: 100%;
   height: 100%;
@@ -44,7 +43,6 @@
   display: block;
 }
 
-/* Placeholder styles */
 .user-avatar-placeholder {
   width: 100%;
   height: 100%;
@@ -53,7 +51,7 @@
   justify-content: center;
   color: var(--text-secondary);
   font-weight: 600;
-  background: var(--background-modifier-accent);
+  background: var(--bg-modifier);
 }
 
 /* Status indicator */
@@ -64,37 +62,34 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--background-primary);
+  border: 2px solid var(--bg-primary);
 }
 
 .user-avatar-status.online {
-  background: #23a559;
+  background: var(--status-online);
 }
 
 .user-avatar-status.idle {
-  background: #f0b132;
+  background: var(--status-idle);
 }
 
 .user-avatar-status.dnd {
-  background: #f23f42;
+  background: var(--status-dnd);
 }
 
 .user-avatar-status.offline {
-  background: #80848e;
+  background: var(--status-offline);
 }
 
-/* Clickable state */
 .user-avatar-clickable {
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .user-avatar-clickable:hover {
-  border-color: var(--accent-color);
+  border-color: var(--brand-primary);
   transform: scale(1.05);
 }
 
-/* Integration with existing profile icon styles */
 .profile-avatar {
   width: 100%;
   height: 100%;
@@ -110,6 +105,6 @@
   justify-content: center;
   color: var(--text-secondary);
   font-weight: 600;
-  background: var(--background-modifier-accent);
+  background: var(--bg-modifier);
   border-radius: 50%;
 }

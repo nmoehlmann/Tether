@@ -6,6 +6,6 @@ export default class Account {
         this.username = data.username || data.Username
         this.birthday = data.birthday
         this.password = data.password
-        this.profilePictureUrl = data.profilePictureUrl || data.profile_picture_url
+        this.profilePictureUrl = data.profilePictureUrl
     }
 }

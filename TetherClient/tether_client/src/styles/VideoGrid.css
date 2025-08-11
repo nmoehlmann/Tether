@@ -1,12 +1,12 @@
-/* VideoGrid.css - Clean Simple Layout */
 .video-grid {
   display: grid;
-  gap: 15px;
+  gap: 10px;
   width: 100%;
   height: 100%;
   padding: 20px;
-  background: #1e1e1e;
+  background: var(--bg-quaternary);
   border-radius: 8px;
+  place-items: center;
 }
 
 .video-grid-empty {
@@ -14,93 +14,190 @@
   align-items: center;
   justify-content: center;
   height: 200px;
-  background: #2a2a2a;
+  background: var(--bg-tertiary);
   border-radius: 8px;
-  color: #999;
+  color: var(--text-muted);
+  font-size: 16px;
 }
 
-/* Grid layouts */
+/* Dynamic grid layouts based on participant count */
 .video-grid.participants-1 {
   grid-template-columns: 1fr;
 }
 
 .video-grid.participants-2 {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .video-grid.participants-3,
 .video-grid.participants-4 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
 }
 
 .video-grid.participants-5,
 .video-grid.participants-6 {
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
 }
 
-/* Video participant styles */
-.video-participant {
+/* Video participant container */
+.video-grid .video-participant {
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-  background: #2a2a2a;
-  min-height: 200px;
+  background: var(--bg-tertiary);
+  aspect-ratio: 16/9;
+  min-height: 400px;
+  max-height: 400px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 2px solid var(--border-primary);
+  transition: border-color 0.2s ease;
 }
 
-.video-element {
+.video-grid .video-participant:hover {
+  border-color: var(--brand-primary);
+}
+
+.video-grid .video-element {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
-.no-video-placeholder {
+/* Audio-only state */
+.video-grid .no-video-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  background: #3a3a3a;
+  background: var(--bg-secondary);
 }
 
-.no-video-placeholder .avatar {
+.video-grid .no-video-placeholder .avatar {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #5865f2;
+  background: var(--brand-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
   font-weight: bold;
-  color: white;
+  color: var(--text-white);
+  border: 3px solid var(--border-primary);
 }
 
-/* Only apply to participant names within video grid */
-.video-grid .video-participant .participant-name {
+/* Participant name overlay */
+.video-grid .participant-name {
   position: absolute;
   bottom: 8px;
   left: 8px;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text-white);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
-  /* Ensure it stays within the video participant container */
   max-width: calc(100% - 16px);
+  backdrop-filter: blur(4px);
   z-index: 2;
 }
 
-.local-video {
-  border: 2px solid #5865f2;
+/* Video state indicators */
+.video-grid .local-video {
+  border: 2px solid var(--brand-primary);
 }
 
-.remote-video {
-  border: 2px solid #43b581;
+.video-grid .remote-video {
+  border: 2px solid var(--brand-success);
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 768px) {
+  .video-grid {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  /* Force single column layout on mobile for better visibility */
+  .video-grid.participants-1,
+  .video-grid.participants-2,
+  .video-grid.participants-3,
+  .video-grid.participants-4,
+  .video-grid.participants-5,
+  .video-grid.participants-6 {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .video-grid .video-participant {
+    min-height: 250px;
+    max-height: 300px;
+    aspect-ratio: 16/9;
+  }
+
+  .video-grid .no-video-placeholder .avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+  }
+
+  .video-grid .participant-name {
+    font-size: 11px;
+    padding: 3px 6px;
+    bottom: 6px;
+    left: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .video-grid {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .video-grid .video-participant {
+    min-height: 200px;
+    max-height: 220px;
+  }
+
+  .video-grid .no-video-placeholder .avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    border: 2px solid var(--border-primary);
+  }
+
+  .video-grid .participant-name {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+
+  .video-grid-empty {
+    height: 150px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .video-grid {
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .video-grid .video-participant {
+    min-height: 180px;
+    max-height: 200px;
+  }
+
+  .video-grid .no-video-placeholder .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
 }

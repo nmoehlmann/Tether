@@ -1,4 +1,3 @@
-/* AudioParticipantsList.css */
 .audio-participants {
   display: flex;
   flex-wrap: wrap;
@@ -16,25 +15,32 @@
   background: rgba(74, 85, 104, 0.3);
   border-radius: 12px;
   min-width: 120px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.audio-participant:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .participant-avatar {
   width: 60px;
   height: 60px;
-  background: #4a5568;
+  background: var(--bg-modifier);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24px;
   font-weight: bold;
-  color: white;
+  color: var(--text-white);
+  border: 2px solid var(--border-primary);
 }
 
 .participant-name {
   font-size: 14px;
   font-weight: 500;
-  color: white;
+  color: var(--text-white);
   text-align: center;
 }
 

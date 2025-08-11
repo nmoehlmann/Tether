@@ -10,7 +10,7 @@ import { fileUploadService } from '../services/FileUploadService';
  * ServerSidebar - Vertical list of servers and navigation controls
  * Shows home button, user's servers, and create/browse server options
  */
-const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, onRefreshServers }) => {
+const ServerSidebar = ({ selectedServer, onServerSelect, currentUser, servers, onRefreshServers, isMobile = false }) => {
   const [isCreateServerModalOpen, setIsCreateServerModalOpen] = useState(false);
   const [isServerBrowserModalOpen, setIsServerBrowserModalOpen] = useState(false);
 

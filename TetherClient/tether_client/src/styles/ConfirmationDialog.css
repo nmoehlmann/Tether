@@ -1,15 +1,11 @@
-/* Confirmation Dialog Styles */
 .confirmation-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: rgba(0, 0, 0, 0.8);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000; /* Higher than friends modal */
+  z-index: 2000;
   backdrop-filter: blur(4px);
 }
 
@@ -38,7 +34,7 @@
 .confirmation-header {
   display: flex;
   align-items: center;
-  padding: 24px 24px 16px 24px;
+  padding: 24px 24px 16px;
   gap: 12px;
 }
 
@@ -51,21 +47,25 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  border: 2px solid;
 }
 
 .confirmation-icon.danger {
   background: rgba(240, 71, 71, 0.1);
-  border: 2px solid #f04747;
+  border-color: var(--brand-danger);
+  color: var(--brand-danger);
 }
 
 .confirmation-icon.warning {
   background: rgba(255, 193, 7, 0.1);
-  border: 2px solid #ffc107;
+  border-color: var(--brand-warning);
+  color: var(--brand-warning);
 }
 
 .confirmation-icon.info {
-  background: rgba(52, 152, 219, 0.1);
-  border: 2px solid #3498db;
+  background: rgba(88, 101, 242, 0.1);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
 }
 
 .confirmation-title {
@@ -76,7 +76,7 @@
 }
 
 .confirmation-body {
-  padding: 0 24px 24px 24px;
+  padding: 0 24px 24px;
 }
 
 .confirmation-message {
@@ -89,7 +89,7 @@
 .confirmation-actions {
   display: flex;
   gap: 12px;
-  padding: 16px 24px 24px 24px;
+  padding: 16px 24px 24px;
   justify-content: flex-end;
 }
 
@@ -98,47 +98,41 @@
   border-radius: 6px;
   border: none;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 80px;
 }
 
-.cancel-button {
-  background: transparent;
-  color: var(--text-secondary);
+.confirmation-button.primary {
+  background: var(--brand-primary);
+  color: var(--text-white);
+}
+
+.confirmation-button.primary:hover {
+  background: var(--brand-primary-hover);
+  transform: translateY(-1px);
+}
+
+.confirmation-button.danger {
+  background: var(--brand-danger);
+  color: var(--text-white);
+}
+
+.confirmation-button.danger:hover {
+  background: #c53030;
+  transform: translateY(-1px);
+}
+
+.confirmation-button.secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
   border: 1px solid var(--border-primary);
 }
 
-.cancel-button:hover {
+.confirmation-button.secondary:hover {
   background: var(--bg-hover);
-  color: var(--text-primary);
-  border-color: var(--text-secondary);
-}
-
-.confirm-button.danger {
-  background: #f04747;
-  color: white;
-}
-
-.confirm-button.danger:hover {
-  background: #d73838;
   transform: translateY(-1px);
-}
-
-.confirm-button.warning {
-  background: #ffc107;
-  color: #212529;
-}
-
-.confirm-button.warning:hover {
-  background: #e0a800;
-  transform: translateY(-1px);
-}
-
-.confirm-button.info {
-  background: #3498db;
-  color: white;
 }
 
 .confirm-button.info:hover {

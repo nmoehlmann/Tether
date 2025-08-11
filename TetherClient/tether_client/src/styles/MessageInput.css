@@ -1,9 +1,8 @@
-/* Message Input Styles */
 .message-input-container {
   background: var(--bg-primary);
   border-top: 1px solid var(--border-primary);
   padding: 16px 20px;
-  flex-shrink: 0; /* Prevent shrinking */
+  flex-shrink: 0;
 }
 
 .message-input-form {
@@ -17,11 +16,12 @@
   border: 1px solid var(--border-primary);
   border-radius: 8px;
   padding: 4px;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .message-input-wrapper:focus-within {
-  border-color: var(--accent-primary);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2);
 }
 
 .message-input {
@@ -34,6 +34,7 @@
   padding: 12px 16px;
   resize: none;
   font-family: inherit;
+  line-height: 1.4;
 }
 
 .message-input::placeholder {
@@ -45,28 +46,60 @@
   cursor: not-allowed;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Mobile responsiveness */
+/* Mobile adjustments - Enhanced */
 @media (max-width: 768px) {
   .message-input-container {
     padding: 12px 16px;
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
+  }
+  
+  .message-input-wrapper {
+    border-radius: 12px;
+    padding: 6px;
   }
   
   .message-input {
     font-size: 16px; /* Prevents zoom on iOS */
+    padding: 10px 14px;
+    min-height: 40px;
   }
 }
 
-/* Focus styles for accessibility */
-.message-input:focus {
-  outline: none;
+@media (max-width: 480px) {
+  .message-input-container {
+    padding: 10px 12px;
+  }
+  
+  .message-input-wrapper {
+    border-radius: 20px;
+    padding: 4px;
+  }
+  
+  .message-input {
+    padding: 8px 12px;
+    font-size: 15px;
+    min-height: 36px;
+  }
+  
+  .message-input::placeholder {
+    font-size: 14px;
+  }
 }
 
-.send-button:focus {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+@media (max-width: 360px) {
+  .message-input-container {
+    padding: 8px 10px;
+  }
+  
+  .message-input {
+    padding: 6px 10px;
+    font-size: 14px;
+    min-height: 32px;
+  }
+  
+  .message-input::placeholder {
+    font-size: 13px;
+  }
 }

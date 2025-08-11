@@ -1,5 +1,5 @@
 import React, { useState, useEffect, forwardRef } from 'react'
-import { HiSpeakerWave, HiMicrophone, HiChatBubbleLeft, HiUsers, HiPlus, HiXMark, HiMagnifyingGlass, HiTrash, HiPencilSquare } from 'react-icons/hi2'
+import { HiSpeakerWave, HiUsers, HiMicrophone, HiChatBubbleLeft, HiPlus, HiXMark, HiMagnifyingGlass, HiTrash, HiPencilSquare } from 'react-icons/hi2'
 import { HiOutlineMicrophone } from 'react-icons/hi'
 import '../styles/ChannelSidebar.css'
 import { channelsService } from '../services/ChannelsService'
@@ -36,7 +36,10 @@ const ChannelSidebar = forwardRef(({
   directMessages,
   setDirectMessages,
   groupChats,
-  setGroupChats
+  setGroupChats,
+  isMobile = false,
+  mobileView = 'servers',
+  onMobileBack
 }, ref) => {
   const [channels, setChannels] = useState([])
   const [voiceChannels, setVoiceChannels] = useState([])
@@ -117,10 +120,13 @@ const ChannelSidebar = forwardRef(({
         console.log(`[ChannelSidebar] Adding current user to participants for channel ${channelId}`)
         uniqueParticipantsArray.push({
           userId: currentUser.id,
+          id: currentUser.id,
           socketId: 'local', // Use 'local' for current user
           userName: currentUser.username,
           displayName: currentUser.displayName,
           username: currentUser.username,
+          name: currentUser.displayName || currentUser.username,
+          profilePictureUrl: currentUser.profilePictureUrl,
           voiceChannelId: channelId,
           channelId: channelId,
           isMuted: false // Default to unmuted
@@ -323,31 +329,44 @@ const ChannelSidebar = forwardRef(({
     <>
       <div className="channel-category">
         <div className="category-header">Direct Messages</div>
-        {directMessages.map(dm => {
-          const displayName = dm.otherParticipant?.displayName || dm.otherParticipant?.username || 'Unknown User';
-          
-          return (
-            <div
-              key={`dm-${dm.id}`}
-              className={`channel-item ${selectedChannel === `dm-${dm.id}` ? 'selected' : ''}`}
-              onClick={() => onChannelSelect(`dm-${dm.id}`)}
-            >
-              <span className="channel-icon"><HiChatBubbleLeft /></span>
-              <span className="channel-name">{displayName}</span>
-              <OnlineIndicator 
-                userId={dm.otherParticipant?.id} 
-                onlineUsers={onlineUsers} 
-                showText={false} 
-              />
-            </div>
-          );
-        })}
+        {directMessages.length === 0 ? (
+          <div className="empty-state">
+            <span className="empty-state-text">No direct messages yet</span>
+            <span className="empty-state-hint">Use the Friends button above to start conversations</span>
+          </div>
+        ) : (
+          directMessages.map(dm => {
+            const displayName = dm.otherParticipant?.displayName || dm.otherParticipant?.username || 'Unknown User';
+            
+            return (
+              <div
+                key={`dm-${dm.id}`}
+                className={`channel-item ${selectedChannel === `dm-${dm.id}` ? 'selected' : ''}`}
+                onClick={() => onChannelSelect(`dm-${dm.id}`)}
+              >
+                <span className="channel-icon"><HiChatBubbleLeft /></span>
+                <span className="channel-name">{displayName}</span>
+                <OnlineIndicator 
+                  userId={dm.otherParticipant?.id} 
+                  onlineUsers={onlineUsers} 
+                  showText={false} 
+                />
+              </div>
+            );
+          })
+        )}
       </div>
       <div className="channel-category">
         <div className="category-header">Group Chats</div>
-        {groupChats.map(gc => (
-          <div key={`gc-${gc.id}`} className="channel-item-container">
-            <div
+        {groupChats.length === 0 ? (
+          <div className="empty-state">
+            <span className="empty-state-text">No group chats yet</span>
+            <span className="empty-state-hint">Create or browse group chats below</span>
+          </div>
+        ) : (
+          groupChats.map(gc => (
+            <div key={`gc-${gc.id}`} className="channel-item-container">
+              <div
               className={`channel-item ${selectedChannel === `gc-${gc.id}` ? 'selected' : ''}`}
               onClick={() => onChannelSelect(`gc-${gc.id}`)}
             >
@@ -365,7 +384,7 @@ const ChannelSidebar = forwardRef(({
               <HiXMark />
             </button>
           </div>
-        ))}
+        )))}
         
         {/* Group Chat Actions */}
         <div className="channel-actions">
@@ -464,7 +483,7 @@ const ChannelSidebar = forwardRef(({
                     )}
                   </div>
                   
-                  {/* Voice channel participants - FRESH START */}
+                  {/* Voice channel participants, finally fixed */}
                   {shouldShowParticipants && (
                     <div className="voice-participants-list">
                       {participants.map(user => {
@@ -521,6 +540,22 @@ const ChannelSidebar = forwardRef(({
 
   return (
     <div className="channel-sidebar">
+      {/* Mobile back button - only show when a channel/DM is selected */}
+      {isMobile && mobileView === 'channels' && selectedChannel && (
+        <div className="mobile-header">
+          <button 
+            className="mobile-back-button"
+            onClick={onMobileBack}
+            title="Back to channels"
+          >
+            ← Back
+          </button>
+          <div className="mobile-header-title">
+            {selectedServer === 'home' ? 'Home' : getServerName()}
+          </div>
+        </div>
+      )}
+      
       <div className="server-header">
         {selectedServer !== 'home' && getCurrentServer() && (
           <div className="server-hero-container">

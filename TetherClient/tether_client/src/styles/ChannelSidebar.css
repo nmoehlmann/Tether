@@ -1,4 +1,3 @@
-/* ChannelSidebar Component Styles */
 .channel-sidebar {
   width: 320px;
   background: var(--bg-secondary);
@@ -6,6 +5,7 @@
   flex-direction: column;
 }
 
+/* Server Header */
 .server-header {
   border-bottom: 1px solid var(--border-primary);
   font-weight: 600;
@@ -19,16 +19,11 @@
   position: relative;
   min-height: 120px;
   overflow: hidden;
-  z-index: 0;
 }
 
 .server-hero-image {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
+  inset: 0;
 }
 
 .server-hero-image img {
@@ -51,7 +46,7 @@
 
 .server-header-content .server-name {
   flex: 1;
-  color: white;
+  color: var(--text-white);
   text-shadow: 0 2px 4px rgba(0,0,0,0.9);
   font-weight: 700;
   font-size: 22px;
@@ -60,7 +55,7 @@
 .edit-server-button {
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
+  color: var(--text-white);
   font-size: 14px;
   cursor: pointer;
   padding: 6px 8px;
@@ -74,10 +69,6 @@
 .edit-server-button:hover {
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.3);
-}
-
-.server-name {
-  flex: 1;
 }
 
 .channel-sidebar-footer {
@@ -98,6 +89,27 @@
   line-height: 1;
   width: 100%;
   display: flex;
+}
+
+/* Footer and Actions */
+.channel-sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-primary);
+  background: var(--bg-tertiary);
+}
+
+.leave-server-button {
+  background: none;
+  border: 1px solid var(--border-primary);
+  color: var(--brand-danger);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  line-height: 1;
+  width: 100%;
+  display: flex;
   align-items: center;
   gap: 8px;
   justify-content: center;
@@ -105,14 +117,16 @@
 
 .leave-server-button:hover {
   background: var(--error-bg);
-  color: #f04747;
-  border-color: #f04747;
+  color: var(--brand-danger);
+  border-color: var(--brand-danger);
 }
 
+/* Channel List */
 .channel-list {
   flex: 1;
   padding: 16px 8px;
   overflow-y: auto;
+  min-height: 0; /* allow flex item to shrink below content size */
 }
 
 .channel-category {
@@ -128,6 +142,7 @@
   letter-spacing: 0.02em;
 }
 
+/* Channel Items */
 .channel-item {
   padding: 6px 8px;
   margin: 1px 0;
@@ -147,6 +162,28 @@
   cursor: pointer;
 }
 
+.channel-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.channel-item.selected {
+  background: var(--bg-active);
+  color: var(--text-white);
+}
+
+.channel-icon {
+  margin-right: 8px;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.channel-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+/* Delete button styling */
 .delete-channel-button {
   background: none;
   border: none;
@@ -162,30 +199,11 @@
 
 .delete-channel-button:hover {
   background: var(--bg-hover);
-  color: #f04747;
+  color: var(--brand-danger);
 }
 
 .channel-item:hover .delete-channel-button {
   opacity: 1;
-}
-
-.channel-item:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.channel-item.selected {
-  background: var(--bg-active);
-  color: var(--text-white);
-}
-
-.channel-icon {
-  margin-right: 8px;
-  font-size: 20px;
-}
-
-.channel-name {
-  flex: 1;
 }
 
 /* Voice channel specific styles */
@@ -347,7 +365,7 @@
   background-color: rgba(88, 101, 242, 0.15);
 }
 
-/* More specific selector to override other participant-avatar rules */
+/* specific selector to override other participant-avatar rules */
 .voice-participants-list .voice-participant .participant-avatar {
   width: 12px;
   height: 12px;
@@ -387,4 +405,331 @@
   font-size: 14px;
 }
 
+/* Mobile Responsive Design */
+@media (max-width: 768px) {
+  .channel-sidebar {
+    width: 280px;
+  }
 
+  .server-header-content {
+    padding: 16px 20px;
+    min-height: 100px;
+  }
+
+  .server-name {
+    font-size: 15px;
+  }
+
+  .channel-list {
+    padding: 12px;
+  }
+
+  .channel-category {
+    font-size: 11px;
+    padding: 8px 0 4px;
+  }
+
+  .channel-item {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .voice-participant {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .participant-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+
+  .mute-indicator {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .channel-sidebar {
+    width: 240px;
+  }
+
+  .server-header-content {
+    padding: 12px 16px;
+    min-height: 80px;
+  }
+
+  .server-name {
+    font-size: 14px;
+  }
+
+  .channel-list {
+    padding: 8px;
+  }
+
+  .channel-category {
+    font-size: 10px;
+    padding: 6px 0 3px;
+  }
+
+  .channel-item {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .voice-participant {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .participant-avatar {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+
+  .you-indicator {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .channel-sidebar {
+    width: 200px;
+  }
+
+  .server-header-content {
+    padding: 10px 12px;
+    min-height: 70px;
+  }
+
+  .server-name {
+    font-size: 13px;
+  }
+
+  .channel-list {
+    padding: 6px;
+  }
+
+  .channel-item {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .voice-participant {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .participant-avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 8px;
+  }
+}
+
+/* Mobile header for channel sidebar */
+.mobile-header {
+  display: none; /* Hide by default, show on mobile */
+}
+
+.mobile-header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mobile-back-button {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.mobile-back-button:hover {
+  background: var(--bg-tertiary);
+}
+
+/* Complete mobile overhaul for ChannelSidebar */
+@media (max-width: 768px) {
+  .layout .channel-sidebar {
+    width: calc(100vw - 60px) !important;
+    min-width: calc(100vw - 60px) !important;
+    max-width: calc(100vw - 60px) !important;
+    background: var(--bg-secondary) !important;
+    padding: 0 !important;
+    flex: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: absolute !important;
+    left: 60px !important;
+    top: 0 !important;
+    height: 100vh !important;
+    z-index: 200 !important;
+    overflow: hidden !important; /* Change from overflow-y: auto to hidden */
+  }
+
+  /* Show mobile header */
+  .mobile-header {
+    display: flex !important;
+    align-items: center !important;
+    padding: 12px 16px !important;
+    background: var(--bg-primary) !important;
+    border-bottom: 1px solid var(--border-primary) !important;
+    gap: 12px !important;
+    min-height: 56px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Hide or minimize server header on mobile */
+  .server-header {
+    display: none !important;
+  }
+  
+  /* Adjust server header when shown */
+  .server-hero-container {
+    min-height: 80px !important;
+  }
+
+  .server-header-content {
+    padding: 12px 16px !important;
+    min-height: 80px !important;
+  }
+
+  /* Category headers - more compact */
+  .category-header {
+    font-size: 12px !important;
+    padding: 8px 16px 4px !important;
+    text-transform: uppercase !important;
+    font-weight: 600 !important;
+    color: var(--text-secondary) !important;
+  }
+
+  /* Channel list - full height on mobile */
+  .channel-list {
+    flex: 1 !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    min-height: 0 !important; /* Add this to allow proper flex shrinking */
+    -webkit-overflow-scrolling: touch !important; /* Add smooth scrolling on iOS */
+  }
+
+  /* Channel items - larger touch targets */
+  .channel-item {
+    padding: 14px 16px !important;
+    font-size: 16px !important;
+    cursor: pointer !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+
+  .channel-item:hover {
+    background: var(--bg-tertiary) !important;
+  }
+
+  .channel-item.selected {
+    background: var(--brand-primary) !important;
+    color: var(--text-white) !important;
+  }
+
+  /* Channel icons */
+  .channel-icon {
+    font-size: 18px !important;
+    margin-right: 12px !important;
+  }
+
+  /* Channel item containers */
+  .channel-item-container {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+  }
+
+  .channel-item-container .channel-main {
+    flex: 1 !important;
+    padding: 14px 16px !important;
+  }
+
+  /* Action buttons - smaller and on the right */
+  .channel-item-container .delete-channel-button,
+  .channel-item-container .leave-channel-button {
+    padding: 8px !important;
+    margin: 4px 8px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    border-radius: 4px !important;
+  }
+
+  /* Channel actions - more compact */
+  .channel-actions {
+    padding: 8px 16px !important;
+    border-top: 1px solid var(--border-primary) !important;
+  }
+
+  .action-button {
+    width: 100% !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+    margin-bottom: 8px !important;
+    border-radius: 6px !important;
+  }
+
+  /* Voice channels - compact display */
+  .voice-channel-item {
+    padding: 12px 16px !important;
+  }
+
+  .voice-participants {
+    padding: 4px 0 4px 32px !important;
+  }
+
+  .voice-participant {
+    padding: 2px 6px !important;
+    font-size: 12px !important;
+    margin: 1px 0 !important;
+  }
+
+  .participant-avatar {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 8px !important;
+  }
+
+  /* Empty states */
+  .empty-state {
+    padding: 20px 16px !important;
+    text-align: center !important;
+  }
+
+  .empty-state-text {
+    font-size: 14px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .empty-state-hint {
+    font-size: 12px !important;
+    color: var(--text-secondary) !important;
+  }
+
+  /* Channel sidebar footer */
+  .channel-sidebar-footer {
+    padding: 12px 16px !important;
+    border-top: 1px solid var(--border-primary) !important;
+  }
+
+  .leave-server-button {
+    width: 100% !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+    background: var(--bg-danger) !important;
+    color: var(--text-white) !important;
+    border: none !important;
+    border-radius: 6px !important;
+  }
+}

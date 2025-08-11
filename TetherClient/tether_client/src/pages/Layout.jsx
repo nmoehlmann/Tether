@@ -30,6 +30,13 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
   const [showFriendsModal, setShowFriendsModal] = useState(false) 
   const [showReportsModal, setShowReportsModal] = useState(false) 
   
+  // Mobile navigation state - Discord-like behavior
+  const [mobileView, setMobileView] = useState('channels') // Start with channels on mobile
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Track whether a channel is actually selected to determine content visibility
+  const showContent = selectedChannel && (!isMobile || mobileView === 'content') 
+  
   // Data state  
   const [servers, setServers] = useState([])          
   const [channels, setChannels] = useState([])        
@@ -51,6 +58,34 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
   } = useSignalRVoiceState(currentUser, selectedServer, webSocket?.signalRService)
   
   const channelSidebarRef = React.useRef()
+
+  // Mobile detection and responsive behavior
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth <= 768
+      setIsMobile(mobile)
+      if (!mobile) {
+        setMobileView('channels') // Reset mobile view on desktop
+      }
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  // Update mobile view when selections change
+  useEffect(() => {
+    if (isMobile) {
+      if (selectedChannel) {
+        setMobileView('content')
+      } else if (selectedServer) {
+        setMobileView('channels')
+      } else {
+        setMobileView('servers')
+      }
+    }
+  }, [selectedServer, selectedChannel, isMobile])
 
   // Fetch current server member
   useEffect(() => {
@@ -129,6 +164,11 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
         
         setDirectMessages(dmThreads || []);
         setGroupChats(groupChatsData || []);
+        
+        // Auto-select first DM if available and no channel is currently selected
+        if (dmThreads && dmThreads.length > 0 && !selectedChannel) {
+          setSelectedChannel(`dm-${dmThreads[0].id}`);
+        }
       } catch (error) {
         console.error('Failed to fetch home data:', error);
         setDirectMessages([]);
@@ -206,7 +246,27 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
   const handleServerSelect = (serverId) => {
     setSelectedServer(serverId);
     setSelectedChannel(null); // Reset channel selection when switching servers
+    
+    // Auto-select first DM when switching to home
+    if (serverId === 'home' && directMessages.length > 0) {
+      setSelectedChannel(`dm-${directMessages[0].id}`);
+    }
   };
+
+  // Channel selection handler - simplified
+  const handleChannelSelect = (channelId) => {
+    setSelectedChannel(channelId)
+  }
+
+  // Mobile back navigation
+  const handleMobileBack = () => {
+    if (mobileView === 'content') {
+      setSelectedChannel(null) // This will trigger useEffect to set view to 'channels'
+    } else if (mobileView === 'channels') {
+      setSelectedServer('home') // Go back to home/servers
+      setSelectedChannel(null)
+    }
+  }
 
   const refreshServers = async () => {
     if (!currentUser?.id) return;
@@ -294,107 +354,165 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
 
   return (
     <div className="layout">
+      {/* Server Sidebar - Always visible */}
       <ServerSidebar 
         selectedServer={selectedServer} 
         onServerSelect={handleServerSelect}
         currentUser={currentUser}
         servers={servers}
         onRefreshServers={refreshServers}
+        isMobile={isMobile}
       />
-      <ChannelSidebar 
-        ref={channelSidebarRef}
-        selectedServer={selectedServer}
-        selectedChannel={selectedChannel}
-        onChannelSelect={setSelectedChannel}
-        onServerSelect={handleServerSelect}
-        currentUser={currentUser}
-        servers={servers}
-        onRefreshServers={refreshServers}
-        onlineUsers={onlineUsers}
-        onVoiceChannelClick={handleVoiceChannelClick}
-        webSocket={webSocket}
-        voiceChannelUsers={voiceChannelUsers}
-        currentVoiceChannel={currentVoiceChannel}
-        directMessages={directMessages}
-        setDirectMessages={setDirectMessages}
-        groupChats={groupChats}
-        setGroupChats={setGroupChats}
-      />
-      <div className="main-section">
-        {/* Header with Friends button, Global Search, and Profile */}
-        <div className="layout-header">
-          <div className="header-buttons">
-            <button 
-              className="friends-button"
-              onClick={handleFriendsToggle}
-              title="Friends"
-            >
-              <HiUsers /> Friends
-            </button>
-            {selectedServer !== 'home' && (currentServerMember?.isAdmin == true || currentServerMember?.isModerator == true) && (
-              <button 
-                className="reports-button"
-                onClick={handleReportsToggle}
-                title="User Activity Report"
-              >
-                <HiDocumentChartBar /> Reports
-              </button>
-            )}
-            <GlobalSearch 
-              servers={servers}
-              directMessages={directMessages}
-              groupChats={groupChats}
-              onNavigate={(type, id) => {
-                if (type === 'server') {
-                  setSelectedServer(id);
-                  setSelectedChannel(null);
-                } else if (type === 'dm') {
-                  setSelectedServer('home');
-                  setSelectedChannel(`dm-${id}`);
-                } else if (type === 'groupchat') {
-                  setSelectedServer('home');
-                  setSelectedChannel(`gc-${id}`);
-                }
-              }}
-            />
-          </div>
-          
-          <ProfileIcon 
-            user={currentUser}
-            onLogout={onLogout}
-            onUserUpdate={onUserUpdate}
-          />
-        </div>
-        
-        <MainContent 
+      
+      {/* Channel Sidebar - Show when: desktop always, mobile only in channels view */}
+      {(!isMobile || (isMobile && mobileView === 'channels')) && (
+        <ChannelSidebar 
+          ref={channelSidebarRef}
           selectedServer={selectedServer}
           selectedChannel={selectedChannel}
-          servers={servers}
-          channels={channels}
-          directMessages={directMessages}
-          groupChats={groupChats}
+          onChannelSelect={handleChannelSelect}
+          onServerSelect={handleServerSelect}
           currentUser={currentUser}
-          webSocket={webSocket}
+          servers={servers}
+          onRefreshServers={refreshServers}
           onlineUsers={onlineUsers}
-        >
-          {/* Show voice channel view when in a voice channel, otherwise show children */}
-          {currentVoiceChannel ? (
-            <VoiceChannelView
-              voiceChannel={currentVoiceChannel}
-              participants={Array.from(voiceChannelUsers.values())}
-              currentUser={currentUser}
-              isConnecting={isVoiceConnecting}
-              connectionError={voiceConnectionError}
-              onlineUsers={Array.from(onlineUsers)}
-              onLeaveChannel={handleLeaveVoiceChannel}
-              voiceService={webRTCSignalingService}
-              isConnected={currentVoiceChannel !== null} // Pass voice connection state
-            />
-          ) : children}
-        </MainContent>
-      </div>
+          onVoiceChannelClick={handleVoiceChannelClick}
+          webSocket={webSocket}
+          voiceChannelUsers={voiceChannelUsers}
+          currentVoiceChannel={currentVoiceChannel}
+          directMessages={directMessages}
+          setDirectMessages={setDirectMessages}
+          groupChats={groupChats}
+          setGroupChats={setGroupChats}
+          isMobile={isMobile}
+          mobileView={mobileView}
+          onMobileBack={handleMobileBack}
+        />
+      )}
       
-      {/* Friends Modal */}
+      {/* Main Content - Show when content should be visible */}
+      {showContent && (
+        <div className="main-section">
+          {/* Header with mobile back button and navigation */}
+          <div className="layout-header">
+            {isMobile && (
+              <button 
+                className="mobile-back-button"
+                onClick={handleMobileBack}
+                title="Back"
+              >
+                ← Back
+              </button>
+            )}
+            
+            {/* Only show header buttons on desktop */}
+            {!isMobile && (
+              <>
+                <div className="header-buttons">
+                  <button 
+                    className="friends-button"
+                    onClick={handleFriendsToggle}
+                    title="Friends"
+                  >
+                    <HiUsers /> Friends
+                  </button>
+                  {selectedServer !== 'home' && (currentServerMember?.isAdmin == true || currentServerMember?.isModerator == true) && (
+                    <button 
+                      className="reports-button"
+                      onClick={handleReportsToggle}
+                      title="User Activity Report"
+                    >
+                      <HiDocumentChartBar /> Reports
+                    </button>
+                  )}
+                  <GlobalSearch 
+                    servers={servers}
+                    directMessages={directMessages}
+                    groupChats={groupChats}
+                    onNavigate={(type, id) => {
+                      if (type === 'server') {
+                        setSelectedServer(id);
+                        setSelectedChannel(null);
+                      } else if (type === 'dm') {
+                        setSelectedServer('home');
+                        setSelectedChannel(`dm-${id}`);
+                      } else if (type === 'groupchat') {
+                        setSelectedServer('home');
+                        setSelectedChannel(`gc-${id}`);
+                      }
+                    }}
+                  />
+                </div>
+                
+                <ProfileIcon 
+                  user={currentUser}
+                  onLogout={onLogout}
+                  onUserUpdate={onUserUpdate}
+                />
+              </>
+            )}
+          </div>
+          <MainContent 
+            selectedServer={selectedServer}
+            selectedChannel={selectedChannel}
+            servers={servers}
+            channels={channels}
+            directMessages={directMessages}
+            groupChats={groupChats}
+            currentUser={currentUser}
+            webSocket={webSocket}
+            onlineUsers={onlineUsers}
+          >
+            {/* Show voice channel view when in a voice channel, otherwise show children */}
+            {currentVoiceChannel ? (
+              <VoiceChannelView
+                voiceChannel={currentVoiceChannel}
+                participants={Array.from(voiceChannelUsers.values())}
+                currentUser={currentUser}
+                isConnecting={isVoiceConnecting}
+                connectionError={voiceConnectionError}
+                onlineUsers={Array.from(onlineUsers)}
+                onLeaveChannel={handleLeaveVoiceChannel}
+                voiceService={webRTCSignalingService}
+                isConnected={currentVoiceChannel !== null} // Pass voice connection state
+              />
+            ) : children}
+          </MainContent>
+        </div>
+      )}
+      
+      {/* Mobile Bottom Navigation - Only show when not viewing content */}
+      {isMobile && mobileView !== 'content' && (
+        <div className="mobile-bottom-nav">
+          <button 
+            className="mobile-nav-button"
+            onClick={handleFriendsToggle}
+            title="Friends"
+          >
+            <HiUsers />
+            <span>Friends</span>
+          </button>
+          {selectedServer !== 'home' && (currentServerMember?.isAdmin == true || currentServerMember?.isModerator == true) && (
+            <button 
+              className="mobile-nav-button"
+              onClick={handleReportsToggle}
+              title="Reports"
+            >
+              <HiDocumentChartBar />
+              <span>Reports</span>
+            </button>
+          )}
+          <div className="mobile-nav-spacer"></div>
+          <div className="mobile-profile-container">
+            <ProfileIcon 
+              user={currentUser}
+              onLogout={onLogout}
+              onUserUpdate={onUserUpdate}
+              isMobile={true}
+            />
+          </div>
+        </div>
+      )}
       <FriendsModal 
         isOpen={showFriendsModal}
         onClose={handleCloseFriendsModal}

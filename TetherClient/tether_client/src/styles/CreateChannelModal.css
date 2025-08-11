@@ -1,33 +1,44 @@
+/* Modal overlay - shared pattern */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background-color: rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1005;
+  backdrop-filter: blur(4px);
 }
 
 .create-channel-modal {
-  background: var(--background-secondary);
+  background: var(--bg-secondary);
   border-radius: 8px;
   min-width: 400px;
   max-width: 500px;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-primary);
+  animation: modalSlideIn 0.2s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px 0 24px;
-  border-bottom: 1px solid var(--border-color);
+  padding: 20px 24px 0;
+  border-bottom: 1px solid var(--border-primary);
   margin-bottom: 20px;
   padding-bottom: 16px;
 }
@@ -47,21 +58,16 @@
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 4px;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
 .modal-close-button:hover {
-  background-color: var(--hover-color);
+  background-color: var(--bg-hover);
   color: var(--text-primary);
 }
 
-.create-channel-modal {
-  width: 440px;
-  max-width: 90vw;
-}
-
 .create-channel-form {
-  padding: 0 24px 24px 24px;
+  padding: 0 24px 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -69,30 +75,6 @@
 
 .form-group {
   margin-bottom: 20px;
-}
-
-/* Custom styling for the select dropdown */
-.type-selector select {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  font-size: 14px;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease;
-}
-
-.type-selector select:focus {
-  outline: none;
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2);
-}
-
-.type-selector select:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .form-group label {
@@ -103,16 +85,38 @@
   font-size: 14px;
 }
 
-.form-group input[type="text"] {
+/* Unified input styling */
+.form-group input[type="text"],
+.type-selector select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-primary);
   border-radius: 4px;
-  background: var(--background-primary);
+  background: var(--bg-tertiary);
   color: var(--text-primary);
   font-size: 14px;
   box-sizing: border-box;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-group input[type="text"]:focus,
+.type-selector select:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2);
+}
+
+.form-group input[type="text"]:disabled,
+.type-selector select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.character-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: 4px;
 }
 
 .form-group input[type="text"]:focus {

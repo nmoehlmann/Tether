@@ -1,11 +1,10 @@
-/* MainContent Component Styles */
 .main-content {
   flex: 1;
   background: var(--bg-primary);
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 0; /* Allow flex item to shrink below content size */
+  min-height: 0;
 }
 
 .content-header {
@@ -16,20 +15,22 @@
   display: flex;
   align-items: center;
   color: var(--text-primary);
+  background: var(--bg-primary);
 }
 
 .content-body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* Prevent the entire body from scrolling */
+  overflow: hidden;
   color: var(--text-primary);
-  min-height: 0; /* Allow flex item to shrink */
+  min-height: 0;
 }
 
 .content-body h2 {
   color: var(--text-primary);
   margin-bottom: 16px;
+  font-weight: 600;
 }
 
 .content-body p {
@@ -38,28 +39,123 @@
   margin-bottom: 12px;
 }
 
-/* Message area layout */
+/* Message layout optimizations */
 .message-area {
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  height: 100%; /* Ensure it takes full height */
-  min-height: 0; /* Allow flex shrinking */
+  height: 100%;
+  min-height: 0;
 }
 
-/* Ensure MessageList takes available space and scrolls */
 .message-area .message-list {
   flex: 1;
   overflow: hidden;
 }
 
-/* Keep MessageInput at the bottom */
 .message-area .message-input-container {
   flex-shrink: 0;
 }
 
-/* Welcome message area styling */
+/* Welcome content padding */
 .content-body > div:not(.message-area) {
   padding: 16px;
+}
+
+/* Mobile Responsive Design - Complete overhaul */
+@media (max-width: 768px) {
+  .main-content {
+    width: 100vw !important;
+    height: 100vh !important;
+    flex: none !important;
+    position: relative !important;
+    background: var(--bg-primary) !important;
+  }
+
+  .content-header {
+    padding: 12px 16px !important;
+    font-size: 16px !important;
+    border-bottom: 1px solid var(--border-primary) !important;
+    background: var(--bg-secondary) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+  }
+
+  .content-body {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    padding: 0 !important;
+    height: calc(100vh - 116px) !important; /* Account for headers */
+  }
+
+  .content-body h2 {
+    font-size: 18px !important;
+    margin-bottom: 12px !important;
+    padding: 0 16px !important;
+  }
+
+  .content-body p {
+    font-size: 14px !important;
+    margin-bottom: 10px !important;
+    padding: 0 16px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Message area - full screen on mobile */
+  .message-area {
+    height: 100% !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  /* Generic content containers */
+  .content-body > div:not(.message-area) {
+    padding: 12px 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .content-header {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  .content-body h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .content-body p {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .content-body > div:not(.message-area) {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .content-header {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .content-body h2 {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .content-body p {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .content-body > div:not(.message-area) {
+    padding: 8px;
+  }
 }

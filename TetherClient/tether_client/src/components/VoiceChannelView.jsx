@@ -185,12 +185,16 @@ const VoiceChannelView = ({
     }
   };
 
+  // Stops from double counting current user
+  const currentUserInMerged = mergedRemoteUsers.some(user => user.userId === currentUser?.id);
+  const totalParticipants = mergedRemoteUsers.length + (voiceConnected && !currentUserInMerged ? 1 : 0);
+
   return (
     <div className="voice-channel-view">
       <div className="voice-channel-header">
         <h3><HiSpeakerWave /> {voiceChannel?.name || 'Voice Channel'}</h3>
         <div className="participants-count">
-          {mergedRemoteUsers.length + (voiceConnected ? 1 : 0)} participant{(mergedRemoteUsers.length + (voiceConnected ? 1 : 0)) !== 1 ? 's' : ''}
+          {totalParticipants} participant{totalParticipants !== 1 ? 's' : ''}
         </div>
       </div>
 

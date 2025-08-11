@@ -3,7 +3,7 @@ import '../styles/ProfileIcon.css';
 import UserProfileModal from './UserProfileModal';
 import { fileUploadService } from '../services/FileUploadService';
 
-const ProfileIcon = ({ user, onLogout, onUserUpdate }) => {
+const ProfileIcon = ({ user, onLogout, onUserUpdate, isMobile = false }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 

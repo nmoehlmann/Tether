@@ -31,7 +31,7 @@ namespace TetherServerTests
             return await res.Content.ReadFromJsonAsync<ChannelMessage>() ?? throw new InvalidOperationException("Failed to create message");
         }
 
-        [Fact]
+    [Fact]
         public async Task CreateMessage_ValidData_ReturnsOk()
         {
             int serverId = 0, channelId = 0, senderId = 0, messageId = 0, serverOwnerId = 0;

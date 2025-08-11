@@ -1,4 +1,3 @@
-/* ServerSidebar Component Styles */
 .server-sidebar {
   width: 84px;
   background: var(--bg-tertiary);
@@ -13,6 +12,7 @@
   z-index: 1;
 }
 
+/* Home icon special styling */
 .home-img {
   width: 52px;
   height: 52px;
@@ -22,7 +22,6 @@
   border-radius: 50%;
 }
 
-/* Style the home button container */
 .server-icon:has(.home-img) {
   background: var(--bg-secondary);
   border: 2px solid var(--border-secondary);
@@ -41,14 +40,14 @@
 .server-icon:has(.home-img).selected {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
-  box-shadow: 0 0 12px rgba(var(--brand-primary-rgb), 0.4);
+  box-shadow: 0 0 12px rgba(88, 101, 242, 0.4);
 }
 
 .server-icon:has(.home-img).selected .home-img {
   filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
 }
 
-/* Custom tooltip styling */
+/* Server icon base styling */
 .server-icon {
   width: 56px;
   height: 56px;
@@ -96,10 +95,11 @@
   color: var(--text-white);
 }
 
+/* Active server indicator */
 .server-icon.selected::before {
   content: '';
   position: absolute;
-  left: -16px;
+  left: -8px;
   top: 50%;
   transform: translateY(-50%);
   width: 4px;
@@ -116,7 +116,7 @@
   border-radius: 1px;
 }
 
-/* Add hover indicator for unselected servers */
+/* Hover indicator for unselected servers */
 .server-icon:not(.selected):hover::before {
   content: '';
   position: absolute;
@@ -130,7 +130,7 @@
   transition: height 0.15s ease;
 }
 
-/* Scrollbar styling for server sidebar */
+/* Scrollbar styling */
 .server-sidebar::-webkit-scrollbar {
   width: 0;
 }
@@ -139,31 +139,8 @@
   background: transparent;
 }
 
-/* Custom tooltip styling */
-
-.create-server-button {
-  background: transparent;
-  border: 2px dashed var(--border-secondary);
-  color: var(--text-secondary);
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.create-server-button:hover {
-  background: var(--bg-hover);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  border-style: solid;
-}
-
-.plus-icon {
-  font-size: 24px;
-  font-weight: bold;
-  line-height: 1;
-}
-
+/* Create and browse server buttons */
+.create-server-button,
 .browse-servers-button {
   background: transparent;
   border: 2px dashed var(--border-secondary);
@@ -174,14 +151,126 @@
   justify-content: center;
 }
 
+.create-server-button:hover,
 .browse-servers-button:hover {
   background: var(--bg-hover);
-  border-color: var(--accent-color);
-  color: var(--accent-color);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
   border-style: solid;
+}
+
+.plus-icon {
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1;
 }
 
 .search-icon {
   font-size: 20px;
   line-height: 1;
+}
+
+/* Mobile Responsive Design - Complete overhaul */
+@media (max-width: 768px) {
+  .server-sidebar {
+    width: 60px !important;
+    padding: 8px 0 !important;
+    gap: 6px !important;
+    background: var(--bg-tertiary) !important;
+  }
+
+  /* Home icon mobile adjustments */
+  .home-img {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  /* Server icons mobile adjustments */
+  .server-icon {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 14px !important;
+    border-radius: 50% !important;
+  }
+  
+  .server-icon:hover {
+    border-radius: 16px !important;
+  }
+  
+  .server-icon.selected {
+    border-radius: 16px !important;
+  }
+
+  /* Action buttons mobile adjustments */
+  .plus-icon {
+    font-size: 16px !important;
+  }
+
+  .search-icon {
+    font-size: 14px !important;
+  }
+  
+  /* Server name tooltip - hide on mobile */
+  .server-icon::after {
+    display: none !important;
+  }
+  
+  /* Active indicator adjustments */
+  .server-icon.selected::before {
+    width: 3px !important;
+    left: -3px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .server-sidebar {
+    width: 60px;
+    padding: 6px 0;
+    gap: 4px;
+  }
+
+  .home-img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .server-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+  }
+
+  .plus-icon {
+    font-size: 16px;
+  }
+
+  .search-icon {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .server-sidebar {
+    width: 50px;
+    padding: 4px 0;
+  }
+
+  .home-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .server-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 10px;
+  }
+
+  .plus-icon {
+    font-size: 14px;
+  }
+
+  .search-icon {
+    font-size: 12px;
+  }
 }

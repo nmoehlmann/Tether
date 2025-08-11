@@ -20,6 +20,7 @@
   color: var(--text-primary);
   text-align: center;
   margin-bottom: 24px;
+  font-weight: 600;
 }
 
 .form-group {
@@ -33,6 +34,7 @@
   font-weight: 600;
   margin-bottom: 6px;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .form-group input {
@@ -44,11 +46,17 @@
   font-size: 14px;
   padding: 12px;
   box-sizing: border-box;
+  transition: border-color 0.2s ease;
 }
 
 .form-group input:focus {
   outline: none;
   border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.2);
+}
+
+.form-group input::placeholder {
+  color: var(--text-muted);
 }
 
 button[type="submit"] {
@@ -62,10 +70,16 @@ button[type="submit"] {
   padding: 12px;
   cursor: pointer;
   margin-top: 8px;
+  transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
 button[type="submit"]:hover:not(:disabled) {
   background: var(--brand-primary-hover);
+  transform: translateY(-1px);
+}
+
+button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 button[type="submit"]:disabled {
@@ -74,7 +88,7 @@ button[type="submit"]:disabled {
 }
 
 .error-message {
-  background: rgba(237, 66, 69, 0.1);
+  background: var(--error-bg);
   border: 1px solid var(--brand-danger);
   border-radius: 4px;
   color: var(--brand-danger);
@@ -88,6 +102,7 @@ button[type="submit"]:disabled {
   text-align: center;
   color: var(--text-secondary);
   margin-top: 24px;
+  font-size: 14px;
 }
 
 .link-button {
@@ -96,10 +111,122 @@ button[type="submit"]:disabled {
   color: var(--brand-primary);
   cursor: pointer;
   font-size: inherit;
-  text-decoration: none;
+  text-decoration: underline;
   padding: 0;
+  transition: color 0.2s ease;
 }
 
 .link-button:hover {
-  text-decoration: underline;
+  color: var(--brand-primary-hover);
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 768px) {
+  .auth-container {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 10vh;
+  }
+  
+  .auth-card {
+    padding: 24px;
+    max-width: none;
+    width: 100%;
+    border-radius: 12px;
+  }
+  
+  .auth-card h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  
+  .form-group input {
+    padding: 14px;
+    font-size: 16px; /* Prevents zoom on iOS */
+    border-radius: 6px;
+  }
+  
+  .auth-button {
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 6px;
+  }
+  
+  .auth-card p {
+    font-size: 15px;
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 12px;
+    padding-top: 8vh;
+  }
+  
+  .auth-card {
+    padding: 20px;
+    border-radius: 8px;
+  }
+  
+  .auth-card h2 {
+    font-size: 22px;
+    margin-bottom: 18px;
+  }
+  
+  .form-group {
+    margin-bottom: 14px;
+  }
+  
+  .form-group label {
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+  
+  .form-group input {
+    padding: 12px;
+    font-size: 15px;
+  }
+  
+  .auth-button {
+    padding: 12px;
+    font-size: 15px;
+    width: 100%;
+  }
+  
+  .error-message {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  
+  .auth-card p {
+    font-size: 14px;
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-container {
+    padding: 8px;
+    padding-top: 6vh;
+  }
+  
+  .auth-card {
+    padding: 16px;
+  }
+  
+  .auth-card h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+  
+  .form-group input {
+    padding: 10px;
+    font-size: 14px;
+  }
+  
+  .auth-button {
+    padding: 10px;
+    font-size: 14px;
+  }
 }
