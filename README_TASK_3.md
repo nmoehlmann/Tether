@@ -85,3 +85,33 @@
 
 5. user guide for running the application from a user perspective
 
+* The user guide is [here](./USER_GUIDE.md). Or just look in the same directory for USER_GUIDE.md.
+
+## Section D
+The tests I made are a combination of unit and integration tests. The unit tests use valid data to test each CRUD (create, read, update, delete) method of each class. Integration tests are used to test separate classes together. I tried my best to follow the AAA test pattern (Arrange-Act-Assert) so that each test is scalable and easy to read.
+
+* Arrange: Typically there are prerequisites for testing. Anything necessary for testing is created in this step.
+* Act: This is where the actual test takes place. Most of the tests in this application will perform a HTTP GET or POST request in this step.
+* Assert: After the main test logic is executed, this step makes sure resulting data is valid and as expected.
+
+1. a test plan for a unit test, including screenshots
+
+* The test plan is in a markdown file [here](./TEST_PLAN.md), or you can find it in the same directory as this file called "TEST_PLAN.md".
+
+* The following are screenshots of the AccountTests unit tests functions.
+
+![get_account](image-1.png)
+
+![authenticate_account](image-2.png)
+
+![create_account](image-3.png)
+
+![delete_account](image-4.png)
+
+![update_account](image-5.png)
+
+![get_current_user](image-6.png)
+
+2. unit test scripts.
+
+* The unit tests can all be found within the [server tests directory](./Tether2.0/TetherServerTests/)
