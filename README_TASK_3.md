@@ -115,3 +115,33 @@ The tests I made are a combination of unit and integration tests. The unit tests
 2. unit test scripts.
 
 * The unit tests can all be found within the [server tests directory](./Tether2.0/TetherServerTests/)
+
+3. the results of the unit tests based on the provided test plan, including screenshots.
+
+* All unit tests passed the assertions listed in the [test plan](./TEST_PLAN.md).
+
+* Below is a screenshot of the results ran through the Visual Studio Test Explorer.
+
+![test_results](image-7.png)
+
+4. summaries of changes resulting from completed tests
+
+* Most of the changes I've made from completed tests were made before I created the frontend. I made the backend REST API before creating a client that could make HTTP requests to it. Because I had no frontend, I used the unit tests to make requests to the backend to test if it worked.
+
+* One of the problems I came across when testing was the lack of clean up after completion. When testing repeatedly, many test accounts, servers, and the like would be left cluttering up the database. I fixed this by adding a "finally" function block at the end of the "try, catch" statement that cleans up all the tests. Below is a screenshot of the CleanupAsync function reused in most the tests within the finally code block.
+
+![cleanup_function](image-8.png)
+
+* Another issue I noticed when testing was authorization not being provided properly, or not being required when appropriate. Every test extends from the [BaseTestClass](./Tether2.0/TetherServerTests/BaseTestClass.cs) which provides reusable methods. A few of these methods provide authenticated accounts which can be seen in the following screenshots.
+
+<b>CreateAuthenticatedUser:</b> This method uses helper functions to return an authenticated users id and bearer token.
+
+![create_auth_user](image-9.png)
+
+<b>CreateAccount:</b> This method is a helper method that creates an account.
+
+![create_account](image-10.png)
+
+<b>Authenticate:</b> This method is a helper method that returns the bearer token for a user. This is necessary for making protected requests like creating a server.
+
+![auth](image-11.png)
