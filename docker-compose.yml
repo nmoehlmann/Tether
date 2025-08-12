@@ -61,7 +61,8 @@ services:
       REACT_APP_API_BASE_URL: ${API_BASE_URL}
       REACT_APP_WEBRTC_SERVER_URL: ${WEBRTC_SERVER_URL}
     ports:
-      - "3000:3000"
+      - "80:80" # HTTP redirect
+      - "443:443" # Standard HTTPS
     depends_on:
       - tether-api
     volumes:

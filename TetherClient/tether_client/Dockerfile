@@ -25,5 +25,5 @@ RUN chown -R nginx:nginx /usr/share/nginx/html && \
     chown -R nginx:nginx /var/log/nginx && \
     chown -R nginx:nginx /etc/nginx/conf.d
 
-EXPOSE 3000
+EXPOSE 80 443
 CMD ["nginx", "-g", "daemon off;"]
