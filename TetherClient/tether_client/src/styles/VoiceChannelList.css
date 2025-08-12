@@ -263,22 +263,3 @@
   font-style: italic;
   font-size: 14px;
 }
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .voice-channels-header {
-    padding: 6px 8px;
-  }
-  
-  .voice-channel-item {
-    padding: 6px 8px;
-  }
-  
-  .voice-channel-name {
-    font-size: 13px;
-  }
-  
-  .voice-channel-participants-preview {
-    padding-left: 16px;
-  }
-}

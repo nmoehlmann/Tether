@@ -18,10 +18,10 @@
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   width: 90vw;
   height: 85vh;
-  max-width: none !important;
-  min-width: none !important;
-  max-height: none !important;
-  min-height: none !important;
+  max-width: none;
+  min-width: none;
+  max-height: none;
+  min-height: none;
   display: flex;
   flex-direction: column;
 }

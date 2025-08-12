@@ -36,10 +36,7 @@ const ChannelSidebar = forwardRef(({
   directMessages,
   setDirectMessages,
   groupChats,
-  setGroupChats,
-  isMobile = false,
-  mobileView = 'servers',
-  onMobileBack
+  setGroupChats
 }, ref) => {
   const [channels, setChannels] = useState([])
   const [voiceChannels, setVoiceChannels] = useState([])
@@ -540,21 +537,6 @@ const ChannelSidebar = forwardRef(({
 
   return (
     <div className="channel-sidebar">
-      {/* Mobile back button - only show when a channel/DM is selected */}
-      {isMobile && mobileView === 'channels' && selectedChannel && (
-        <div className="mobile-header">
-          <button 
-            className="mobile-back-button"
-            onClick={onMobileBack}
-            title="Back to channels"
-          >
-            ← Back
-          </button>
-          <div className="mobile-header-title">
-            {selectedServer === 'home' ? 'Home' : getServerName()}
-          </div>
-        </div>
-      )}
       
       <div className="server-header">
         {selectedServer !== 'home' && getCurrentServer() && (

@@ -199,51 +199,51 @@
 /* Mobile Responsive Design - Complete overhaul */
 @media (max-width: 768px) {
   .profile-icon-container {
-    position: static !important;
-    top: auto !important;
-    right: auto !important;
-    z-index: auto !important;
+    position: static;
+    top: auto;
+    right: auto;
+    z-index: auto;
   }
 
   .profile-icon {
-    width: 32px !important;
-    height: 32px !important;
-    border: 1px solid var(--border-primary) !important;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-primary);
   }
 
   .profile-icon:hover {
-    transform: none !important;
-    border-color: var(--brand-primary) !important;
+    transform: none;
+    border-color: var(--brand-primary);
   }
 
   .profile-avatar-placeholder {
-    font-size: 12px !important;
+    font-size: 12px;
   }
 
   .status-indicator {
-    width: 10px !important;
-    height: 10px !important;
-    bottom: -1px !important;
-    right: -1px !important;
+    width: 10px;
+    height: 10px;
+    bottom: -1px;
+    right: -1px;
   }
 
   /* Mobile dropdown adjustments */
   .profile-dropdown {
-    position: fixed !important;
-    bottom: 70px !important; /* Above bottom nav */
-    right: 16px !important;
-    left: auto !important;
-    top: auto !important;
-    width: 200px !important;
-    transform: none !important;
+    position: fixed;
+    bottom: 70px; /* Above bottom nav */
+    right: 16px;
+    left: auto;
+    top: auto;
+    width: 200px;
+    transform: none;
   }
 
   .profile-menu-item {
-    padding: 12px 16px !important;
-    font-size: 14px !important;
+    padding: 12px 16px;
+    font-size: 14px;
   }
 
   .profile-menu-item:hover {
-    background: var(--bg-tertiary) !important;
+    background: var(--bg-tertiary);
   }
 }

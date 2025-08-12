@@ -1,0 +1,114 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.layout > * {
+  flex-shrink: 0;
+}
+
+.layout .main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.main-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Header styling */
+.layout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-primary);
+  min-height: 60px;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* Consistent button styling */
+.friends-button, 
+.reports-button {
+  background: var(--bg-tertiary);
+  border: 2px solid var(--brand-primary);
+  color: var(--text-primary);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.friends-button:hover, 
+.reports-button:hover {
+  color: var(--text-white);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.friends-button:active, 
+.reports-button:active {
+  transform: translateY(0);
+}
+
+.reports-button {
+  border-color: var(--brand-success);
+}
+
+.reports-button:hover {
+  background: var(--brand-success);
+}
+
+/* Tablet responsiveness */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .layout .channel-sidebar {
+    width: 200px;
+  }
+}
+
+/* High DPI displays */
+@media (min-resolution: 2dppx) {
+  .layout {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Dark theme adjustments */
+@media (prefers-color-scheme: dark) {
+  .layout {
+    background: var(--bg-primary);
+  }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .layout * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
