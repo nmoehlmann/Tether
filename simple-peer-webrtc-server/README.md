@@ -6,6 +6,13 @@ This is a WebRTC signaling server that enables real-time voice and video communi
 
 WebSockets are used for signaling in combination with the simple-peer library. Ultimately, this server is used to establish peer-to-peer connections between users solely within voice channels (not responsible for messaging).
 
+## Technologies Used
+
+- **Node.js**: Server runs on Node.js
+- **ws**: WebSocket implementation
+- **simple-peer**: WebRTC abstraction used mostly in client (not server)
+- **SSL Certs**: Self-signed for dev, Let's Encrypt / Certbot for prod.
+
 ## Difference between Simple-Peer WebRTC server and the SignalR server
 The WebRTC server is only responible for establishing P2P connections, while the SignalR server is responsible for tracking which users are in which voice channel.
 

@@ -343,54 +343,56 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
         setGroupChats={setGroupChats}
       />
       
-      {/* Main Content - Show when content should be visible */}
-      {showContent && (
-        <div className="main-section">
-          {/* Header with navigation */}
-          <div className="layout-header">
-            {/* Header buttons */}
-            <div className="header-buttons">
+      {/* Main section - Always show at least the header */}
+      <div className="main-section">
+        {/* Header with navigation - Always visible */}
+        <div className="layout-header">
+          {/* Header buttons */}
+          <div className="header-buttons">
+            <button 
+              className="friends-button"
+              onClick={handleFriendsToggle}
+              title="Friends"
+            >
+              <HiUsers /> Friends
+            </button>
+            {selectedServer !== 'home' && (currentServerMember?.isAdmin == true || currentServerMember?.isModerator == true) && (
               <button 
-                className="friends-button"
-                onClick={handleFriendsToggle}
-                title="Friends"
+                className="reports-button"
+                onClick={handleReportsToggle}
+                title="User Activity Report"
               >
-                <HiUsers /> Friends
+                <HiDocumentChartBar /> Reports
               </button>
-              {selectedServer !== 'home' && (currentServerMember?.isAdmin == true || currentServerMember?.isModerator == true) && (
-                <button 
-                  className="reports-button"
-                  onClick={handleReportsToggle}
-                  title="User Activity Report"
-                >
-                  <HiDocumentChartBar /> Reports
-                </button>
-              )}
-              <GlobalSearch 
-                servers={servers}
-                directMessages={directMessages}
-                groupChats={groupChats}
-                onNavigate={(type, id) => {
-                  if (type === 'server') {
-                    setSelectedServer(id);
-                    setSelectedChannel(null);
-                  } else if (type === 'dm') {
-                    setSelectedServer('home');
-                    setSelectedChannel(`dm-${id}`);
-                  } else if (type === 'groupchat') {
-                    setSelectedServer('home');
-                    setSelectedChannel(`gc-${id}`);
-                  }
-                }}
-              />
-            </div>
-            
-            <ProfileIcon 
-              user={currentUser}
-              onLogout={onLogout}
-              onUserUpdate={onUserUpdate}
+            )}
+            <GlobalSearch 
+              servers={servers}
+              directMessages={directMessages}
+              groupChats={groupChats}
+              onNavigate={(type, id) => {
+                if (type === 'server') {
+                  setSelectedServer(id);
+                  setSelectedChannel(null);
+                } else if (type === 'dm') {
+                  setSelectedServer('home');
+                  setSelectedChannel(`dm-${id}`);
+                } else if (type === 'groupchat') {
+                  setSelectedServer('home');
+                  setSelectedChannel(`gc-${id}`);
+                }
+              }}
             />
           </div>
+          
+          <ProfileIcon 
+            user={currentUser}
+            onLogout={onLogout}
+            onUserUpdate={onUserUpdate}
+          />
+        </div>
+        
+        {/* Main Content - Show when content should be visible */}
+        {showContent && (
           <MainContent 
             selectedServer={selectedServer}
             selectedChannel={selectedChannel}
@@ -417,8 +419,8 @@ const Layout = ({ children, currentUser, onLogout, onUserUpdate }) => {
               />
             ) : children}
           </MainContent>
-        </div>
-      )}
+        )}
+      </div>
       
       <FriendsModal 
         isOpen={showFriendsModal}

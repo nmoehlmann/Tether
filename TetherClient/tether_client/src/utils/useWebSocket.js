@@ -139,9 +139,6 @@ export const useWebSocket = (currentUser) => {
     // Cleanup method
     clearEventHandlers: () => signalRService.clearEventHandlers(),
     
-    // ============================================
-    // SIMPLE EVENT API (Socket.IO-like)
-    // ============================================
     on: (eventName, handler) => signalRService.on(eventName, handler),
     off: (eventName, handler) => signalRService.off(eventName, handler),
     

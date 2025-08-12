@@ -4,6 +4,16 @@
 
 The Tether backend server is the REST API for the Tether application. It uses ASP.NET Core 9 and provides REST endpoints along with SignalR hubs for both real-time messaging and voice channel state tracking.
 
+## Technologies Used
+
+- **ASP.NET Core 9**: Framework for API
+- **C#**: Programming lanuage
+- **Npgsql**: Used as ORM for postgres database
+- **SignalR**: Provides WebSocket hubs for real-time functionality
+- **JWT**: Enables token generation and authentication
+- **xUnit**: Used for testing backend REST API endpoints
+- **fluent-assertions**: Makes assertion statements more readable
+
 ## Architecture
 
 The general architecture follows a simple pattern:
@@ -100,11 +110,6 @@ This is the heart of real-time functionality in Tether. It handles:
 - SentAt
 ```
 
-#### **AuthService.cs**
-- JWT token generation and validation
-- User authentication logic
-- Token refresh handling
-
 #### **Program.cs**
 - Service registration and DI configuration
 - CORS policy setup for cross-origin requests
@@ -118,6 +123,11 @@ This is the heart of real-time functionality in Tether. It handles:
 - **CORS**: Configured for frontend origin
 - **Input Validation**: Model validation on all endpoints
 - **SQL Injection Protection**: Entity Framework parameterized queries
+
+## Image Upload System
+- Profile pictures are uploaded and stored in `wwwroot/uploads/profile-pictures`
+- Server images are uploaded and stored in `wwwroot/uploads/server-images`
+- Images are sent from client and stored within appropriate properties in Postgres database as a relative URL from where they are stored on the server.
 
 ## Key Differences from WebRTC Server
 
