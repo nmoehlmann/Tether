@@ -1,5 +1,16 @@
 # Task 3: Development and Testing
 
+## Section A
+1. clone the project to the IDE:
+* Has been done as you can see
+
+2. commit with a message and push when you complete each of the tasks listed below:
+* Has also been done as you can see in the branch history link further down in this section
+
+3. submit a copy of the GitLab repo URL and copy of repo branch history retrieved from repo, which must include commit messages and dates:
+- **GitLab Repo URL**: [link to repo](https://gitlab.com/wgu-gitlab-environment/student-repos/nathan.moehlmann/d424-software-engineering-capstone/-/tree/working?ref_type=heads)
+- **GitLab repo branch history**: [link to repo branch history](https://gitlab.com/wgu-gitlab-environment/student-repos/nathan.moehlmann/d424-software-engineering-capstone/-/network/working?ref_type=heads). They are also organized in the rest of this README file below.
+
 ## Section B
 1. code including inheritance, polymorphism, and encapsulation:
 
