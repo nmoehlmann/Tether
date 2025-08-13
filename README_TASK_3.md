@@ -73,7 +73,7 @@
 
 2. a link to where the web app is hosted with HTML code (if applicable)
 
-* The application is hosted in an AWS EC2 instance. The domain is [https://tether-nm.com:3000/](https://tether-nm.com:3000/)
+* The application is hosted in an AWS EC2 instance. The domain is [https://tether-nm.com](https://tether-nm.com)
 
 3. link to the GitLab repository of the code including the version included in this submission
 
